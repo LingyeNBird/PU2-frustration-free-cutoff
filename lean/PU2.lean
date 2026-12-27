@@ -11,3 +11,9 @@ import PU2.FermionicAllGeom
 import PU2.LowRankProduct
 import PU2.QutritRankUpper
 import PU2.QutritNewBounds
+import PU2.PlateauAndPeriodic
+import PU2.UniversalDim2
+import PU2.QutritRank5
+import PU2.ClassicalPeriodic
+import PU2.QuquartCert
+import PU2.QuquartBounds
