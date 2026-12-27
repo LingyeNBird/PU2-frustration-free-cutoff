@@ -1,0 +1,14 @@
+# Lean / Lake build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.c
+*.o
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor noise
+.DS_Store
+*.swp
