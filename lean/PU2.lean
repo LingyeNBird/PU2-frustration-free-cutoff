@@ -4,3 +4,10 @@ import PU2.QuadAlg
 import PU2.NoMPS
 import PU2.QutritCert
 import PU2.QutritBounds
+import PU2.QuadSuperlinear
+import PU2.SymAntisymCutoffs
+import PU2.BosonicUpper
+import PU2.FermionicAllGeom
+import PU2.LowRankProduct
+import PU2.QutritRankUpper
+import PU2.QutritNewBounds
