@@ -17,3 +17,10 @@ import PU2.QutritRank5
 import PU2.ClassicalPeriodic
 import PU2.QuquartCert
 import PU2.QuquartBounds
+import PU2.SuperQuadraticAnd2D
+import PU2.BonusScaling
+import PU2.Qutrit2DAndPeriodic
+import PU2.UniversalDim3And2D
+import PU2.QutritRank5Complete
+import PU2.QutritRank5Branch4
+import PU2.QutritRank5Exact
