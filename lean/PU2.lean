@@ -24,3 +24,8 @@ import PU2.UniversalDim3And2D
 import PU2.QutritRank5Complete
 import PU2.QutritRank5Branch4
 import PU2.QutritRank5Exact
+import PU2.ReflectionAndSegre
+import PU2.ReflectionAndSegrePart2
+import PU2.OneDTower
+import PU2.Wave4Records
+import PU2.Wave4RecordsPart2
