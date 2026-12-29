@@ -1,5 +1,6 @@
 name = "pu2_proof"
 defaultTargets = ["PU2"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"

@@ -38,3 +38,15 @@ import PU2.QutritRank4Theory
 import PU2.QutritRank4TheoryPart2
 import PU2.QutritRank4Mat4Part1
 import PU2.QutritRank4TheoryPart3
+import PU2.Qutrit2DRecord18
+import PU2.QutritRank5PeriodicExact
+import PU2.InvolutiveYangBaxter
+import PU2.SignedMatchingLift
+import PU2.OneDUndecidableMain
+import PU2.QutritRank4Exact8
+import PU2.QutritRank4CubicStrata
+import PU2.QutritRank4SkewH3
+import PU2.QutritRank4SplitWitness
+import PU2.QutritRank3HighG3
+import PU2.QutritRank3ThmS
+import PU2.QutritRank3MoveAndThmS
