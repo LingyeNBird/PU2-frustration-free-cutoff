@@ -5,30 +5,35 @@ project:
   name: "Frustration-Freeness Cutoffs for Translation-Invariant 1D/2D Hamiltonians (PU2)"
   description: >-
     A Lean 4 / Mathlib formalization addressing Open Quantum Problem PU2 (Shiraishi,
-    arXiv:2611.07337) on finite-size frustration-freeness cutoffs for translation-invariant
-    two-body local Hamiltonians on 1D and 2D lattices. The 23 compared theorems cover five
-    pillars: (1) exact qubit (d = 2) cutoffs in 1D open (= 4), 2D open (= 4), 1D periodic (= 3),
-    and 2D periodic (= 3) with anisotropic PSD sharpness witnesses; (2) the unconditional exact
-    qutrit (d = 3) 1D open cutoff L_min^{1D,open}(3) = 14 across all 10 interaction ranks 0..9,
-    the equivalent degree-14 nilpotency cutoff for 3-generator quadratic algebras, and exact
-    rank-stratified cutoffs (rank 3: 14, rank 4: 8, rank ≥ 5 open: 6, rank 5 periodic-to-open: 5);
-    (3) an explicit genuinely-2D anisotropic qutrit PSD pair of ranks (2, 1) surviving 17×17 and
-    failing at 18×18, strictly exceeding the exact 1D cutoff 14; (4) uncomputability of finite
-    cutoffs (1D open integer PSD, 1D periodic, 2D open/periodic, quadratic-algebra nilpotency,
-    and zero-forbidden-bigram half-rank orthogonal projectors) together with undecidability and
-    non-recognizability (¬ ComputablePred, ¬ REPred, no partial decider on valid PSD tables) of
-    all-length 1D open frustration-freeness without boundary terms; and (5) sharp decidable
-    boundaries (involutive Yang–Baxter, bosonic, and fermionic cutoffs = d + 1; low-rank
-    product states for rank < d; Segre rank-1 kernel vectors for rank ≤ 2d - 2; Golod–Shafarevich
-    4r ≤ d² in 1D; Quantum Shearer 12r ≤ d² in 2D isotropic). The broader 440-file PU2 library
-    (208,973 lines, root PU2.lean plus 439 PU2/*.lean native modules) contains additional
-    formalized results (e.g. non-elementary tetration and Ackermann towers, non-zero-h_V 2D
-    tetration, and ququart lower bounds) that are outside the compared statement surface. Target 2
-    (1D computability and uniform decidability) is resolved in full; Target 1 (explicit small-d
-    cutoffs) is resolved for qubits (d = 2, all four geometries) and general qutrits (d = 3, all
-    ten ranks in 1D open chains), while explicit 2D upper bounds for d = 3, exact general qutrit
-    1D periodic cutoffs at ranks 3 and 4, tightening reflection-symmetric qutrit rank 5 from
-    [5, 6] to 5, and exact cutoffs for d ≥ 4 remain open.
+    arXiv:2611.07337; Theorems 1, 4, and S.3–S.5, S.11 for fixed-d existence, periodic-prefix
+    cutoffs, and the 2D open negative result). Writing O_L and P_L for open and periodic
+    frustration-freeness at size L, we separate three cutoff predicates: open (O_C => ∀ L, O_L),
+    periodic-prefix ((∀ 2 ≤ L ≤ C, P_L) => ∀ L ≥ 2, P_L; a single-size antecedent suffices in
+    some proved special cases), and periodic-to-open (P_C => ∀ L, O_L). The qubit open-square
+    cutoff is 4 (with 1D open = 4, 1D periodic = 3, and 2D periodic = 3, all with anisotropic PSD
+    sharpness witnesses). For qutrits (d = 3) the open-square cutoff is at least 18 (ranks
+    (2, 1), each individually 1D frustration-free at all lengths) and the torus cutoff is at
+    least 11 (from a zero-vertical lift), while the 1D open-chain cutoff is exactly 14 across
+    all 10 ranks (with rank 3: 14, rank 4: 8, rank ≥ 5 open: 6, rank 5 periodic-to-open: 5,
+    and equivalent degree-14 nilpotency cutoff for 3-generator complex quadratic algebras). No
+    explicit qutrit square or torus upper bound is supplied. For variable dimension no total
+    computable function bounds the open or periodic-prefix cutoffs in 1D or 2D, nor
+    quadratic-algebra nilpotency, nor zero-forbidden-bigram half-rank orthogonal-projector
+    cutoffs: for each total computable f there is a dimension d with a finite first failure
+    M > f(d). The 2D uncomputability reductions set the vertical interaction h_V = 0. We prove
+    undecidability and non-recognizability (¬ ComputablePred, ¬ REPred, and no partial recursive
+    Boolean decider on the PSD promise) of all-length 1D open-chain feasibility on valid dense
+    integer PSD tables; exact finite-volume decisions in the problem background use effectively
+    encoded algebraic inputs. The 23 compared theorems also cover sharp decidable boundaries:
+    involutive Yang–Baxter operators (Y^2 = I satisfying the braid relation with
+    ker h = ker(Y - I)) have sharp open cutoff d + 1 attained by Y = -S; bosonic and fermionic
+    1D open cutoffs equal d + 1; low-rank (rank < d) universality; Segre rank-1 kernel vectors
+    (rank ≤ 2d - 2); Golod–Shafarevich (4r ≤ d^2 in 1D); and Quantum Shearer (12r ≤ d^2 in 2D
+    isotropic). The broader 440-file PU2 library (208,973 lines) proves additional results
+    outside Challenge.lean (including primitive-recursive fixed-level tetration and pentation
+    towers, genuinely-2D h_V ≠ 0 tetration, diagonal Ackermann non-primitive-recursive bounds,
+    classical diagonal 1D periodic cutoffs, reflection-symmetric and SU(2) spin-1 families, and
+    ququart lower bounds).
   authors:
     - "Zhaoting Ye"
   license: "MIT"
@@ -43,112 +48,259 @@ sources:
   - title: "Frustration-freeness is decidable but unprovable"
     authors: ["Naoto Shiraishi"]
     id: "arXiv:2611.07337"
-    type: article
-    location: "arXiv:2611.07337 [quant-ph] (2026), Eq. (1)"
+    type: paper
+    location: "arXiv:2611.07337 [quant-ph] (2026), Eq. (1), Theorems 1, 4, and S.3–S.5, S.11"
     relationship: background
-    note: "Poses the translation-invariant 1D/2D frustration-freeness cutoff formulation formalized here (with local Hilbert space dimension d, open and periodic boundary conditions)."
+    note: >-
+      Poses the translation-invariant 1D/2D frustration-freeness cutoff formulation and proves
+      fixed-d existence, periodic-prefix results, and the 2D open negative result (Theorems 1, 4,
+      and S.3–S.5, S.11). Exact finite-volume decisions in this setting assume effectively
+      encoded algebraic inputs.
     license: "unknown"
     author_endorsement: not-contacted
   - title: "Open Quantum Problem PU2: Frustration-freeness cutoffs"
-    id: "https://openquantumproblems.com/p/PU2"
-    type: web-post
+    id: "https://openquantumproblems.com/np/PU2"
+    type: web discussion
     relationship: background
-    note: "Problem statement motivating the exact small-d cutoffs, 1D/2D separation, and computability/decidable-boundary classification."
+    note: >-
+      Problem statement asking first for explicit open-square cutoffs at small local dimension d,
+      and motivating the 1D/2D separation and computability/decidable-boundary analysis.
+    author_endorsement: not-contacted
+  - title: "Gapped and gapless phases of frustration-free spin-1/2 chains"
+    authors: ["Sergey Bravyi", "David Gosset"]
+    id: "arXiv:1503.04035"
+    type: paper
+    location: "Journal of Mathematical Physics 56, 061902 (2015), Theorem 3 and surrounding rank cases"
+    relationship: independently-proves
+    note: >-
+      Theorem 3 and surrounding rank cases already imply the 1D open qubit (d = 2) upper bound 4
+      after replacing a constraint by its kernel-complement projector. Our Lean 4 development
+      proves the same upper bound (alongside 2D and periodic qubit cutoffs) independently via
+      the CCDJZ / Bravyi (2006) SixTypes shape classification.
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Two problems from the Polishchuk and Positselski book on Quadratic algebras"
+    authors: ["Natalia Iyudu", "Stanislav Shkarin"]
+    id: "arXiv:1607.00336"
+    type: paper
+    location: "arXiv:1607.00336 [math.RA] (2016), Theorem 1.1"
+    relationship: independently-proves
+    note: >-
+      Theorem 1.1 already gives the qutrit rank-6 (3 generators, 6 relations) open cutoff 5 via
+      the Hilbert series with dim A_1 = dim A_2 = 3 (including H_5 of degree 4). Our Lean 4
+      development obtains the exact cutoff 5 (and periodic-to-open cutoff 4) for all d ≥ 3 with
+      dim K = 3 independently via matrix-space classification and plateau lemmas.
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Poincaré Series of Quantum Spaces Associated to Hecke Operators"
+    authors: ["Phùng Hồ Hải"]
+    id: "arXiv:q-alg/9711020"
+    type: paper
+    location: "Acta Mathematica Vietnamica 24(2), 235–246 (1999), (3), Theorem 3.5 and §4"
+    relationship: independently-proves
+    note: >-
+      Establishes the involutive (q = 1) Yang–Baxter bound m ≤ d via the negative-root route
+      with R = -Y^T, where the terminating Poincaré series yields m ≤ d by AM–GM. Our Lean 4
+      proof in PU2/InvolutiveYangBaxter.lean gives an alternative symmetric-power metric and
+      Hankel-positivity argument (for Y^2 = I satisfying the braid relation and ker h = ker(Y - I),
+      sharp cutoff d + 1 attained by Y = -S).
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "No-go theorem for one-way quantum computing on naturally occurring two-level systems"
+    authors: ["Jianxin Chen", "Xie Chen", "Runyao Duan", "Zhengfeng Ji", "Bei Zeng"]
+    id: "arXiv:1004.3787"
+    type: paper
+    location: "Physical Review A 83, 050301 (2011), Theorems 1–2 (Theorem 1, Case 1)"
+    relationship: adapts
+    note: >-
+      PU2/CCDJZ.lean formalizes and adapts CCDJZ Theorems 1 and 2 (including the dimer
+      replacement support argument in Theorem 1, Case 1) and extends the analysis to 2D open
+      and periodic qubit cutoffs.
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Efficient algorithm for a quantum analogue of 2-SAT"
+    authors: ["Sergey Bravyi"]
+    id: "arXiv:quant-ph/0602108"
+    type: paper
+    location: "Contemp. Math. 536, 33–48 (2011), Lemmas 1–2"
+    relationship: adapts
+    note: >-
+      Lemmas 1–2 concern induced constraints and complete homogeneous instances. PU2/CCDJZ.lean
+      formalizes Lemma 2 as part of the qubit classification and extends it to 1D/2D cutoff
+      bounds.
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "When a local Hamiltonian must be frustration-free"
+    authors: ["Or Sattath", "Siddhardh C. Morampudi", "Christopher R. Laumann", "Roderich Moessner"]
+    id: "arXiv:1509.07766"
+    type: paper
+    location: "PNAS 113(23), 6433–6437 (2016); doi:10.1073/pnas.1519833113"
+    relationship: adapts
+    note: >-
+      Introduces the Quantum Shearer framework. PU2/ReflectionAndSegre.lean adapts this
+      line-graph matching-polynomial argument to prove all-d quadratic-rank frustration-freeness
+      (12r ≤ d^2 in 2D isotropic and 4r ≤ d^2 in 1D periodic).
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Undecidability of frustration-freeness on open spin chains"
+    authors: ["Eren Ercan"]
+    id: "https://hexagonmath.org/2612.10182v1"
+    type: paper
+    location: "Hexagon 2612.10182v1 (published 28 December 2026), Theorem 1 and §§2–3"
+    relationship: other
+    note: >-
+      Contemporaneous December 2026 preprint with material overlap (not a source formalized by
+      this repository; no priority claim is made). Ercan reports co-r.e. completeness for
+      rational stoquastic projectors, r.e. completeness of quadratic-algebra finite-dimensionality
+      over every field in that presentation class, Turing degree 0' for the maximal finite last
+      length, and closely related block ownership and inverse normalization. Clearing denominators
+      yields integer PSD. Our Lean 4 development proves overlapping variable-d uncomputability,
+      undecidability, and non-recognizability on dense integer PSD tables (without formalizing
+      Turing degree 0' or bond-dimension Sigma^0_2 completeness), highlighting a fixed 64-site
+      parameterized ROM compiler, exact collar law last(t+1) = 64 last(t) + 254, L ≥ 2 periodic
+      convention, seam lift, and restricted zero-forbidden-bigram matching lift.
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Undecidability of the existence of a frustration-free spin ring at fixed local dimension"
+    authors: ["Eren Ercan"]
+    id: "https://hexagonmath.org/2612.10183v1"
+    type: paper
+    location: "Hexagon 2612.10183v1 (published 28 December 2026), Theorem 2"
+    relationship: other
+    note: >-
+      Contemporaneous December 2026 preprint (no priority claim is made). Theorem 2 reports
+      variable-d all-ring co-r.e. completeness with L ≥ 3, while its fixed-d result concerns
+      existence of some frustration-free ring. Our Lean 4 periodic uncomputability uses the
+      L ≥ 2 convention and seamLiftOp construction (3d_0 + 2 states on an open alphabet of
+      size d_0).
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "No cutoff for frustration-freeness of spin chains with periodic boundary condition"
+    authors: ["Naoto Shiraishi"]
+    id: "https://hexagonmath.org/2612.11288v1"
+    type: paper
+    location: "Hexagon 2612.11288v1 (published 29 December 2026)"
+    relationship: background
+    note: >-
+      Contemporaneous December 2026 preprint constructing isolated single-length periodic
+      examples (dimension 42, rational variant in dimension 34). Those concern a single ring
+      length rather than periodic-prefix cutoffs.
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Unfrustrated qudit chains and their ground states"
+    authors: ["Ramis Movassagh", "Edward Farhi", "Jeffrey Goldstone", "Daniel Nagaj", "Tobias J. Osborne", "Peter W. Shor"]
+    id: "arXiv:1001.1006"
+    type: paper
+    location: "Physical Review A 82, 012318 (2010)"
+    relationship: background
+    note: "Low-rank product-state and recurrence background for frustration-free qudit chains."
+    author_endorsement: not-contacted
+  - title: "Primitive spaces of matrices of bounded rank. II"
+    authors: ["M. D. Atkinson"]
+    id: "https://www.cs.otago.ac.nz/staffpriv/mike/Papers/Matrices/PrimitiveSpaces-2.pdf"
+    type: paper
+    location: "J. Austral. Math. Soc. Ser. A 34(3), 306–315 (1983), p. 313"
+    relationship: background
+    note: "Bounded-rank matrix space classification background (alongside Atkinson–Lloyd 1981) for the rank-2 classification used in qutrit cutoff proofs."
+    author_endorsement: not-contacted
+  - title: "A trace condition equivalent to simultaneous triangularizability"
+    authors: ["Heydar Radjavi"]
+    id: "doi:10.4153/CJM-1986-018-1"
+    type: paper
+    location: "Canadian Journal of Mathematics 38(2), 376–386 (1986), p. 376 and ref. 7"
+    relationship: background
+    note: "Reference for Levitzki's 1931 semigroup nilpotency theorem underlying the TI-MPS obstruction context in PU2/NoMPS.lean."
+    author_endorsement: not-contacted
+  - title: "Linear-time algorithm for quantum 2SAT"
+    authors: ["Itai Arad", "Miklos Santha", "Aarthi Sundaram", "Shengyu Zhang"]
+    id: "arXiv:1508.06340"
+    type: paper
+    location: "Theory of Computing 14, 1–27 (2018)"
+    relationship: background
+    note: "Linear-time finite-size Q2SAT algorithmic context for qubit systems."
+    author_endorsement: not-contacted
+  - title: "An aperiodic set of 11 Wang tiles"
+    authors: ["Emmanuel Jeandel", "Michaël Rao"]
+    id: "doi:10.19086/aic.18614"
+    type: paper
+    location: "Advances in Combinatorics 2021, 1–37 (2021); arXiv:1506.06492"
+    relationship: background
+    note: "Background for tiling-based approaches to 2D aperiodicity and undecidability (contrasting with our 1D register-machine reduction)."
     author_endorsement: not-contacted
   - title: "Undecidability, Uncomputable Cutoffs, and Decidable Boundaries for Translation-Invariant Frustration-Freeness"
     authors: ["Zhaoting Ye"]
     id: "papers/paper1_undecidability/paper1.pdf"
-    type: original-proof
+    type: other
     location: "Companion manuscript (Paper 1 of the PU2 series, December 2026)"
-    relationship: formalizes
-    note: "Human-readable exposition of the uncomputability, undecidability, zero-forbidden-bigram matching lift, involutive Yang–Baxter, and sharp decidable-boundary theorems."
+    relationship: other
+    note: >-
+      Drafted jointly with and after the Lean 4 development as a human-readable exposition of
+      the uncomputability, undecidability, signed matching lift, involutive Yang–Baxter, and
+      decidable-boundary results (not a pre-existing source formalized by Lean).
     license: "MIT"
     author_endorsement: participated
   - title: "Exact Frustration-Freeness Cutoffs for Qubits and Qutrits: Unconditional L_min^{1D,open}(3) = 14, Quadratic Algebra Nilpotency, and a Genuinely Two-Dimensional 18×18 Qutrit Separation"
     authors: ["Zhaoting Ye"]
     id: "papers/paper2_small_d_cutoffs/paper2.pdf"
-    type: original-proof
+    type: other
     location: "Companion manuscript (Paper 2 of the PU2 series, December 2026)"
-    relationship: formalizes
-    note: "Human-readable exposition of the exact qubit cutoffs, qutrit rank-stratified and unconditional L_min^{1D,open}(3) = 14 theorems, quadratic-algebra duality, and the 18×18 genuinely-2D separation."
+    relationship: other
+    note: >-
+      Drafted jointly with and after the Lean 4 development as a human-readable exposition of
+      the qubit cutoffs, qutrit rank-stratified and unconditional L_min^{1D,open}(3) = 14
+      theorems, quadratic-algebra duality, and the 18×18 genuinely-2D separation (not a
+      pre-existing source formalized by Lean).
     license: "MIT"
     author_endorsement: participated
-  - title: "No-go theorem for one-way quantum computing on naturally occurring two-level systems"
-    authors: ["Jianxin Chen", "Xie Chen", "Runyao Duan", "Zhengfeng Ji", "Bei Zeng"]
-    id: "arXiv:1004.3787"
-    type: article
-    location: "Physical Review A 83, 050301 (2011)"
-    relationship: background
-    note: "Classical qubit (CCDJZ) two-site frustration-freeness structure used in the background context of the exact d = 2 analysis."
-    author_endorsement: not-contacted
-  - title: "Efficient algorithm for a quantum analogue of 2-SAT"
-    authors: ["Sergey Bravyi"]
-    id: "arXiv:quant-ph/0602108"
-    type: article
-    location: "Contemp. Math. 536, 33–48 (2011)"
-    relationship: background
-    note: "Quantum 2-SAT background for qubit frustration-free chains."
-    author_endorsement: not-contacted
-  - title: "Linear-time algorithm for quantum 2SAT"
-    authors: ["Itai Arad", "Miklos Santha", "Aarthi Sundaram", "Shengyu Zhang"]
-    id: "arXiv:1508.06340"
-    type: article
-    location: "Theory of Computing 14, 1–27 (2018)"
-    relationship: background
-    note: "Linear-time Q2SAT background for qubit systems."
-    author_endorsement: not-contacted
-  - title: "Unfrustrated qudit chains and their ground states"
-    authors: ["Ramis Movassagh", "Edward Farhi", "Jeffrey Goldstone", "Daniel Nagaj", "Tobias J. Osborne", "Peter W. Shor"]
-    id: "arXiv:1001.1006"
-    type: article
-    location: "Physical Review A 82, 012318 (2010)"
-    relationship: background
-    note: "Low-rank product-state and recurrence background for frustration-free qudit chains."
-    author_endorsement: not-contacted
-  - title: "An aperiodic set of 11 Wang tiles"
-    authors: ["Emmanuel Jeandel", "Michaël Rao"]
-    id: "doi:10.19086/aic.18614"
-    type: article
-    location: "Advances in Combinatorics 2021, 1–37 (2021); arXiv:1506.06492"
-    relationship: background
-    note: "Background for tiling-based approaches to 2D aperiodicity and undecidability (in contrast to our 1D register-machine reduction)."
-    author_endorsement: not-contacted
 
 related_formalizations: []
 
 status:
   scope: >-
     Compared statement surface (Challenge.lean, 23 theorems, Mathlib-only, native Lean 4.37
-    module system): Group 1 — exact qubit cutoffs (1D open = 4, 2D open = 4, 1D periodic = 3,
+    module system). Using O_L and P_L for open and periodic survival, the three cutoff
+    predicates are: open (O_C => ∀ L, O_L), periodic-prefix ((∀ 2 ≤ L ≤ C, P_L) => ∀ L ≥ 2, P_L;
+    a single-size antecedent suffices in some proved special cases), and periodic-to-open
+    (P_C => ∀ L, O_L). Group 1 — exact qubit cutoffs (1D open = 4, 2D open = 4, 1D periodic = 3,
     2D periodic = 3); Group 2 — unconditional exact qutrit 1D open cutoff = 14 (exact, IsLeast,
-    PSD IsLeast), 3-generator quadratic-algebra nilpotency cutoff = 14, and exact rank-3 (= 14),
-    rank-4 (= 8), rank-≥5 open (= 6), and rank-5 periodic-to-open (= 5) cutoffs; Group 3 —
-    explicit genuinely-2D anisotropic qutrit PSD pair of ranks (2, 1) surviving 17×17 and failing
-    at 18×18; Group 4 — uncomputability of 1D open (integer PSD), 1D periodic, 2D open/periodic,
-    quadratic-algebra nilpotency, and zero-forbidden-bigram half-rank orthogonal-projector
-    cutoffs for every computable f : ℕ → ℕ without monotonicity, plus undecidability,
-    non-recognizability (¬ REPred), and promise-problem impossibility on dense integer PSD
-    tables; Group 5 — exact d + 1 cutoffs for involutive Yang–Baxter, bosonic, and fermionic
-    1D open chains, low-rank (rank < d) universality across all 1D/2D geometries, Segre rank-1
-    kernel existence (rank ≤ 2d - 2), Golod–Shafarevich (4r ≤ d² in 1D), and Quantum Shearer
-    (12r ≤ d² in 2D isotropic). The broader 440-file PU2 library (208,973 lines; 8,303 Lake build
-    jobs across PU2, Challenge, and Solution with 0 errors and benign pre-existing Mathlib
-    deprecation/linter warnings in PU2/; 0 warnings in Solution.lean and Audit.lean; 20,081
-    non-internal declarations audited by Lean.collectAxioms across import PU2 + import Solution
-    with bad = 0) additionally proves results outside Challenge.lean (including non-elementary
-    tetration towers, non-zero-h_V 2D tetration, Ackermann cutoffs, and ququart lower bounds).
-    Built-in Lean 4.37.0 lake comparator accepted all 23/23 theorems in comparator.json
-    (rc = 0, wall = 1350.5s, judgement = accepted; Lean 4.37.0 kernel and leanchecker replay,
-    run in Colab with --inadvisably-no-sandbox and a temp config omitting enable_nanoda because
-    bwrap and nanoda_bin are absent in the container; committed comparator.json retains
-    enable_nanoda: true for Palomar CI). Explicitly EXCLUDED as non-formalized computational
-    evidence ([Comp]), prose remarks, or open problems ([Conj]): exact-ℚ d = 4, r = 5 ≥ 20
-    certificate in probe/route_b_compiler.py; SymPy -131,220 overlap minor, dim G_{H×17} = 2,
-    and 1-parameter family(q) / q ≡ 5 (mod 7) computations; 512×512 classical diagonal 2D qutrit
-    census and same-row bulk-slice-rank obstruction; multi-prime simulated-annealing sweeps;
-    the prose remark on Turing degree 0'; non-involutive Yang–Baxter / braid operators; any
-    explicit finite upper bound for 2D open/periodic d = 3; exact general d = 3 periodic rank-3
-    and rank-4 cutoffs; reflection-symmetric d = 3 rank-5 ∈ [5, 6]; and exact cutoffs for d ≥ 4.
+    PSD IsLeast), 3-generator quadratic-algebra nilpotency cutoff = 14, exact rank-3 open = 14,
+    rank-4 open = 8, rank-≥5 open = 6, and exact rank-5 periodic-to-open test = 5 (for qutrit
+    1D periodic rings: ranks 0–2 always survive, ranks 7–9 have periodic thresholds 3, 3, 2,
+    and ranks 5–6 have sharp periodic-to-open tests 5, 4; all-ring bounds for ranks 3–6 are
+    lower bounds 11, 7, 5, 4); Group 3 — explicit genuinely-2D anisotropic qutrit PSD pair of
+    ranks (2, 1) surviving 17×17 and failing at 18×18 (giving open square ≥ 18, while torus
+    ≥ 11 in the broader library via a zero-vertical lift); Group 4 — uncomputability of 1D open
+    (integer PSD), 1D periodic, 2D open/periodic (with h_V = 0), quadratic-algebra nilpotency,
+    and zero-forbidden-bigram half-rank orthogonal-projector cutoffs (for each total computable
+    f : ℕ → ℕ without monotonicity, there is a dimension d with a finite first failure M > f(d)),
+    plus undecidability, non-recognizability (¬ REPred), and promise-problem impossibility on
+    valid dense integer PSD tables; Group 5 — exact d + 1 open cutoffs for involutive
+    Yang–Baxter (Y^2 = I, Braid Y, ker h = ker(Y - I), attained by Y = -S), bosonic, and
+    fermionic 1D chains, low-rank (rank < d) universality across all 1D/2D geometries (isotropic),
+    Segre rank-1 kernel existence (rank ≤ 2d - 2), Golod–Shafarevich (4r ≤ d^2 in 1D), and
+    Quantum Shearer (12r ≤ d^2 in 2D isotropic). The broader 440-file PU2 library (208,973 lines;
+    8,303 Lake build jobs across PU2, Challenge, and Solution with 0 errors and benign
+    pre-existing Mathlib deprecation/linter warnings in PU2/; 0 warnings in Solution.lean and
+    Audit.lean; 20,081 non-internal declarations audited by Lean.collectAxioms across
+    import PU2 + import Solution with bad = 0) additionally proves results outside Challenge.lean
+    (including primitive-recursive fixed-level tetration and pentation towers, genuinely-2D
+    h_V ≠ 0 tetration, diagonal Ackermann non-primitive-recursive bounds, classical diagonal
+    1D periodic cutoffs d = 2..12 exact and d = 13 ≥ 13, reflection-symmetric and SU(2) spin-1
+    families, and ququart lower bounds). Author-run Lean 4.37 comparator accepted 23 statements
+    with Lean and leanchecker, using --inadvisably-no-sandbox and a temporary configuration
+    omitting nanoda. Palomar replay is pending. (Committed comparator.json retains
+    enable_nanoda: true for Palomar CI.) Explicitly excluded as non-formalized computational
+    evidence ([Comp]), prose deductions/remarks, or open problems ([Conj]): exact-ℚ d = 4,
+    r = 5 ≥ 20 certificate in probe/route_b_compiler.py (one above the Golod–Shafarevich
+    guarantee r ≤ 4); SymPy -131,220 overlap minor, dim G_{H×17} = 2, and 1-parameter family(q)
+    / q ≡ 5 (mod 7) computations; 512×512 classical diagonal 2D qutrit census and same-row
+    bulk-slice-rank obstruction (tested D = 4..8); multi-prime simulated-annealing sweeps;
+    prose deductions for co-r.e. completeness, Turing degree 0', effective seam transfer to
+    rings, and d = 4 open-square ≥ 18 padding; non-involutive Yang–Baxter / braid operators;
+    any explicit finite upper bound for 2D open/periodic d = 3; exact general d = 3
+    periodic-prefix cutoffs at ranks 3–6 (all-ring lower bounds 11, 7, 5, 4; rank-3 = 11 is
+    [Conj]); tightening reflection-symmetric d = 3 rank-5 from [5, 6] to 5 ([Conj]); and exact
+    cutoffs for d ≥ 4.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -189,68 +341,84 @@ automation:
     the AI agents listed above under the author's direction. Correctness relies on the Lean 4.37.0
     kernel, zero-sorry / standard-axioms-only verification (propext, Classical.choice, Quot.sound),
     Audit.lean (23/23 theorems), Lean.collectAxioms across import PU2 + import Solution (20,081
-    non-internal declarations, bad = 0), built-in lake comparator checking (rc = 0, judgement =
-    accepted, Lean 4.37.0 kernel and leanchecker replay; nanoda not yet run in Colab container)
-    of Solution.lean against the Mathlib-only Challenge.lean, and manual audit of Challenge.lean.
+    non-internal declarations, bad = 0), and manual audit of Challenge.lean. Author-run Lean 4.37
+    comparator accepted 23 statements with Lean and leanchecker, using --inadvisably-no-sandbox
+    and a temporary configuration omitting nanoda. Palomar replay is pending.
 
 fidelity:
   divergences: >-
     (1) Upper vs lower hypothesis strength: universal upper bounds in Groups 1, 2, and 5 hold
-    for ALL complex two-site operators (no Hermiticity or PSD hypothesis required; for involutive
-    Yang–Baxter, only Y² = 1 and the braid relation are required, no unitarity/Hermiticity),
-    while every sharpness/lower-bound witness is explicitly proved positive semidefinite (PSD).
-    (2) Periodic boundary length: periodic predicates are quantified over L ≥ 2 (avoiding the
-    degenerate L = 1 self-loop edge where u = w).
+    for all complex two-site operators (no Hermiticity or PSD hypothesis required; for
+    involutive Yang–Baxter, only Y^2 = 1 and the braid relation are required, with no unitarity
+    or Hermiticity), while every sharpness/lower-bound witness is explicitly proved positive
+    semidefinite (PSD).
+    (2) Three cutoff predicates and periodic boundary length: periodic predicates quantify over
+    L ≥ 2 (avoiding the degenerate L = 1 self-loop edge where u = w). At qutrit rank 5, the
+    compared theorem proves the periodic-to-open implication P_5 => ∀ L, O_L (not an all-ring
+    periodic-prefix upper bound; for qutrit 1D rings, ranks 0–2 always survive, ranks 7–9 have
+    periodic thresholds 3, 3, 2, ranks 5–6 have sharp periodic-to-open tests 5, 4, and all-ring
+    bounds shown for ranks 3–6 are lower bounds 11, 7, 5, 4).
     (3) 2D uncomputability vertical coupling: in twoD_open_and_periodic_cutoff_uncomputable, the
     2D PSD instances set h_V = 0 (lifting the 1D register-machine construction directly to 2D
     squares/tori). In contrast, the broader library (outside Challenge.lean) also contains
-    genuinely-2D (h_V ≠ 0) non-elementary tetration constructions (SuperQuadraticAnd2D and
-    BonusScaling), and qutrit_2d_open_lower_18 has nonzero PSD h_H, h_V of ranks (2, 1) that are
-    each individually 1D FF at all lengths.
-    (4) Undecidability encoding and compiler: oneD_open_ff_undecidable_and_not_recognizable uses
-    a self-contained dense row-major d² × d² signed-integer table encoding (Dense, a subset of
-    algebraic PSD interactions, with SignedInt = ℕ × ℕ pairs having at least one zero component)
-    and a parameterized ROM/register-machine compiler (classical existence of a fixed finite
-    verifier, primitive-recursive reduction in input e from ComputablePred.halting_problem_not_re),
-    rather than exporting the historical 2,547-row concrete Python ROM, with no boundary terms.
-    (5) Zero-forbidden-bigram theorem statement: Challenge.lean replaces the internal
-    MatchLift.Full wrapper with its explicit mathematical properties (H.PosSemidef, H * H = H,
-    2 * finrank(rowSpaceQ H) = d * d, NoForbiddenBigram H, and no basis pair in rowSpaceQ H);
-    internally, SignedMatchingLiftFunctors.signed_matching_lift_periodic requires a positive PSD
-    base input (with finite open cutoff m ≥ 2 giving periodic cutoff 2m + 2).
-    (6) Braid relation representation: Challenge.lean states Braid Y directly via applyTwoSiteQ
-    on three sites (Fin 3) rather than internal matrix slot wrappers; Solution.lean proves the
-    equivalence with PU2.YB.Braid Y. The result covers the involutive case (Y² = 1) only, leaving
-    non-involutive braid / Yang–Baxter operators open.
-    (7) Non-monotone bound quantifier: all uncomputability theorems quantify over arbitrary
-    computable f : ℕ → ℕ without requiring monotonicity.
-    (8) Epistemic boundary ([Lean] / [Comp] / [Conj]): computational evidence in the companion
-    manuscripts (exact-ℚ d = 4, r = 5 ≥ 20 in probe/route_b_compiler.py; SymPy -131,220 overlap
-    minor, dim G_{H×17} = 2, and 1-parameter family(q) / q ≡ 5 (mod 7); 512×512 diagonal 2D
-    qutrit census and same-row bulk-slice-rank obstruction; multi-prime SA sweeps) and the prose
-    remark identifying Turing degree 0' are NOT formalized in Lean 4 and are explicitly separated
+    genuinely-2D (h_V ≠ 0) primitive-recursive fixed-level tetration constructions
+    (SuperQuadraticAnd2D and BonusScaling), and qutrit_2d_open_lower_18 has nonzero PSD h_H, h_V
+    of ranks (2, 1) that are each individually 1D FF at all lengths.
+    (4) Undecidability encoding, promise domain, and compiler:
+    oneD_open_ff_undecidable_and_not_recognizable uses a self-contained dense row-major
+    d^2 × d^2 signed-integer table encoding (Dense, which includes malformed tables; the Valid
+    and PosSemidef promise selects valid integer PSD inputs, a subset of effectively encoded
+    algebraic PSD interactions, with SignedInt = ℕ × ℕ pairs having at least one zero
+    component) and a parameterized ROM/register-machine compiler (classical existence of a fixed
+    finite verifier, primitive-recursive reduction in input e from
+    ComputablePred.halting_problem_not_re), rather than exporting the historical 2,547-row
+    concrete Python ROM, with no boundary terms. Transferring the open decision obstruction to
+    rings via an effective seam construction is a prose corollary outside Challenge.lean.
+    (5) Signed matching lift and zero-forbidden-bigram statement: Signed ban/equality
+    presentations lift in open dimension 32d + 16. For PSD inputs presented by bans and positive
+    (+1) equalities, the periodic construction uses 96d + 80. A finite first open failure m ≥ 2
+    maps to 2m + 2 in each respective construction. Challenge.lean replaces the internal
+    MatchLift.Full wrapper with explicit consequence properties (H.PosSemidef, H * H = H,
+    2 * finrank(rowSpaceQ H) = d * d, NoForbiddenBigram H, and no basis pair in rowSpaceQ H),
+    with no converse shown.
+    (6) Involutive Yang–Baxter and braid relation representation: For Y^2 = I satisfying the
+    braid relation and ker h = ker(Y - I), the class has sharp open cutoff d + 1, attained by
+    Y = -S. Challenge.lean states Braid Y directly via applyTwoSiteQ on three sites (Fin 3)
+    rather than internal matrix slot wrappers; Solution.lean proves the equivalence with
+    PU2.YB.Braid Y. Non-involutive braid / Yang–Baxter operators remain open.
+    (7) Uncomputability quantifier and growth hierarchy: all uncomputability theorems state
+    that for each total computable f : ℕ → ℕ (without monotonicity) there is a dimension d with
+    a finite first failure M > f(d); eventual domination is not claimed. Fixed-level tetration
+    and pentation towers in the broader library are primitive recursive; non-primitive-recursive
+    growth applies only to the diagonal Ackermann hierarchy.
+    (8) Epistemic boundary ([Lean, compared] / [Lean, library] / [Comp] / [Conj]): computational
+    evidence in the companion manuscripts (exact-ℚ d = 4, r = 5 ≥ 20 in probe/route_b_compiler.py;
+    SymPy -131,220 overlap minor, dim G_{H×17} = 2, and 1-parameter family(q) / q ≡ 5 (mod 7);
+    512×512 diagonal 2D qutrit census and same-row bulk-slice-rank obstruction for tested
+    D = 4..8; multi-prime SA sweeps) and prose deductions (co-r.e. completeness, Turing
+    degree 0', d = 4 open-square ≥ 18 padding) are not formalized in Lean 4 and are separated
     from Lean-verified theorems.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "none"
+    - "Gemini Helium XHigh (automated audit)"
+    - "GPT-6.3 Astra (independent manuscript review)"
   notes: >-
-    No independent external human peer review of the full 208,973-line PU2 proof code has been
-    performed. Statement fidelity and metadata were audited by AI agents under sole human author
-    Zhaoting Ye. Formal correctness relies on the Lean 4.37.0 kernel, built-in lake comparator
-    verification (rc = 0, wall = 1350.5s, judgement = accepted; Lean 4.37.0 kernel and
-    leanchecker replay of all 23/23 theorems in comparator.json; Colab run used
-    --inadvisably-no-sandbox with a temp config omitting enable_nanoda because bwrap and
-    nanoda_bin are absent in the container, while committed comparator.json retains
-    enable_nanoda: true for Palomar CI), Audit.lean (23/23 theorems: propext, Classical.choice,
-    Quot.sound only), and Lean.collectAxioms across import PU2 + import Solution (20,081
-    non-internal declarations, bad = 0).
+    No independent external human peer review of the full 208,973-line PU2 proof code or
+    companion manuscripts has been performed. Statement fidelity, metadata, and manuscripts were
+    reviewed by the AI review systems listed above under sole human author Zhaoting Ye. Formal
+    correctness relies on the Lean 4.37.0 kernel, Audit.lean (23/23 theorems: propext,
+    Classical.choice, Quot.sound only), and Lean.collectAxioms across import PU2 +
+    import Solution (20,081 non-internal declarations, bad = 0). Author-run Lean 4.37 comparator
+    accepted 23 statements with Lean and leanchecker, using --inadvisably-no-sandbox and a
+    temporary configuration omitting nanoda. Palomar replay is pending. (Committed
+    comparator.json retains enable_nanoda: true for Palomar CI.)
 
 alignment:
   namespace: "PU2.Challenge"
   statements:
-    - source: "Exact qubit 1D open cutoff = 4 (Paper 2; CCDJZ/Bravyi context)"
+    - source: "Exact qubit 1D open cutoff = 4 (Paper 2; upper bound independently implied by Bravyi–Gosset arXiv:1503.04035 Thm 3; CCDJZ/Bravyi 2006 context)"
       lean: "PU2.Challenge.qubit_1d_open_cutoff_exact"
       module: "Solution"
       status: "proved"
@@ -258,15 +426,15 @@ alignment:
       lean: "PU2.Challenge.qubit_2d_open_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Exact qubit 1D periodic cutoff = 3 (Paper 2)"
+    - source: "Exact qubit 1D periodic-prefix cutoff = 3, L ≥ 2 (Paper 2)"
       lean: "PU2.Challenge.qubit_1d_periodic_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Exact qubit 2D periodic cutoff = 3, anisotropic (Paper 2)"
+    - source: "Exact qubit 2D periodic-prefix cutoff = 3, anisotropic, L ≥ 2 (Paper 2)"
       lean: "PU2.Challenge.qubit_2d_periodic_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Unconditional exact qutrit 1D open cutoff L_min(3) = 14 (Paper 2)"
+    - source: "Unconditional exact qutrit 1D open cutoff L_min^{1D,open}(3) = 14 (Paper 2)"
       lean: "PU2.Challenge.qutrit_1d_open_cutoff_exact_14"
       module: "Solution"
       status: "proved"
@@ -290,23 +458,23 @@ alignment:
       lean: "PU2.Challenge.qutrit_rank_four_1d_open_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Exact qutrit rank-≥5 1D open cutoff = 6 (Paper 2)"
+    - source: "Exact qutrit rank-≥5 1D open cutoff = 6 (Paper 2; rank-6 open cutoff 5 independently implied by Iyudu–Shkarin arXiv:1607.00336 Thm 1.1)"
       lean: "PU2.Challenge.qutrit_rank_five_1d_open_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Exact qutrit rank-5 periodic-to-open cutoff = 5 (Paper 2)"
+    - source: "Exact qutrit rank-5 periodic-to-open test = 5 (P_5 => ∀ L, O_L; Paper 2)"
       lean: "PU2.Challenge.qutrit_rank_five_1d_periodic_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Genuinely-2D qutrit open lower bound ≥ 18, ranks (2, 1) (Paper 2)"
+    - source: "Genuinely-2D qutrit open-square lower bound ≥ 18, ranks (2, 1) (Paper 2)"
       lean: "PU2.Challenge.qutrit_2d_open_lower_18"
       module: "Solution"
       status: "proved"
-    - source: "Uncomputability of 1D open integer-PSD cutoff (Paper 1)"
+    - source: "Uncomputability of 1D open integer-PSD cutoff: ∀ computable f, ∃ d M > f(d) (Paper 1; overlaps Ercan Hexagon 2612.10182v1)"
       lean: "PU2.Challenge.oneD_open_cutoff_uncomputable"
       module: "Solution"
       status: "proved"
-    - source: "Uncomputability of 1D periodic cutoff (Paper 1)"
+    - source: "Uncomputability of 1D periodic cutoff, L ≥ 2: ∀ computable f, ∃ d M > f(d) (Paper 1; cf. Ercan Hexagon 2612.10183v1)"
       lean: "PU2.Challenge.oneD_periodic_cutoff_uncomputable"
       module: "Solution"
       status: "proved"
@@ -314,19 +482,19 @@ alignment:
       lean: "PU2.Challenge.twoD_open_and_periodic_cutoff_uncomputable"
       module: "Solution"
       status: "proved"
-    - source: "Uncomputability of quadratic-algebra nilpotency (Paper 1)"
+    - source: "Uncomputability of quadratic-algebra nilpotency over ℂ (Paper 1; overlaps Ercan Hexagon 2612.10182v1)"
       lean: "PU2.Challenge.quadAlg_nilpotency_uncomputable"
       module: "Solution"
       status: "proved"
-    - source: "Uncomputability with zero forbidden bigrams, half-rank projectors (Paper 1)"
+    - source: "Uncomputability for half-rank orthogonal projectors with NoForbiddenBigram via signed matching lift (32d+16 open, 96d+80 positive PSD periodic, m -> 2m+2; Paper 1)"
       lean: "PU2.Challenge.zero_forbidden_bigram_1d_cutoff_uncomputable"
       module: "Solution"
       status: "proved"
-    - source: "Undecidability, non-recognizability, and promise impossibility on Dense PSD tables (Paper 1)"
+    - source: "Undecidability, non-recognizability, and promise impossibility on valid Dense integer PSD tables (Paper 1)"
       lean: "PU2.Challenge.oneD_open_ff_undecidable_and_not_recognizable"
       module: "Solution"
       status: "proved"
-    - source: "Exact involutive Yang–Baxter 1D open cutoff = d + 1 (Paper 1)"
+    - source: "Exact involutive Yang–Baxter 1D open cutoff = d + 1 for Y^2 = I, Braid Y, ker h = ker(Y - I), attained by Y = -S (Paper 1; cf. Phùng Hồ Hải arXiv:q-alg/9711020 Thm 3.5)"
       lean: "PU2.Challenge.involutive_yang_baxter_1d_open_cutoff_exact"
       module: "Solution"
       status: "proved"
@@ -334,11 +502,11 @@ alignment:
       lean: "PU2.Challenge.bosonic_and_fermionic_1d_open_cutoff_exact"
       module: "Solution"
       status: "proved"
-    - source: "Low-rank (rank < d) universality and Segre rank-1 kernel (rank ≤ 2d - 2) (Paper 1)"
+    - source: "Low-rank (rank < d) isotropic universality and Segre rank-1 kernel (rank ≤ 2d - 2) (Paper 1)"
       lean: "PU2.Challenge.low_rank_and_segre_boundaries"
       module: "Solution"
       status: "proved"
-    - source: "Golod–Shafarevich (4r ≤ d²) and Quantum Shearer (12r ≤ d²) bounds (Paper 1)"
+    - source: "Golod–Shafarevich (4r ≤ d^2 in 1D) and Quantum Shearer (12r ≤ d^2 in 2D isotropic; adapted from Sattath et al. arXiv:1509.07766) (Paper 1)"
       lean: "PU2.Challenge.golod_shafarevich_and_quantum_shearer"
       module: "Solution"
       status: "proved"
