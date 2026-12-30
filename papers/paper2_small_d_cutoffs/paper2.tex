@@ -31,6 +31,7 @@
 \NewDocumentCommand{\leanmod}{m}{\pu_split_code:n {#1}}
 \NewDocumentCommand{\leanref}{mm}{\pu_split_code:n {#1}{\normalfont\ttfamily\footnotesize.\allowbreak}\pu_split_code:n {#2}}
 \NewDocumentCommand{\leandecl}{m}{\pu_split_code:n {#1}}
+\NewDocumentCommand{\codefmt}{m}{\pu_split_code:n {#1}}
 \ExplSyntaxOff
 \newcommand{\leantag}[1]{\par\nopagebreak\vspace{2pt}{\normalfont\footnotesize\raggedright\emph{Lean 4:} #1\par}}
 \setlength{\emergencystretch}{2.2em}
@@ -86,15 +87,18 @@
 Unconditional $L_{\min}^{\mathrm{1D,open}}(3) = 14$, Quadratic Algebra Nilpotency,\\[3pt]
 and a Genuinely Two-Dimensional $18 \times 18$ Qutrit Separation}}
 
-% Author placeholder: replace with individual author names and affiliations before submission.
-\author{PU2 Formalization Project}
+\author{Zhaoting Ye\\
+\small Independent Researcher\\
+\small \href{https://orcid.org/0009-0006-8457-0482}{ORCID: 0009-0006-8457-0482} \quad|\quad
+\href{mailto:lingyenbird@qq.com}{lingyenbird@qq.com} \quad|\quad
+\href{https://github.com/LingyeNBird}{github.com/LingyeNBird}}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For translation-invariant nearest-neighbor positive-semidefinite (PSD) quantum spin interactions of local dimension $d$, Shiraishi~\cite{Shiraishi2026} proved nonconstructively that there exists a uniform finite-size cutoff $\Lmin(d)$ such that frustration-freeness at system size $\Lmin(d)$ implies frustration-freeness at every size, while leaving open the determination of explicit cutoffs for small local dimensions ($d=2,3,4,\dots$, Open Quantum Problem \texttt{PU2}, Target~1). In this paper we resolve the exact small-dimension cutoff landscape for qubits and qutrits across one- and two-dimensional, open and periodic geometries, with every theorem machine-checked in Lean~4 (440 files, 206{,}766 lines, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only).
+For translation-invariant nearest-neighbor positive-semidefinite (PSD) quantum spin interactions of local dimension $d$, Shiraishi~\cite{Shiraishi2026} proved nonconstructively that there exists a uniform finite-size cutoff $\Lmin(d)$ such that frustration-freeness at system size $\Lmin(d)$ implies frustration-freeness at every size, while leaving open the determination of explicit cutoffs for small local dimensions ($d=2,3,4,\dots$, Open Quantum Problem \texttt{PU2}, Target~1). In this paper we resolve the exact small-dimension cutoff landscape for qubits ($d=2$, all four geometries) and for general qutrits ($d=3$, all ten ranks in 1D open chains, plus 8 of 10 ranks exact in 1D periodic rings and a genuinely-2D lower bound $\ge 18 > 14$). All main theorems (unless explicitly tagged \texttt{[Comp]} or \texttt{[Conj]}) are machine-checked in Lean~4.37.0 using native modules (440 \texttt{PU2} library files, 208{,}973 lines, zero \texttt{sorry}, zero \texttt{native\_decide}, 20{,}081 audited declarations, standard axioms only), and the 23 headline theorems across both companion papers pass the official \texttt{lake comparator} check against the Mathlib-only \texttt{Challenge.lean} (\texttt{rc = 0}, Lean~4.37.0 kernel and \texttt{leanchecker} replay; \texttt{comparator.json} sets \codefmt{enable\_nanoda: true}, not run in Colab). Explicit finite upper bounds for 2D open or periodic qutrits, exact general qutrit 1D periodic cutoffs at ranks $r \in \{3,4\}$, tightening reflection-symmetric qutrit $r=5$ from $[5,6]$ to $5$, and exact cutoffs for $d \ge 4$ remain open.
 
 First, for qubits ($d=2$) allowing arbitrary anisotropic pairs $(h_H, h_V)$, we establish all four exact cutoffs:
 \[
@@ -126,7 +130,7 @@ Along the way we establish the exact rank-$5$ periodic-to-open qutrit cutoff ($=
 
 A translation-invariant nearest-neighbor quantum spin Hamiltonian on a finite lattice $\Lambda$ with local Hilbert space $\C^d$ is \emph{frustration-free} (FF) if its local positive-semidefinite (PSD) interaction terms admit a common zero-energy eigenstate, i.e., a nonzero global vector $\psi \in (\C^d)^{\otimes \Lambda}$ annihilated simultaneously by every local bond term $h_{u,w}$. Deciding whether a given translation-invariant interaction remains frustration-free for arbitrarily large system sizes is a central structural question at the intersection of quantum many-body physics~\cite{AKLT1987,Bravyi2011,Movassagh2010,CCDJZ2011,AmbainisKempeSattath2012,BravyiGosset2015,SattathMorampudiLaumannMoessner2016}, undecidability of spectral gaps~\cite{CubittPerezGarciaWolf2015,BauschCubittLuciaPerezGarcia2020}, tiling theory~\cite{JeandelRao2021}, and noncommutative algebra~\cite{GolodShafarevich1964,PolishchukPositselski2005}.
 
-In November 2026, Shiraishi~\cite{Shiraishi2026} proved a striking nonconstructive finiteness theorem: for every fixed local dimension $d$, there exists a Hamiltonian-independent finite threshold $\Lmin(d) < \infty$ such that any translation-invariant nearest-neighbor PSD interaction on open $L \times L$ squares that is frustration-free at size $L = \Lmin(d)$ is automatically frustration-free at \emph{every} size $L \ge 1$. Combined with algebraic quantifier elimination over finite grids, this yields decidability of frustration-freeness for every fixed $d$, even though Shiraishi simultaneously showed via 2D Wang-tile encodings that $\Lmin(d)$ is uncomputable as a function of $d$ in two dimensions.
+In November 2026, Shiraishi~\cite{Shiraishi2026} proved a nonconstructive finiteness theorem: for every fixed local dimension $d$, there exists a Hamiltonian-independent finite threshold $\Lmin(d) < \infty$ such that any translation-invariant nearest-neighbor PSD interaction on open $L \times L$ squares that is frustration-free at size $L = \Lmin(d)$ is automatically frustration-free at \emph{every} size $L \ge 1$. Combined with algebraic quantifier elimination over finite grids, this yields decidability of frustration-freeness for every fixed $d$, even though Shiraishi simultaneously showed via 2D Wang-tile encodings that $\Lmin(d)$ is uncomputable as a function of $d$ in two dimensions.
 
 This work motivated Open Quantum Problem \texttt{PU2} (formerly \texttt{P20}), which poses two sharp, complementary targets:
 \begin{itemize}[leftmargin=2em]
@@ -136,7 +140,7 @@ This work motivated Open Quantum Problem \texttt{PU2} (formerly \texttt{P20}), w
 
 \subsection{Headline Discoveries}
 
-This paper presents a complete, unconditional, and formally verified resolution of Target~1 for qubits ($d=2$) across all four geometries and for qutrits ($d=3$) across all ten ranks in one-dimensional open chains, together with a surprising dimensional separation between 1D and 2D qutrits, summarized in Table~\ref{tab:headline}.
+This paper presents a complete, formally verified resolution of Target~1 for qubits ($d=2$) across all four geometries and for general qutrits ($d=3$) across all ten ranks in one-dimensional open chains, together with 8 of 10 exact qutrit ranks in 1D periodic rings, a dimensional separation between 1D and 2D qutrits, and certified small-$d$ lower bounds, summarized in Table~\ref{tab:headline}. (Explicit finite 2D upper bounds for $d=3$, exact general qutrit 1D periodic cutoffs at ranks $3$ and $4$, tightening reflection-symmetric qutrit rank $5$ from $[5,6]$ to $5$, and exact cutoffs for $d \ge 4$ remain open.)
 
 \begin{table}[t]
 \centering
@@ -148,14 +152,14 @@ This paper presents a complete, unconditional, and formally verified resolution 
 Geometry & $d=2$ Diag. & $d=2$ Quantum & $d=3$ Diag. & $d=3$ Quantum \\
 \midrule
 1D Open Chain & $3$ & $\mathbf{4}$ (exact) & $4$ & $\mathbf{14}$ (exact, all 10 ranks) \\
-2D Open Square & $3$ & $\mathbf{4}$ (exact) & $4^\dagger$ & $\mathbf{\ge 18}$ (genuinely 2D, ranks $(2,1)$) \\
+2D Open Square & $3$ & $\mathbf{4}$ (exact) & $4^{\dagger\,\mathrm{[Comp]}}$ & $\mathbf{\ge 18}$ (genuinely 2D, ranks $(2,1)$) \\
 1D Periodic Ring & $3$ & $\mathbf{3}$ (exact) & $3$ & $\mathbf{\ge 11}$ (8 of 10 ranks exact) \\
 2D Periodic Torus & $3$ & $\mathbf{3}$ (exact) & $\ge 5$ & $\mathbf{\ge 11}$ (genuinely 2D diag.\ $\ge 5$) \\
 \bottomrule
 \end{tabular}
 \smallskip
 \begin{minipage}{0.94\linewidth}
-\footnotesize $^\dagger$Exhaustive census over all $512 \times 512$ classical diagonal qutrit pairs $(h_H, h_V)$ (Section~\ref{sec:2d-record}); all other entries in the table are formally verified in Lean~4 (the $d=2$ diagonal entries follow directly from \leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper} and \leanmod{Cutoffs}).
+\footnotesize $^\dagger$\texttt{[Comp]}: Exhaustive census over all $512 \times 512$ classical diagonal qutrit pairs $(h_H, h_V)$ (Section~\ref{sec:2d-record}), \emph{not} formalized in Lean~4; all other entries in the table are \texttt{[Lean]} (the $d=2$ diagonal entries follow directly from \leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper} and \leanmod{Cutoffs}).
 \end{minipage}
 \end{table}
 
@@ -171,7 +175,7 @@ Our proof gives a completely self-contained formalization of the Chen--Chen--Dua
 
 \paragraph{2. Unconditional Exact Qutrit 1D Open Cutoff $\Lmin^{\mathrm{1D,open}}(3) = 14$ and Quadratic Algebra Nilpotency.}
 For qutrits ($d=3$), classical diagonal chains already terminate at cutoff $d+1 = 4$, whereas our rank-$3$ PSD witness \leandecl{hQutritOpen} survives length $13$ and becomes frustrated at length $14$ ($3.5\times$ the classical bound). Our central theorem (Theorem~\ref{thm:qutrit-grand-slam}) proves that $14$ is unconditionally optimal across \emph{all} complex two-qutrit operators:
-\begin{theorem}[Grand Slam Qutrit 1D Open Cutoff and 3-Generator Quadratic Algebra Nilpotency]
+\begin{theorem}[Unconditional Exact Qutrit 1D Open Cutoff and 3-Generator Quadratic Algebra Nilpotency]
 For every complex matrix $h \in \Mat_9(\C)$ (without Hermiticity or positivity assumptions),
 \[
   \FFopen(h, 14) \iff \forall L \in \N,\ \FFopen(h, L).
@@ -211,8 +215,8 @@ $0,1,2$ & $7,8,9$ & Always FF & Always FF & Global product state $u\otimes u \in
 \end{minipage}
 \end{table}
 
-\paragraph{3. Dramatic Dimensional Separation at $d=3$: $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14$.}
-For qubits ($d=2$), the 1D and 2D open cutoffs coincide ($\Lmin^{\mathrm{2D,open}}(2) = \Lmin^{\mathrm{1D,open}}(2) = 4$), and for low-dimensional kernels ($\dim K_H, \dim K_V \le 2$) in any dimension $d \ge 2$, the 2D cutoff is actually \emph{smaller} than the 1D cutoff ($3 < 4$, Theorem~\ref{thm:2d-collapse}). Remarkably, at $d=3$ the opposite phenomenon emerges in full force: we construct an explicit anisotropic integer PSD pair $(h_H, h_V)$ of ranks $(2,1)$ such that $h_H$ and $h_V$ are \emph{each individually frustration-free on every 1D open chain}, yet on $L \times L$ open squares $(h_H, h_V)$ admits an exact alternating-row product ground state at $L=17$ while the $2 \times 18$ strip kernel vanishes against arbitrary entangled states (Theorem~\ref{thm:2d-record-18}). Thus
+\paragraph{3. Dimensional Separation at $d=3$: $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14$.}
+For qubits ($d=2$), the 1D and 2D open cutoffs coincide ($\Lmin^{\mathrm{2D,open}}(2) = \Lmin^{\mathrm{1D,open}}(2) = 4$), and for low-dimensional kernels ($\dim K_H, \dim K_V \le 2$) in any dimension $d \ge 2$, the 2D cutoff is actually \emph{smaller} than the 1D cutoff ($3 < 4$, Theorem~\ref{thm:2d-collapse}). By contrast, at $d=3$ the opposite phenomenon occurs: we construct an explicit anisotropic integer PSD pair $(h_H, h_V)$ of ranks $(2,1)$ such that $h_H$ and $h_V$ are \emph{each individually frustration-free on every 1D open chain}, yet on $L \times L$ open squares $(h_H, h_V)$ admits an exact alternating-row product ground state at $L=17$ while the $2 \times 18$ strip kernel vanishes against arbitrary entangled states (Theorem~\ref{thm:2d-record-18}). Thus
 \[
   \Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3),
 \]
@@ -230,7 +234,7 @@ Beyond the headline bounds, our analysis reveals a rich algebraic fine structure
 A unifying theme of this entire paper is a deliberate logical strengthening: \emph{every upper bound we prove applies to arbitrary complex operators $h \in \Mat_{d^2}(\C)$}, using no Hermiticity, symmetry, or positive-semidefiniteness hypothesis, because frustration-freeness depends solely on the local kernel $K = \ker h$. Conversely, \emph{every lower-bound sharpness witness is explicitly positive semidefinite} ($h = \sum_k \ketbra{r_k}{r_k} \succeq 0$). Consequently, the exact least cutoff (\texttt{IsLeast}) is identical over PSD operators and over arbitrary complex matrices.
 
 \paragraph{Machine-Checked Verification.}
-Every theorem tagged with a \texttt{Module.declaration} reference is formally proved in Lean~4 (\texttt{v4.37.0} with Mathlib \texttt{v4.37.0}) as part of the unified \texttt{PU2} repository (440 files, 206{,}766 lines, 8{,}295 Lake build jobs, 20{,}232 audited non-internal declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, depending strictly on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). Section~\ref{sec:audit} documents the audit and provides a complete theorem-to-declaration mapping.
+Every theorem tagged with a \texttt{Module.declaration} reference is formally proved in Lean~4 (\texttt{v4.37.0} native modules, no \texttt{allowNonModules}, with Mathlib \texttt{v4.37.0}) as part of the unified \texttt{PU2} repository (440 \texttt{PU2} library files, 208{,}973 lines, 9{,}541 \texttt{theorem}/\texttt{lemma} declarations; 8{,}303 Lake build jobs across \texttt{PU2}, \texttt{Challenge}, and \texttt{Solution}; 20{,}081 audited non-internal declarations with \texttt{bad = 0}; zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only). Official \texttt{lake comparator} accepted all 23/23 compared theorems in \texttt{Challenge.lean}/\texttt{Solution.lean} (\texttt{rc = 0}, Lean~4.37.0 kernel and \texttt{leanchecker} replay; \texttt{comparator.json} sets \codefmt{enable\_nanoda: true}, not run in Colab). Section~\ref{sec:audit} documents the audit, fidelity notes, \texttt{[Lean]}/\texttt{[Comp]}/\texttt{[Conj]} boundaries, AI provenance, and a complete theorem-to-declaration mapping.
 
 % ============================================================================
 \section{Preliminaries and Exact Algebraic Duality}
@@ -430,7 +434,7 @@ Combining Lemma~\ref{lem:qubit-to-prod} with the product cutoffs proves all four
 \label{sec:universal}
 % ============================================================================
 
-Moving beyond qubits to $d \ge 3$, monomer--dimer decomposition fails completely (for example, the spin-$1$ AKLT chain~\cite{AKLT1987} is frustration-free with no product ground state at all). Instead, we build a general arbitrary-$d$ algebraic machinery of \emph{low-rank product existence}, \emph{twisted-associative and Zariski plateaus}, \emph{noncommutative Macaulay monotonicity}, and \emph{bounded-rank matrix-space classifications}. This machinery immediately resolves seven of the ten qutrit ranks ($r \in \{0,1,2,6,7,8,9\}$) for arbitrary $d \ge 3$ and uncovers a striking 2D cutoff collapse at $\dim K \le 2$.
+Moving beyond qubits to $d \ge 3$, monomer--dimer decomposition fails completely (for example, the spin-$1$ AKLT chain~\cite{AKLT1987} is frustration-free with no product ground state at all). Instead, we build a general arbitrary-$d$ algebraic machinery of \emph{low-rank product existence}, \emph{twisted-associative and Zariski plateaus}, \emph{noncommutative Macaulay monotonicity}, and \emph{bounded-rank matrix-space classifications}. This machinery immediately resolves seven of the ten qutrit ranks ($r \in \{0,1,2,6,7,8,9\}$) for arbitrary $d \ge 3$ and uncovers a 2D cutoff collapse at $\dim K \le 2$.
 
 \subsection{Universal Low-Rank Product-State Theorem (\texorpdfstring{$r < d$}{r < d})}
 
@@ -688,7 +692,7 @@ Since $u \otimes v \in K$, every last slice of a tensor in $\G_3(h^!)$ lies in $
 At $(d=3, r=4)$ and $g_3(h) = 7$, we have $g_3(h^!) = 4 = \dim R(h)$. If $h^!$ has no right-contraction singularity, some $z$ gives a surjection $\G_3(h^!) \to R(h)$, so Lemma~\ref{lem:edge-inequality} yields $r_+(u) + r_+(v) \le 4$ on every product edge $u \to v$. If $\min_{x \neq 0} r_+(x) \ge 2$, this forces $r_+(v) \le 2$ for every target $v$ of a product edge! Since Segre guarantees at least one product edge, \emph{every} edge has a continuation, and Segre self-projection (Proposition~\ref{prop:qutrit-universal}(ii)) produces infinite product states immediately! The remaining singular or low-slice ($\min_{r,c} \le 1$) subcases and the entire $g_3 \ge 8$ regime are closed in \leanmod{QutritRank4TheoryPart2} and \leanmod{QutritRank4TheoryPart3}:
 \begin{itemize}[leftmargin=2em]
   \item For $g_3 \ge 8$, $h$ unconditionally admits a period-$2$ checkerboard product state $u \otimes v, v \otimes u \in K$, yielding FF across all 1D/2D open and even periodic lattices (\leanref{QutritRank4TheoryPart2}{qutrit\_dimK\_five\_g3\_ge\_eight\_bipartite\_ff}).
-  \item At the exact boundary $g_3 = 7$ with $g_4(h^!) = 4$, our $M_4(\C)$ trichotomy (\leanmod{QutritRank4Mat4Part1}, \leanref{QutritRank4TheoryPart3}{qutrit\_dimK\_five\_g3\_seven\_koszul\_g4\_four\_classify}) shows that either $h$ admits a period-$2$ product state OR $h$ is $\GL(3,\C)$-equivalent to the remarkable explicit $\{0,1\}$ PSD $\omega$-Koszul operator \leandecl{hOmegaKoszul} defined by the four relations
+  \item At the exact boundary $g_3 = 7$ with $g_4(h^!) = 4$, our $M_4(\C)$ trichotomy (\leanmod{QutritRank4Mat4Part1}, \leanref{QutritRank4TheoryPart3}{qutrit\_dimK\_five\_g3\_seven\_koszul\_g4\_four\_classify}) shows that either $h$ admits a period-$2$ product state OR $h$ is $\GL(3,\C)$-equivalent to the explicit $\{0,1\}$ PSD $\omega$-Koszul operator \leandecl{hOmegaKoszul} defined by the four relations
   \[
     \ket{00}, \qquad \ket{10}+\ket{11}+\ket{12}, \qquad \ket{02}+\ket{12}+\ket{22}, \qquad \ket{21}.
   \]
@@ -703,7 +707,7 @@ At $g_3 = 3$, the analysis parallels rank~$5$ with one stronger matrix-space obs
 whose Hilbert profile is $[1, 3, 5, 3, 2, 1, 0]$ (\leanref{QutritRank4Theory}{qutrit\_rank\_four\_g3\_three\_1d\_open\_cutoff\_exact}).
 
 \paragraph{3. Boundary Restriction Spaces $D_n(H)$ and Closure of $g_3 \in \{4, 5, 6\}$.}
-To close the intermediate strata $g_3 \in \{4, 5, 6\}$ in \leanmod{QutritRank4Exact8} and \leanmod{QutritRank4CubicStrata} (75 modular Wave-6 files), we introduce the fundamental tool that also drives our rank-$3$ breakthrough in Section~\ref{sec:rank3}: for a nonzero covector $z \in V^*$ with hyperplane $H = \ker z \subset V$, define the \emph{single-boundary restriction spaces}
+To close the intermediate strata $g_3 \in \{4, 5, 6\}$ in \leanmod{QutritRank4Exact8} and \leanmod{QutritRank4CubicStrata} (75 modular Wave-6 files), we introduce the fundamental tool that also drives our rank-$3$ proof in Section~\ref{sec:rank3}: for a nonzero covector $z \in V^*$ with hyperplane $H = \ker z \subset V$, define the \emph{single-boundary restriction spaces}
 \begin{equation}
   D_n(H) := \G_n(h) \cap \big(H \otimes V^{\otimes(n-1)}\big), \qquad d_n(h) := \min_{H \subset V} \dim_\C D_n(H) \quad (\text{generic } H).
   \label{eq:Dn-def}
@@ -764,7 +768,7 @@ The verified repair in \leanmod{QutritRank4SkewH3} (via \leanmod{QutritRank4Spli
 
 \subsection{Cyclotomic Rank-4 Periodic Spectrum and Quantum Non-Divisibility}
 
-For periodic rings, the behavior of quantum qutrits diverges sharply from classical diagonal Hamiltonians. In a classical diagonal 1D periodic system, any closed walk of length $a$ can be repeated $k$ times to produce a closed walk of length $ka$, forcing divisibility monotonicity ($a \mid b$ and $\FFper(a) \implies \FFper(b)$) and hence forcing the first frustrated ring length to be prime (see~\cite{CompanionP1}). At qutrit rank $4$, genuinely complex phases shatter this divisibility law completely!
+For periodic rings, the behavior of quantum qutrits diverges sharply from classical diagonal Hamiltonians. In a classical diagonal 1D periodic system, any closed walk of length $a$ can be repeated $k$ times to produce a closed walk of length $ka$, forcing divisibility monotonicity ($a \mid b$ and $\FFper(a) \implies \FFper(b)$) and hence forcing the first frustrated ring length to be prime (see~\cite{CompanionP1}). At qutrit rank $4$, genuinely complex phases violate this divisibility law!
 
 \begin{theorem}[Cyclotomic Rank-4 Holonomy, Cutoff $\ge 7$, and Quantum Non-Divisibility]
 \label{thm:rank4-cyc}
@@ -971,11 +975,11 @@ The two binary quadratic forms $g(t) = z(c(t))$ and $h_0(t) = z(p(t))$ cut out t
 In every case, at least one orientation fails to violate the rank-$4$ secant bound, proving $d_5(h) \le 2 \vee d_5(\rev(h)) \le 2$.
 \end{proof}
 
-\subsection{Grand Slam Master Assembly and Complete Proof Architecture}
+\subsection{Main Theorem Assembly and Complete Proof Architecture}
 
-Combining Theorem~\ref{thm:g10-branched} (\leandecl{abc\_remaining}) directly with Theorem~\ref{thm:thm-D} (\leandecl{qutrit\_rank\_three\_g3\_ten\_no\_plane\_secant\_bound}) yields an immediate contradiction in four lines of Lean (\leanref{QutritRank3Exact14}{qutrit\_rank\_three\_g3\_ten\_cutoff\_fourteen}), closing $g_3 = 10$ unconditionally. Assembling $g_3 = 9$ (Theorem~\ref{thm:g9-closure}), $g_3 = 10$, $g_3 \ge 11$ (Theorem~\ref{thm:rank3-dichotomy}), all remaining ranks $r \le 2$ (Theorem~\ref{thm:low-rank}) and $r \ge 4$ (Theorem~\ref{thm:rank4-exact}), and the PSD witness \leandecl{hQutritOpen} (\leanmod{QutritBounds}) delivers our Grand Slam theorem:
+Combining Theorem~\ref{thm:g10-branched} (\leandecl{abc\_remaining}) directly with Theorem~\ref{thm:thm-D} (\leandecl{qutrit\_rank\_three\_g3\_ten\_no\_plane\_secant\_bound}) yields an immediate contradiction in four lines of Lean (\leanref{QutritRank3Exact14}{qutrit\_rank\_three\_g3\_ten\_cutoff\_fourteen}), closing $g_3 = 10$ unconditionally. Assembling $g_3 = 9$ (Theorem~\ref{thm:g9-closure}), $g_3 = 10$, $g_3 \ge 11$ (Theorem~\ref{thm:rank3-dichotomy}), all remaining ranks $r \le 2$ (Theorem~\ref{thm:low-rank}) and $r \ge 4$ (Theorem~\ref{thm:rank4-exact}), and the PSD witness \leandecl{hQutritOpen} (\leanmod{QutritBounds}) yields the main theorem:
 
-\begin{theorem}[Grand Slam Master Theorem: $\Lmin^{\mathrm{1D,open}}(3) = 14$]
+\begin{theorem}[Main Theorem: Unconditional Exact $\Lmin^{\mathrm{1D,open}}(3) = 14$]
 \label{thm:qutrit-grand-slam}
 \leavevmode
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
@@ -1062,7 +1066,7 @@ Figure~\ref{fig:proof-tree} displays the complete 10-rank and $(g_3, \text{branc
 \draw[edge] (g10.south) -- ++(0,-4mm) -| (g10br.north);
 \draw[edge] (g10.south) -- ++(0,-4mm) -| (g10un.north);
 
-% Level 4: Bottom Grand Slam & Sharpness (Row 4 — relative positioning + wide arrow gap)
+% Level 4: Bottom Main Theorem Assembly & Sharpness (Row 4 — relative positioning + wide arrow gap)
 \node[witbox] (sharp) at (-4.3, -10.3)
   {\textbf{PSD Sharpness (\leanmod{QutritBounds})}\\
    \leandecl{hQutritOpen} ($r=3, g_3=10$)\\
@@ -1070,7 +1074,7 @@ Figure~\ref{fig:proof-tree} displays the complete 10-rank and $(g_3, \text{branc
    {\scriptsize $g = [1,3,6,10,14,16,17,17,16,14,11,7,3,1,0]$}};
 
 \node[topbox, right=10mm of sharp] (final)
-  {\textbf{Grand Slam Assembly (\leanmod{QutritRank3Exact14})}\\
+  {\textbf{Main Theorem Assembly (\leanmod{QutritRank3Exact14})}\\
    $\forall h \in \Mat_9(\C),\ \FFopen(h,14) \iff \forall L,\ \FFopen(h,L)$\\
    \textbf{Exact $\Lmin^{\mathrm{1D,open}}(3) = 14$ \& 3-Gen.\ \leandecl{QuadAlg} Nilpotency $= 14$}};
 
@@ -1090,9 +1094,9 @@ Figure~\ref{fig:proof-tree} displays the complete 10-rank and $(g_3, \text{branc
 \label{sec:2d-record}
 % ============================================================================
 
-For qubits ($d=2$), the 1D and 2D open cutoffs are identical ($\Lmin^{\mathrm{2D,open}}(2) = \Lmin^{\mathrm{1D,open}}(2) = 4$, Theorem~\ref{thm:qubits}). For classical diagonal qutrits, an exhaustive search across all $512 \times 512$ pairs $(h_H, h_V)$ of computational-basis qutrit interactions shows that the maximum finite 2D open cutoff is $4$, again matching the 1D diagonal cutoff $d+1 = 4$. Moreover, constant-bond-dimension same-row column amplification in 2D qutrits encounters a structural bulk-slice-rank obstruction ($m_{\mathrm{bulk}} \ge D \implies N_T > D^2$) that caps same-row amplification at $L \le 3$.
+For qubits ($d=2$), the 1D and 2D open cutoffs are identical ($\Lmin^{\mathrm{2D,open}}(2) = \Lmin^{\mathrm{1D,open}}(2) = 4$, Theorem~\ref{thm:qubits}). For classical diagonal qutrits, an unformalized computational census (\texttt{[Comp]}, \texttt{probe/w3\_2d\_*.py}, \emph{not} formalized in Lean~4) across all $512 \times 512$ pairs $(h_H, h_V)$ of computational-basis qutrit interactions reports that the maximum finite 2D open cutoff is $4$, again matching the 1D diagonal cutoff $d+1 = 4$. Moreover, constant-bond-dimension same-row column amplification in 2D qutrits encounters a structural bulk-slice-rank obstruction ($m_{\mathrm{bulk}} \ge D \implies N_T > D^2$; \texttt{[Comp]}, not formalized in Lean~4) that caps same-row amplification at $L \le 3$.
 
-It is therefore a striking phenomenon that for \emph{quantum} qutrits ($d=3$), two dimensions strictly beat one dimension: using a genuinely two-dimensional anisotropic pair $(h_H, h_V)$ of ranks $(2,1)$ that bypasses the same-row obstruction via alternating rows, we prove $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3)$!
+By contrast, for \emph{quantum} qutrits ($d=3$), two dimensions strictly exceed one dimension: using a genuinely two-dimensional anisotropic pair $(h_H, h_V)$ of ranks $(2,1)$ that bypasses the same-row obstruction via alternating rows, we prove in Lean~4 (\texttt{[Lean]}) that $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3)$!
 
 \newpage
 \begin{theorem}[Genuinely Two-Dimensional Qutrit Cutoff Separation $\ge 18 > 14$]
@@ -1156,7 +1160,7 @@ Direct substitution verifies $A_j \otimes A_{j+1} \in \ker h_H$ and $B_j \otimes
 \]
 which are exact bitwise complements! Hence $A_j[2]\, B_j[2] = 0$ at every column $j$, satisfying $h_V$ on every vertical bond in both orders ($A$ above $B$ and $B$ above $A$). Notice also why both interactions are individually 1D-free: $A_{10} = A_1$, so $(A_1, \dots, A_9)$ forms a $9$-cycle for $h_H$ (already guaranteed by Theorem~\ref{thm:low-rank} since $\rank h_H = 2 < 3$), while $\ket{0}^{\otimes L}$ satisfies $h_V$ on every chain.
 
-\begin{remark}[Generic One-Parameter Family]
+\begin{remark}[Generic One-Parameter Family {\normalfont\texttt{[Comp]}}, Not Formalized in Lean~4]
 The integer pair~\eqref{eq:record18-ops} is obtained at $q = 1/3$ from an explicit polynomial family in $\Z[q]$ with $\tilde r = q-1$, $s = q+1$, $t = q^2+1$:
 \begin{gather*}
   \setlength{\arraycolsep}{3.5pt}
@@ -1167,7 +1171,7 @@ The integer pair~\eqref{eq:record18-ops} is obtained at $q = 1/3$ from an explic
   \setlength{\arraycolsep}{3.5pt}
   R_V = \begin{pmatrix} 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \end{pmatrix}
 \end{gather*}
-(so $h_V = R_V^{\mathsf T} R_V = \ketbra{22}{22}$). Evaluating at $q = 1/3$ recovers $R_H$ in~\eqref{eq:record18-ops} up to nonzero row rescalings ($81/4$ on row~$0$ and $729/8$ on row~$1$), hence defining the exact same row space and kernel. This family achieves cutoff $18$ generically over $\C$ (outside a finite exceptional set) and unconditionally for every integer $q \equiv 5 \pmod 7$.
+(so $h_V = R_V^{\mathsf T} R_V = \ketbra{22}{22}$). Evaluating at $q = 1/3$ recovers $R_H$ in~\eqref{eq:record18-ops} up to nonzero row rescalings ($81/4$ on row~$0$ and $729/8$ on row~$1$), hence defining the exact same row space and kernel. Symbolic and finite-field computations (\texttt{[Comp]}, SymPy / finite-field scripts; \emph{not} formalized in Lean~4) indicate that this family achieves cutoff $18$ generically over $\C$ (outside a finite exceptional set) and for every integer $q \equiv 5 \pmod 7$. Only the concrete specialized integer pair~\eqref{eq:record18-ops} is formally certified in Lean~4 (Theorem~\ref{thm:2d-record-18}).
 \end{remark}
 
 \subsection{Width-18 Obstruction Against Arbitrary Entangled States}
@@ -1186,7 +1190,7 @@ starting from the $2 \times 2$ plaquette space $G_2$ ($\dim G_2 = 32$). Exact fr
   (\dim_\C G_n)_{n=0}^{18} = (1,\, 8,\, 32,\, 72,\, 100,\, 114,\, 122,\, 124,\, 116,\, 86,\, 58,\, 46,\, 32,\, 20,\, 12,\, 6,\, 4,\, 2,\, 0).
   \label{eq:strip-hilbert}
 \end{equation}
-In Lean~4 (\leanmod{Qutrit2DRecord18}, 17 modules, 4{,}607 lines), the $17 \times 17$ product ground state and every transition step $n = 2, \dots, 18$ of the overlapping-window certificate~\eqref{eq:strip-recursion}--\eqref{eq:strip-hilbert} are verified via pure kernel reduction (\texttt{decide +kernel}, zero \texttt{native\_decide}), proving $G_{18} = 0$ over $\C$ and hence $\neg\FFtwodopen(h_H, h_V, 18)$ (\leanref{Qutrit2DRecord18}{Record18.no\_square18}). Complementary exact-arithmetic calculations over $\Q$ (not separately formalized in Lean~4) further confirm that at width $17$, $\dim G_{17} = 2$ is spanned exactly by the two alternating product strips $A$ above $B$ and $B$ above $A$ (whose linear independence and column-disjointness are certified by the $4 \times 4$ overlap minor $-131{,}220$ on $(00,01,02,12)$), establishing exact ground-space degeneracy $2$ on every $H \times 17$ rectangle ($H \ge 2$).
+In Lean~4 (\texttt{[Lean]}, \leanmod{Qutrit2DRecord18}, 17 modules, 4{,}692 lines), the $17 \times 17$ product ground state and every transition step $n = 2, \dots, 18$ of the overlapping-window certificate~\eqref{eq:strip-recursion}--\eqref{eq:strip-hilbert} are verified via pure kernel reduction (\texttt{decide +kernel}, zero \texttt{native\_decide}), proving $G_{18} = 0$ over $\C$ and hence $\neg\FFtwodopen(h_H, h_V, 18)$ (\leanref{Qutrit2DRecord18}{Record18.no\_square18}). Complementary exact-arithmetic calculations over $\Q$ (\texttt{[Comp]}, SymPy; \emph{not} formalized in Lean~4) further report that at width $17$, $\dim G_{17} = 2$ is spanned by the two alternating product strips $A$ above $B$ and $B$ above $A$ (with reported $4 \times 4$ overlap minor $-131{,}220$ on $(00,01,02,12)$), yielding ground-space degeneracy $2$ on every $H \times 17$ rectangle ($H \ge 2$).
 
 % ============================================================================
 \section{Symmetry-Restricted Qutrits, Small-\texorpdfstring{$d$}{d} Records, and Open Problems}
@@ -1195,7 +1199,7 @@ In Lean~4 (\leanmod{Qutrit2DRecord18}, 17 modules, 4{,}607 lines), the $17 \time
 
 \subsection{Spatial-Reflection-Symmetric Qutrits and Universal Segre Existence}
 
-Many physical spin Hamiltonians are invariant under spatial reflection (site swap): $S h S = h$ (\leandecl{IsRefSymOpQ} in \leanmod{ReflectionAndSegre}). This single discrete symmetry dramatically lowers frustration-freeness cutoffs across all dimensions via a universal algebraic-geometry threshold that \emph{doubles} the low-rank bound of Theorem~\ref{thm:low-rank}.
+Many physical spin Hamiltonians are invariant under spatial reflection (site swap): $S h S = h$ (\leandecl{IsRefSymOpQ} in \leanmod{ReflectionAndSegre}). This single discrete symmetry substantially lowers frustration-freeness cutoffs across all dimensions via a universal algebraic-geometry threshold that \emph{doubles} the low-rank bound of Theorem~\ref{thm:low-rank}.
 
 \begin{theorem}[Universal Segre Rank-1 Existence and Reflection-Symmetric Qutrits]
 \label{thm:segre}
@@ -1234,11 +1238,11 @@ Beyond qubits and qutrits, Table~\ref{tab:small-d-records} compiles our certifie
   \begin{itemize}[leftmargin=1.5em]
     \item At $d = 3$ periodic, the explicit rank-$3$ integer PSD operator \leandecl{hQutritPer} with relations $z^2$, $yx - xz - y^2$, $3x^2 - xz - y^2 - zy$ is frustration-free on \emph{every} 1D open chain (via the computational-basis state $\ket{012012\dots}$), frustration-free on every periodic ring $2 \le L \le 10$, and frustrated at $L = 11$ (certified via a $22$-element Gr\"obner basis and wrap-around dual certificates on all $15$ normal words of $B_{11}$; \leanref{QutritBounds}{qutrit\_1d\_periodic\_lower\_11}).
     \item At $d = 4$ open, the explicit rank-$6$ $\{-1,0,1\}$ PSD operator \leandecl{hQuquartOpen} extends~\eqref{eq:hQutritOpen} to four states with relations $\ket{22}, \ket{23}, \ket{33}, \ket{10}-\ket{02}, \ket{11}+\ket{01}-\ket{00}+\ket{02}+\ket{21}, \ket{13}+\ket{03}-\ket{30}$, surviving $L = 16$ and failing at $L = 17$ (\leanref{QuquartBounds}{ququart\_1d\_open\_lower\_17}).
-    \item \emph{Note on unformalized exact-$\Q$ ququart record:} Outside Lean~4, exact rational computation (\texttt{probe/route\_b\_compiler.py}) verifies a rank-$5$ ququart interaction one rank above the Golod--Shafarevich threshold ($4r \le d^2 = 16 \implies r \le 4$, so $r = 5$ is the smallest rank permitting finite frustration) with Hilbert series
+    \item \emph{Unformalized exact-$\Q$ ququart record (\texttt{[Comp]}):} Outside Lean~4, exact rational computation (\texttt{probe/route\_b\_compiler.py}) reports a rank-$5$ ququart interaction one rank above the Golod--Shafarevich threshold ($4r \le d^2 = 16 \implies r \le 4$, so $r = 5$ is the smallest rank permitting finite frustration) with Hilbert series
     \[
       [1, 4, 11, 24, 47, 80, 116, 141, 156, 163, 160, 149, 127, 94, 58, 33, 18, 10, 4, 1, 0],
     \]
-    yielding $\Lmin^{\mathrm{1D,open}}(4) \ge 20$ over $\Q$. We keep this computational record clearly separated from our Lean-certified $\ge 17$ bound in Table~\ref{tab:small-d-records}.
+    yielding $\Lmin^{\mathrm{1D,open}}(4) \ge 20$ over $\Q$. This \texttt{[Comp]} record is \emph{not} formalized in Lean~4 and is kept strictly separated from the \texttt{[Lean]} $\ge 17$ bound in Table~\ref{tab:small-d-records}.
   \end{itemize}
   \item \textbf{Superadditivity \& Binomial Quadratic Family (\leanmod{QuadAlg}, \leanmod{QuquartBounds}, \leanmod{QuadSuperlinear}):} Superadditivity combines $d=4$ ($17$) with $d=1$ ($2$, via \texttt{1 : TwoQuditOp 1}) to yield $d=5 \ge 18$, $d=3$ ($14$) with itself to yield $d=6 \ge 27$, and $d=4$ ($17$) with $d=3$ ($14$) to yield $d=7 \ge 30$; for $d \ge 8$, the explicit binomial PSD family \leandecl{quadSuperlinearOp}~$d$ achieves $\frac{d(d+1)}{2} + 1$ ($d=8 \ge 37$, $d=12 \ge 79$, $d=15 \ge 121$; \leanref{QuadSuperlinear}{qudit\_1d\_open\_quadratic\_lower}).
   \item \textbf{Cyclotomic Particle-Background Swap Family (\leanmod{Qutrit2DAndPeriodic}, \leanmod{BonusScaling}):} Direct sums of cyclotomic rank-$4$ blocks and particle-background swap Hamiltonians prove $\Omega(d^2 \log d)$ 1D periodic lower bounds with full open-vs-periodic separation (\leanref{BonusScaling}{qudit\_1d\_periodic\_superquadratic\_lower}, yielding $P = p_{\lfloor d^2/8\rfloor + 1}$, including $d = 6 \ge 13$, $d = 7 \ge 19$, $d = 8 \ge 29$, $d = 12 \ge 71$, and $d = 15 \ge p_{29} = 113$), together with genuinely 2D ($h_V \neq 0$) torus records $d = 15 \ge 17$ (\leanref{BonusScaling}{qudit\_1d\_periodic\_d8\_ge\_29}, \leanref{BonusScaling}{qudit\_1d\_periodic\_d12\_ge\_71}, \leanref{Qutrit2DAndPeriodic}{qudit\_d15\_2d\_periodic\_lower\_17}).
@@ -1248,7 +1252,7 @@ Beyond qubits and qutrits, Table~\ref{tab:small-d-records} compiles our certifie
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Certified small-$d$ frustration-freeness cutoff records across all four geometries. Entries in bold are exact; all entries are formally verified in Lean~4 except the bracketed exact-$\Q$ computational ququart record.}
+\caption{Certified small-$d$ frustration-freeness cutoff records across all four geometries. Entries in bold are exact; all entries are \texttt{[Lean]} (formally verified in Lean~4) except the bracketed \texttt{[Comp]} exact-$\Q$ computational ququart record.}
 \label{tab:small-d-records}
 \begin{tabular}{@{}c >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
 \toprule
@@ -1256,7 +1260,7 @@ $d$ & 1D Open & 1D Periodic & 2D Open & 2D Periodic \\
 \midrule
 $2$ & $\mathbf{4}$ (exact, \leanmod{Cutoffs}) & $\mathbf{3}$ (exact) & $\mathbf{4}$ (exact, $h_V\neq 0$) & $\mathbf{3}$ (exact, $h_V\neq 0$) \\
 $3$ & $\mathbf{14}$ (exact, \leanmod{QutritRank3Exact14}) & $\ge 11$ (\leanmod{QutritBounds}) & $\ge 18$ ($h_H,h_V\neq 0$, \leanmod{Qutrit2DRecord18}) & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 5$ \\
-$4$ & $\ge 17$ (\leanmod{QuquartBounds}); [$\ge 20$ over $\Q$] & $\ge 11$ (inherited) & $\ge 17$; Wang $h_V\neq 0$: $5$ & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 7$ \\
+$4$ & $\ge 17$ (\leanmod{QuquartBounds}); [\texttt{Comp}: $\ge 20$ over $\Q$] & $\ge 11$ (inherited) & $\ge 17$; Wang $h_V\neq 0$: $5$ & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 7$ \\
 $5$ & $\ge 18$ (\leanmod{QuquartBounds}) & $\ge 11$ (inherited) & $\ge 18$; Wang $h_V\neq 0$: $7$ & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 7$ \\
 $6$ & $\ge 27$ (\leanmod{QutritBounds}) & $\ge 13$ (\leanmod{BonusScaling}) & $\ge 27$; Wang $h_V\neq 0$: $9$ & $\ge 13$; diag.\ $h_V\neq 0$: $\ge 11$ \\
 $7$ & $\ge 30$ (\leanmod{QuquartBounds}) & $\ge 19$ (\leanmod{BonusScaling}) & $\ge 30$; Wang $h_V\neq 0$: $11$ & $\ge 19$; diag.\ $h_V\neq 0$: $\ge 11$ (via $d=6$) \\
@@ -1267,24 +1271,24 @@ $15$ & $\ge 121$ (\leanmod{QuadSuperlinear}) & $\ge 113$ (\leanmod{BonusScaling}
 \end{tabular}
 \end{table}
 
-\subsection{Open Problems}
+\subsection{Open Problems (\texttt{[Conj]})}
 
-While all four qubit cutoffs and all ten qutrit 1D open ranks are now unconditionally settled, four sharp open questions emerge naturally beyond the original \texttt{PU2} targets:
+While all four qubit cutoffs and all ten general qutrit 1D open ranks are settled in Lean~4, four open questions remain beyond the results proved here:
 
 \begin{problem}[Exact Qutrit 1D Periodic Cutoffs at Ranks $3$ and $4$]
-Eight of the ten qutrit ranks ($r \in \{0,1,2,5,6,7,8,9\}$) have exact 1D periodic (or periodic-to-open) cutoffs. Determine the exact 1D periodic cutoffs at $r = 4$ (currently $\ge 7$, Theorem~\ref{thm:rank4-cyc}) and $r = 3$ (currently $\ge 11$ via \leandecl{hQutritPer}). Note that extensive multi-prime parallel-tempering simulated annealing on $\operatorname{Gr}(3,9)(\F_p)$ and exhaustive $\F_{2311}$ / $\F_{61}^2$ sweeps produced over $790$ hits at $L = 11$ and zero finite periodic hits above $11$, suggesting $\Lmin^{\mathrm{1D,per}}(3) = 11$.
+Eight of the ten qutrit ranks ($r \in \{0,1,2,5,6,7,8,9\}$) have exact 1D periodic (or periodic-to-open) cutoffs in Lean~4. Determine the exact 1D periodic cutoffs at $r = 4$ (currently $\ge 7$, Theorem~\ref{thm:rank4-cyc}) and $r = 3$ (currently $\ge 11$ via \leandecl{hQutritPer}). Heuristic multi-prime parallel-tempering simulated annealing on $\operatorname{Gr}(3,9)(\F_p)$ and finite-field sweeps on $\F_{2311}$ / $\F_{61}^2$ (\texttt{[Comp]}, \emph{not} formalized in Lean~4) produced over $790$ hits at $L = 11$ and zero finite periodic hits above $11$, motivating the conjecture $\Lmin^{\mathrm{1D,per}}(3) = 11$ (\texttt{[Conj]}).
 \end{problem}
 
 \begin{problem}[Reflection-Symmetric Qutrit Rank-5 Open Cutoff]
-Tighten the 1D open cutoff for spatial-reflection-symmetric ($ShS = h$) rank-$5$ qutrits from $[5, 6]$ (Theorem~\ref{thm:segre}) to exact $5$. Five-prime simulated annealing ($p \in \{3,5,7,11,29\}$) found zero reflection-symmetric rank-$5$ witnesses surviving length $5$ and failing at $6$, while \leandecl{hRefSymR5} attains $5$.
+Tighten the 1D open cutoff for spatial-reflection-symmetric ($ShS = h$) rank-$5$ qutrits from $[5, 6]$ (Theorem~\ref{thm:segre}) to exact $5$. Five-prime simulated annealing ($p \in \{3,5,7,11,29\}$; \texttt{[Comp]}, \emph{not} formalized in Lean~4) found zero reflection-symmetric rank-$5$ witnesses surviving length $5$ and failing at $6$, while \leandecl{hRefSymR5} attains $5$.
 \end{problem}
 
-\begin{problem}[Explicit Finite Upper Bound for 2D Open Qutrits]
-Theorem~\ref{thm:2d-record-18} proves $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14$, while Shiraishi's nonconstructive compactness theorem~\cite{Shiraishi2026} guarantees $\Lmin^{\mathrm{2D,open}}(3) < \infty$. Establish any explicit finite upper bound on $\Lmin^{\mathrm{2D,open}}(3)$ (or construct higher genuinely two-dimensional anisotropic qutrit records beyond $18$).
+\begin{problem}[Explicit Finite Upper Bound for 2D Open and Periodic Qutrits]
+Theorem~\ref{thm:2d-record-18} proves $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14$, while Shiraishi's nonconstructive compactness theorem~\cite{Shiraishi2026} guarantees $\Lmin^{\mathrm{2D,open}}(3) < \infty$. Establish any explicit finite upper bound on $\Lmin^{\mathrm{2D,open}}(3)$ or $\Lmin^{\mathrm{2D,per}}(3)$ (or construct higher genuinely two-dimensional anisotropic qutrit records beyond $18$).
 \end{problem}
 
 \begin{problem}[Exact Cutoffs for $d \ge 4$]
-Determine the exact 1D open cutoff for ququarts ($d = 4$), currently bounded below by $17$ formally in Lean~4 and by $20$ over exact $\Q$. As proved in Companion Paper~1~\cite{CompanionP1}, the function $d \mapsto \Lmin^{\mathrm{1D,open}}(d)$ grows faster than every computable function as $d \to \infty$, so determining exact values for $d = 4, 5, \dots$ probes the transition from tame small-$d$ algebraic geometry to full computational universality.
+Determine the exact 1D open cutoff for ququarts ($d = 4$), currently bounded below by $17$ in Lean~4 (\texttt{[Lean]}) and by $20$ over exact $\Q$ (\texttt{[Comp]}). As proved in Companion Paper~1~\cite{CompanionP1}, the function $d \mapsto \Lmin^{\mathrm{1D,open}}(d)$ grows faster than every computable function as $d \to \infty$, so determining exact values for $d = 4, 5, \dots$ probes the transition from tractable small-$d$ algebraic geometry to full computational universality.
 \end{problem}
 
 % ============================================================================
@@ -1294,17 +1298,47 @@ Determine the exact 1D open cutoff for ququarts ($d = 4$), currently bounded bel
 
 \subsection{Verification Methodology and Unified Repository Audit}
 
-Every theorem in this paper bearing a \texttt{Module.declaration} reference has been formally verified in Lean~4 (\texttt{v4.37.0} with Mathlib \texttt{v4.37.0}) inside the unified \texttt{PU2} repository, which houses both the small-dimension cutoff results of this paper and the undecidability/decidable-boundary results of Companion Paper~1~\cite{CompanionP1}. Two deliberate engineering principles ensure the trustworthiness of the machine-checked proofs:
+Every theorem in this paper bearing a \texttt{Module.declaration} reference has been formally verified in Lean~4 (\texttt{v4.37.0} native modules, no \texttt{allowNonModules}, with Mathlib \texttt{v4.37.0}) inside the unified \texttt{PU2} repository, which houses both the small-dimension cutoff results of this paper and the undecidability/decidable-boundary results of Companion Paper~1~\cite{CompanionP1}, packaged at the root with \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{Audit.lean}, \texttt{comparator.json}, and \texttt{formalization.yaml} (schema \texttt{v0.4}). Two engineering principles support verification of the machine-checked proofs:
 \begin{enumerate}[label=(\arabic*),leftmargin=2em]
   \item \textbf{Pure-Kernel Certification (Zero \texttt{native\_decide}):} All concrete witness certifications---including the graded multiplication matrices and noncommutative Gr\"obner bases in \leanmod{QutritCert} and \leanmod{QuquartCert}, the cubic-strata certificates in \leanmod{QutritRank4CubicStrata} and \leanmod{QutritRank4SplitWitness}, the three $g_3=9$ cutoff-$12$ witnesses in \leanmod{QutritRank3HighG3}, and all 17 overlapping-window strip stages in \leanmod{Qutrit2DRecord18}---are discharged strictly inside the Lean~4 kernel via algebraic lemmas or \texttt{decide +kernel}, avoiding any reliance on the unverified code generator (\texttt{Lean.ofReduceBool} / \texttt{Lean.trustCompiler}).
-  \item \textbf{Canonical Definitions and Zero-Compromise Axiom Audit:} Every public theorem is stated directly in terms of the canonical predicates \leandecl{TwoQuditOp}, \leandecl{opKerQ}, \leandecl{rowSpaceQ}, \leandecl{GroundSpace1DOpenQ}, \leandecl{IsFF1DOpenQ}, \leandecl{IsFF1DPeriodicQ}, \leandecl{IsFF2DOpenQ}, \leandecl{IsFF2DPeriodicQ}, \leandecl{QuadAlg}, \texttt{Matrix.PosSemidef}, and \texttt{IsLeast}. A unified audit across the entire project verified:
+  \item \textbf{Canonical Definitions and Standard-Axioms Audit:} Every public theorem is stated directly in terms of the canonical predicates \leandecl{TwoQuditOp}, \leandecl{opKerQ}, \leandecl{rowSpaceQ}, \leandecl{GroundSpace1DOpenQ}, \leandecl{IsFF1DOpenQ}, \leandecl{IsFF1DPeriodicQ}, \leandecl{IsFF2DOpenQ}, \leandecl{IsFF2DPeriodicQ}, \leandecl{QuadAlg}, \texttt{Matrix.PosSemidef}, and \texttt{IsLeast}. A unified audit across the repository verified:
   \begin{itemize}[leftmargin=1.5em]
-    \item \textbf{Scale and Reachability:} \textbf{440} \texttt{.lean} files (\texttt{PU2.lean} plus \textbf{439} modules under \texttt{PU2/}), totaling \textbf{206{,}766} lines, with 439/439 modules transitively reachable from \texttt{PU2.lean} (0 orphans).
-    \item \textbf{Clean Build:} \texttt{lake build --log-level=error PU2} succeeds with exit code $0$ across \textbf{8{,}295} Lake jobs; fresh \texttt{lake env lean PU2.lean} and \texttt{lake env lean} on \leanmod{QutritRank3Exact14} emit $0$ bytes of warnings or errors.
-    \item \textbf{Zero Forbidden Tokens:} Comment-stripped scanning across all 440 files confirms $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{sorryAx}.
-    \item \textbf{Axiom Cleanliness:} Unified \texttt{Lean.collectAxioms} auditing across all \textbf{20{,}232} non-internal declarations (including \textbf{9{,}503} \texttt{theorem}/\texttt{lemma} declarations) found \textbf{bad $= 0$}: every declaration depends strictly on the three standard Lean/Mathlib foundations \texttt{[propext, Classical.choice, Quot.sound]}.
+    \item \textbf{Scale and Reachability:} \textbf{440} native-module \texttt{PU2} library files (\texttt{PU2.lean} plus \textbf{439} modules under \texttt{PU2/}), totaling \textbf{208{,}973} lines and \textbf{9{,}541} \texttt{theorem}/\texttt{lemma} declarations, with 439/439 modules transitively reachable from \texttt{PU2.lean} (0 orphans). Together with \texttt{Challenge.lean} (412 lines, 23 theorems), \texttt{Solution.lean} (375 lines, 23 proved theorems), and \texttt{Audit.lean} (52 lines), the repository contains \textbf{443} \texttt{.lean} files (\textbf{209{,}812} lines).
+    \item \textbf{Clean Build:} \texttt{lake build PU2 Challenge Solution} succeeds with exit code $0$ across \textbf{8{,}303} Lake jobs, zero errors, zero warnings in \texttt{Solution.lean} and \texttt{Audit.lean}, and only the 23 expected \texttt{sorry} warnings in \texttt{Challenge.lean} (pinned \texttt{lake-manifest.json}, Mathlib \texttt{v4.37.0} commit \texttt{b19a33db}; \texttt{PU2/} retains benign pre-existing Mathlib deprecation and linter warnings).
+    \item \textbf{Zero Forbidden Tokens:} Comment-stripped scanning across all \textbf{442} non-\texttt{Challenge} \texttt{.lean} files confirms $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{sorryAx}.
+    \item \textbf{Axiom Cleanliness:} \texttt{Audit.lean} confirms all \textbf{23/23} compared theorems depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}. Unified \texttt{import PU2} + \texttt{import Solution} \texttt{Lean.collectAxioms} auditing across all \textbf{20{,}081} non-internal declarations found \textbf{bad $= 0$} (17.7\,s, standard axioms only).
+    \item \textbf{Official Palomar Comparator Replay:} Built-in Lean~\texttt{v4.37.0} \texttt{lake comparator} accepted all \textbf{23/23} compared theorems in \texttt{comparator.json} (\texttt{rc = 0}, wall time $1350.5$\,s, \texttt{judgement = accepted}; Lean~4.37.0 kernel and \texttt{leanchecker} replay). Because \texttt{bwrap} and \texttt{nanoda\_bin} were absent in the Colab container, that run used \texttt{{-}{-}inadvisably-no-sandbox} with a temporary config omitting \texttt{enable\_nanoda}; the committed \texttt{comparator.json} retains \texttt{enable\_nanoda: true} for Palomar CI's sandboxed multi-kernel replay.
   \end{itemize}
 \end{enumerate}
+
+\subsection{Scope, Faithfulness, Limitations, and Provenance}
+\label{subsec:scope-provenance}
+
+To maintain exact alignment with \texttt{formalization.yaml} (schema \texttt{v0.4}), \texttt{Challenge.lean}, and the Palomar Registry standards, we summarize verification tiers, statement-level fidelity notes, epistemic boundaries, limitations, and provenance.
+
+\paragraph{Verification tiers.}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Palomar Comparator statement surface (\texttt{[Lean]}, 23/23 theorems):} The Mathlib-only file \texttt{Challenge.lean} (412 lines, no \texttt{PU2} imports) exposes 23 headline theorems across both papers (13 directly associated with Paper~2: \codefmt{qubit\_1d\_open\_cutoff\_exact}, \codefmt{qubit\_2d\_open\_cutoff\_exact}, \codefmt{qubit\_1d\_periodic\_cutoff\_exact}, \codefmt{qubit\_2d\_periodic\_cutoff\_exact}, \codefmt{qutrit\_1d\_open\_cutoff\_exact\_14}, \codefmt{qutrit\_1d\_open\_cutoff\_isLeast\_14}, \codefmt{qutrit\_1d\_open\_psd\_cutoff\_isLeast\_14}, \codefmt{qutrit\_quadAlg\_nilpotency\_cutoff\_exact\_14}, \codefmt{qutrit\_rank\_three\_1d\_open\_cutoff\_exact}, \codefmt{qutrit\_rank\_four\_1d\_open\_cutoff\_exact}, \codefmt{qutrit\_rank\_five\_1d\_open\_cutoff\_exact}, \codefmt{qutrit\_rank\_five\_1d\_periodic\_cutoff\_exact}, and \codefmt{qutrit\_2d\_open\_lower\_18}; and 10 with Paper~1). Official Lean~\texttt{v4.37.0} \texttt{lake comparator} accepted \texttt{Solution.lean} against \texttt{Challenge.lean} (\texttt{rc = 0}, Lean~4.37.0 kernel and \texttt{leanchecker} replay; \texttt{comparator.json} sets \codefmt{enable\_nanoda: true}, not run in Colab), and \texttt{Audit.lean} confirmed standard axioms only.
+  \item \textbf{Broader \texttt{PU2} library (\texttt{[Lean]}, 440 native-module files):} Additional theorems in Table~\ref{tab:lean-map}---including the rank-$4$ cubic strata and skew cutoff $=6$, the split quartic H4 counterexample, the cyclotomic rank-$4$ family, universal $\dim K \le 3$ and 2D collapse theorems, reflection-symmetric qutrits, $\SU(2)$ spin-$1$ / AKLT, and small-$d$ lower bounds up to $d=15$---reside in the 440-file \texttt{PU2} library (208{,}973 lines, 9{,}541 \texttt{theorem}/\texttt{lemma} declarations), audited via \texttt{import PU2} + \texttt{import Solution} \texttt{Lean.collectAxioms} (20{,}081 non-internal declarations, \texttt{bad = 0}, standard axioms only).
+\end{itemize}
+
+\paragraph{Formalization fidelity notes.}
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Upper vs.\ lower hypotheses:} All universal upper bounds hold for arbitrary complex \leandecl{TwoQuditOp}~$d$ (no Hermiticity or PSD hypothesis required), while every sharpness lower-bound witness is explicitly proved \texttt{Matrix.PosSemidef}.
+  \item \emph{Periodic boundary length:} All periodic predicates quantify over $L \ge 2$ (avoiding the degenerate $L = 1$ self-loop edge). Note that \texttt{qutrit\_rank\_five\_1d\_periodic\_cutoff\_exact} proves periodic-to-open exactness ($\FFper(h,5) \implies \forall L, \FFopen(h,L)$), sharp via a PSD rank-$5$ witness surviving rings $L=2,3,4$ and failing open at $L=5$.
+  \item \emph{2D separation statement:} \texttt{qutrit\_2d\_open\_lower\_18} exhibits nonzero PSD two-qutrit operators $h_H, h_V$ of ranks $(2,1)$ that are each individually 1D open FF at all lengths, jointly survive $17 \times 17$, and fail on $18 \times 18$ against arbitrary entangled states.
+  \item \emph{Cross-references to Paper~1:} As documented in Companion Paper~1~\cite{CompanionP1} and \texttt{formalization.yaml}, 2D uncomputability in \codefmt{twoD\_open\_and\_periodic\_cutoff\_uncomputable} sets $h_V = 0$ (whereas \leanmod{SuperQuadraticAnd2D} and \leanmod{BonusScaling} formalize $h_V \neq 0$ tetration towers outside \texttt{Challenge.lean}), undecidability uses the explicit dense integer PSD table encoding \codefmt{Sim.Dense} and a parameterized ROM compiler rather than the historical 2{,}547-row Python ROM prototype, the \leanmod{SignedMatchingLift} periodic lift requires positive PSD base input ($m \ge 2$), and the Yang--Baxter result covers the involutive case ($Y^2 = I$) only.
+\end{enumerate}
+
+\paragraph{Strict epistemic boundary (\texttt{[Lean]} / \texttt{[Comp]} / \texttt{[Conj]}).}
+All results in Table~\ref{tab:lean-map} are \texttt{[Lean]}. The following items reported in this paper are \emph{not} formalized in Lean~4:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\texttt{[Comp]} (unformalized computations):} (a)~the exact-$\Q$ ququart rank-$5$ certificate $\Lmin^{\mathrm{1D,open}}(4) \ge 20$ in \texttt{probe/route\_b\_compiler.py}; (b)~the SymPy / exact-$\Q$ overlap minor $-131{,}220$, $\dim G_{H\times 17} = 2$, and the one-parameter polynomial family $R_H(q)$ with $q \equiv 5 \pmod 7$ in Section~\ref{sec:2d-record}; (c)~the $512 \times 512$ classical diagonal 2D qutrit census ($4^\dagger$ in Table~\ref{tab:headline}) and same-row bulk-slice-rank obstruction (\texttt{probe/w3\_2d\_*.py}); and (d)~all multi-prime simulated-annealing and finite-field sweeps ($790+$ hits at $L=11$, $\F_{2311}$/$\F_{61}^2$, and 5-prime reflection-symmetric rank-$5$ sweeps).
+  \item \textbf{\texttt{[Conj]} (explicitly open / not proved):} any explicit finite upper bound for 2D open or periodic qutrits ($d=3$); exact general qutrit 1D periodic cutoffs at $r \in \{3,4\}$; tightening reflection-symmetric qutrit $r=5$ from $[5,6]$ to $5$; and exact cutoffs for $d \ge 4$.
+\end{itemize}
+
+\paragraph{Author metadata, AI provenance, and review status.}
+Sole author: \textbf{Zhaoting Ye} (Independent Researcher; ORCID \href{https://orcid.org/0009-0006-8457-0482}{\texttt{0009-0006-8457-0482}}; email \href{mailto:lingyenbird@qq.com}{\texttt{lingyenbird@qq.com}}; GitHub \href{https://github.com/LingyeNBird}{\texttt{LingyeNBird}}; license MIT). AI coding and reasoning agents were used under two frameworks: \textbf{OpenAI Codex} (\texttt{Codex CLI}, model \texttt{GPT 6.3 Astra}) and \textbf{Google Antigravity} (models \texttt{Gemini 4 Neon} [\texttt{Low}/\texttt{Medium}/\texttt{High}/\texttt{XHigh}], \texttt{Gemini Helium} [\texttt{XHigh}], \texttt{Claude Opus 5.5} [\texttt{High}, 4 earlier Swarm agents / 46 turns], and \texttt{Claude Sonnet 5.5} [\texttt{Low}, Swarm monitor / 17 turns]). Zhaoting Ye is the sole author responsible for problem selection, research direction, scientific oversight, and all claims. AI agents carried out proof exploration, Lean~4 formalization, red-team verification scripts, manuscript drafting, and pre-submission auditing under the author's direction. No independent external human peer review of the full 208{,}973-line proof code has been performed; mathematical validity relies on the Lean~\texttt{v4.37.0} kernel, \texttt{lake comparator} and \texttt{leanchecker} replay of the 23 theorems in \texttt{Challenge.lean}/\texttt{Solution.lean}, \texttt{Lean.collectAxioms} auditing of \texttt{PU2}, and manual audit of the Mathlib-only statement surface \texttt{Challenge.lean}.
 
 \subsection{Complete Theorem \texorpdfstring{$\leftrightarrow$}{<->} Lean 4 Declaration Mapping}
 
@@ -1363,7 +1397,7 @@ Sec.~\ref{sec:rank3} / Thm.~\ref{thm:g9-closure} & Complete $g_3 = 9$ closure (c
 \addlinespace[2pt]
 Sec.~\ref{sec:rank3} / Thm.~\ref{thm:g10-branched}--\ref{thm:thm-D} & Complete $g_3 = 10$ branched closure (84 mod.), Theorem~C (23 mod.), Theorem~D (27 mod.) & \leanref{QutritRank3G10BranchedMain}{QR3.G10.branched\_cutoff\_fourteen}, \leanref{QutritRank3G10BranchedMain}{QR3.G10.abc\_remaining}, \leanref{QutritRank3G10Transition}{QR3.G10.theorem\_C}, \leanref{QutritRank3G10NoPlaneMain}{qutrit\_rank\_three\_g3\_ten\_no\_plane\_secant\_bound} \\
 \addlinespace[2pt]
-Sec.~\ref{sec:rank3} / Thm.~\ref{thm:qutrit-grand-slam} & \textbf{Grand Slam:} Unconditional $\Lmin^{\mathrm{1D,open}}(3) = 14$ across all 10 ranks \& 3-gen.\ \leandecl{QuadAlg} nilpotency $= 14$ & \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_exact\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_psd\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_quadAlg\_nilpotency\_cutoff\_exact\_14}, \leanref{QutritBounds}{qutrit\_1d\_open\_lower\_14} \\
+Sec.~\ref{sec:rank3} / Thm.~\ref{thm:qutrit-grand-slam} & \textbf{Main Theorem:} Unconditional $\Lmin^{\mathrm{1D,open}}(3) = 14$ across all 10 ranks \& 3-gen.\ \leandecl{QuadAlg} nilpotency $= 14$ & \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_exact\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_psd\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_quadAlg\_nilpotency\_cutoff\_exact\_14}, \leanref{QutritBounds}{qutrit\_1d\_open\_lower\_14} \\
 \addlinespace[2pt]
 Sec.~\ref{sec:2d-record} / Thm.~\ref{thm:2d-record-18} & \textbf{2D Separation:} Genuinely 2D anisotropic rank-$(2,1)$ qutrit PSD witness $\ge 18 > 14$ & \leanref{Qutrit2DRecord18}{qutrit\_2d\_open\_cutoff\_ge\_18\_genuinely\_2d}, \leanref{Qutrit2DRecord18}{Record18.no\_square18} \\
 \addlinespace[2pt]

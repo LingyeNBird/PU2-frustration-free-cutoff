@@ -1,5 +1,5 @@
 # Lean / Lake build artifacts
-lean/.lake/
+.lake/
 *.olean
 *.ilean
 *.c

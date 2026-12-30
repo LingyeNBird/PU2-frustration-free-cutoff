@@ -1,0 +1,32 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PU2.Challenge.qubit_1d_open_cutoff_exact",
+    "PU2.Challenge.qubit_2d_open_cutoff_exact",
+    "PU2.Challenge.qubit_1d_periodic_cutoff_exact",
+    "PU2.Challenge.qubit_2d_periodic_cutoff_exact",
+    "PU2.Challenge.qutrit_1d_open_cutoff_exact_14",
+    "PU2.Challenge.qutrit_1d_open_cutoff_isLeast_14",
+    "PU2.Challenge.qutrit_1d_open_psd_cutoff_isLeast_14",
+    "PU2.Challenge.qutrit_quadAlg_nilpotency_cutoff_exact_14",
+    "PU2.Challenge.qutrit_rank_three_1d_open_cutoff_exact",
+    "PU2.Challenge.qutrit_rank_four_1d_open_cutoff_exact",
+    "PU2.Challenge.qutrit_rank_five_1d_open_cutoff_exact",
+    "PU2.Challenge.qutrit_rank_five_1d_periodic_cutoff_exact",
+    "PU2.Challenge.qutrit_2d_open_lower_18",
+    "PU2.Challenge.oneD_open_cutoff_uncomputable",
+    "PU2.Challenge.oneD_periodic_cutoff_uncomputable",
+    "PU2.Challenge.twoD_open_and_periodic_cutoff_uncomputable",
+    "PU2.Challenge.quadAlg_nilpotency_uncomputable",
+    "PU2.Challenge.zero_forbidden_bigram_1d_cutoff_uncomputable",
+    "PU2.Challenge.oneD_open_ff_undecidable_and_not_recognizable",
+    "PU2.Challenge.involutive_yang_baxter_1d_open_cutoff_exact",
+    "PU2.Challenge.bosonic_and_fermionic_1d_open_cutoff_exact",
+    "PU2.Challenge.low_rank_and_segre_boundaries",
+    "PU2.Challenge.golod_shafarevich_and_quantum_shearer"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
