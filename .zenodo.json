@@ -1,0 +1,25 @@
+{
+  "title": "Frustration-Freeness Cutoffs for Translation-Invariant 1D/2D Hamiltonians (PU2): Lean 4 Formalization and Companion Manuscripts",
+  "creators": [
+    {
+      "name": "Ye, Zhaoting",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0006-8457-0482"
+    }
+  ],
+  "description": "Standalone, pure-kernel Lean 4 (v4.37.0 + Mathlib4 v4.37.0) native-module formalization (440 core modules, 208,973 core lines; 443 Lean files and 209,812 total Lean lines including Challenge.lean, Solution.lean, and Audit.lean; 20,081 non-internal declarations across PU2 and Solution audited with zero forbidden axioms, 23/23 Comparator-selected headline theorems audited in Audit.lean using standard axioms [propext, Classical.choice, Quot.sound] only, zero sorry outside Challenge.lean, and zero native_decide), two companion manuscripts (papers/paper1_undecidability/paper1.pdf, 47 pp., and papers/paper2_small_d_cutoffs/paper2.pdf, 50 pp.), and archival exploratory scripts in probe/ addressing Open Quantum Problem PU2 (Shiraishi, arXiv:2611.07337). Establishes: (1) exact qubit (d = 2) cutoffs—2D open square = 4, 1D open = 4, 1D periodic = 3, and 2D periodic = 3—with anisotropic PSD sharpness witnesses; (2) the unconditional qutrit (d = 3) 1D open-chain cutoff L_min^{1D,open}(3) = 14 across all 10 ranks (rank 3: 14, rank 4: 8, rank >= 5 open: 6, rank 5 periodic-to-open: 5) together with the equivalent degree-14 nilpotency cutoff for 3-generator complex quadratic algebras; (3) genuinely two-dimensional qutrit lower bounds of >= 18 on open squares (ranks (2, 1), each individually 1D frustration-free at all lengths) and >= 11 on tori (zero-vertical lift), with no explicit qutrit 2D upper bound claimed; (4) variable-dimension uncomputability of 1D/2D open and periodic-prefix cutoffs, quadratic-algebra nilpotency cutoffs, and zero-forbidden-bigram half-rank orthogonal-projector cutoffs (setting h_V = 0 in the 2D uncomputability reductions), plus undecidability and non-recognizability on dense integer PSD tables; and (5) sharp decidable boundaries including involutive Yang-Baxter operators (cutoff d + 1, attained by Y = -S), bosonic/fermionic chains (d + 1), low-rank universality (rank < d), Segre rank-1 kernel vectors (rank <= 2d - 2), Golod-Shafarevich (4r <= d^2 in 1D), and Quantum Shearer (12r <= d^2 in 2D isotropic). AI-assistance disclosure: Zhaoting Ye is the sole author responsible for problem selection, research direction, review, and all scientific claims; AI coding and reasoning tools (OpenAI Codex and Google Antigravity, invoking GPT 6.3 Astra, Gemini 4 Neon, Gemini Helium, Claude Opus 5.5, and Claude Sonnet 5.5) were extensively used under the author's direction for Lean 4 formalization, exploratory scripts, and manuscript drafting/review. Verification scope is separated by check: all 23/23 compared theorems in Audit.lean (and 20,081 declarations across PU2 + Solution) are checked by the Lean 4.37.0 kernel using standard foundational axioms only, and all 23/23 theorems in Challenge.lean/Solution.lean (comparator.json) were accepted by Lean 4.37.0 lake comparator (default kernel + leanchecker replay; comparator.json configures enable_nanoda: true for independent nanoda verification in Palomar Registry CI).",
+  "keywords": [
+    "quantum many-body physics",
+    "frustration-free Hamiltonians",
+    "translation-invariant spin chains",
+    "qutrit cutoff",
+    "quadratic algebras",
+    "undecidability",
+    "uncomputable cutoffs",
+    "involutive Yang-Baxter equation",
+    "Lean 4",
+    "formal verification"
+  ],
+  "license": "MIT",
+  "upload_type": "software"
+}
