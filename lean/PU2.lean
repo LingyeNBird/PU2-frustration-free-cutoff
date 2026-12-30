@@ -50,3 +50,8 @@ import PU2.QutritRank4SplitWitness
 import PU2.QutritRank3HighG3
 import PU2.QutritRank3ThmS
 import PU2.QutritRank3MoveAndThmS
+import PU2.QutritRank3G9Main
+import PU2.QutritRank3G10Transition
+import PU2.QutritRank3G10NoPlaneMain
+import PU2.QutritRank3G10BranchedMain
+import PU2.QutritRank3Exact14
