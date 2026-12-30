@@ -1,0 +1,1380 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Line-breaking Lean 4 reference macros (checked by verify_paper_lean_refs.py)
+\ExplSyntaxOn
+\cs_new_protected:Npn \pu_split_code:n #1
+  {
+    \group_begin:
+    \normalfont\ttfamily\footnotesize
+    \tl_set:Nn \l_tmpa_tl { #1 }
+    % Allow breaks after escaped underscores and dots
+    \regex_replace_all:nnN { \c{_} } { \c{textunderscore}\c{allowbreak} } \l_tmpa_tl
+    \regex_replace_all:nnN { \. } { .\c{allowbreak} } \l_tmpa_tl
+    % Allow breaks at CamelCase boundaries (lowercase followed by uppercase, keeping 1D/2D intact)
+    \regex_replace_all:nnN { ([a-z])([A-Z]) } { \1\c{allowbreak}\2 } \l_tmpa_tl
+    \tl_use:N \l_tmpa_tl
+    \group_end:
+  }
+\NewDocumentCommand{\leanmod}{m}{\pu_split_code:n {#1}}
+\NewDocumentCommand{\leanref}{mm}{\pu_split_code:n {#1}{\normalfont\ttfamily\footnotesize.\allowbreak}\pu_split_code:n {#2}}
+\NewDocumentCommand{\leandecl}{m}{\pu_split_code:n {#1}}
+\ExplSyntaxOff
+\newcommand{\leantag}[1]{\par\nopagebreak\vspace{2pt}{\normalfont\footnotesize\raggedright\emph{Lean 4:} #1\par}}
+\setlength{\emergencystretch}{2.2em}
+\setcounter{tocdepth}{2}
+
+% Theorem environments
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+% Mathematical shorthands
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+\newcommand{\ketbra}[2]{|#1\rangle\langle#2|}
+\newcommand{\Lmin}{L_{\min}}
+\newcommand{\FFopen}{\mathrm{FF}^{\mathrm{1D,open}}}
+\newcommand{\FFper}{\mathrm{FF}^{\mathrm{1D,per}}}
+\newcommand{\FFtwodopen}{\mathrm{FF}^{\mathrm{2D,open}}}
+\newcommand{\FFtwodper}{\mathrm{FF}^{\mathrm{2D,per}}}
+\newcommand{\rev}{\mathrm{rev}}
+
+\title{\textbf{\Large Exact Frustration-Freeness Cutoffs for Qubits and Qutrits:\\[3pt]
+Unconditional $L_{\min}^{\mathrm{1D,open}}(3) = 14$, Quadratic Algebra Nilpotency,\\[3pt]
+and a Genuinely Two-Dimensional $18 \times 18$ Qutrit Separation}}
+
+% Author placeholder: replace with individual author names and affiliations before submission.
+\author{PU2 Formalization Project}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For translation-invariant nearest-neighbor positive-semidefinite (PSD) quantum spin interactions of local dimension $d$, Shiraishi~\cite{Shiraishi2026} proved nonconstructively that there exists a uniform finite-size cutoff $\Lmin(d)$ such that frustration-freeness at system size $\Lmin(d)$ implies frustration-freeness at every size, while leaving open the determination of explicit cutoffs for small local dimensions ($d=2,3,4,\dots$, Open Quantum Problem \texttt{PU2}, Target~1). In this paper we resolve the exact small-dimension cutoff landscape for qubits and qutrits across one- and two-dimensional, open and periodic geometries, with every theorem machine-checked in Lean~4 (440 files, 206{,}766 lines, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only).
+
+First, for qubits ($d=2$) allowing arbitrary anisotropic pairs $(h_H, h_V)$, we establish all four exact cutoffs:
+\[
+  \Lmin^{\mathrm{1D,open}}(2) = 4, \qquad
+  \Lmin^{\mathrm{2D,open}}(2) = 4, \qquad
+  \Lmin^{\mathrm{1D,per}}(2) = 3, \qquad
+  \Lmin^{\mathrm{2D,per}}(2) = 3.
+\]
+Second, for qutrits ($d=3$), we determine the exact one-dimensional open-chain cutoff unconditionally across \emph{all ten} interaction ranks $r = \rank(h) \in \{0,1,\dots,9\}$:
+\[
+  \Lmin^{\mathrm{1D,open}}(3) = 14,
+\]
+with sharp rank-stratified cutoffs $(\infty, \infty, \infty, 14, 8, 6, 5, 4, 3, 2)$ for $r=0,\dots,9$. Via exact duality between open frustration-free ground spaces and graded quadratic algebras, this simultaneously proves that $14$ is the exact nilpotency cutoff for all $3$-generator quadratic associative algebras $A = T(\C^3)/\langle R \rangle$ over $\C$: $A_{14} \neq 0$ if and only if $A_n \neq 0$ for all $n \ge 0$. Third, we discover a sharp dimensional separation at $d=3$: although $\Lmin^{\mathrm{1D,open}}(3) = 14$ and classical diagonal 2D qutrit pairs peak at cutoff $4$, an explicit genuinely two-dimensional anisotropic integer PSD qutrit pair $(h_H, h_V)$ of ranks $(2,1)$---each individually frustration-free on every 1D chain---is frustration-free on $17 \times 17$ squares yet frustrated against arbitrary entangled states on $18 \times 18$, proving
+\[
+  \Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3).
+\]
+Along the way we establish the exact rank-$5$ periodic-to-open qutrit cutoff ($=5$), the complete rank-$4$ cubic-strata ($g_3 \in \{3,4,5,6,\ge 7\} \mapsto 6,7,8,8,\infty$) and alternating-relation ($=6$) classifications, a cyclotomic rank-$4$ family violating classical periodic divisibility, universal arbitrary-$d$ low-kernel-dimension cutoffs exhibiting a 2D cutoff collapse ($\dim K_H, \dim K_V \le 2 \implies \Lmin^{\mathrm{2D,open}} = 3 < 4 = \Lmin^{\mathrm{1D,open}}$), complete spatial-reflection-symmetric and $\SU(2)$ spin-$1$ classifications, and certified small-$d$ lower bounds up to $d=15$. Crucially, every upper bound proved herein holds for arbitrary complex matrices $h \in \Mat_{d^2}(\C)$ with no Hermiticity or positivity assumption, while every sharpness lower bound is realized by an explicit PSD interaction.
+\end{abstract}
+
+\newpage
+{\small\tableofcontents}
+\newpage
+
+% ============================================================================
+\section{Introduction and Summary of Main Results}
+% ============================================================================
+
+\subsection{Background and Open Quantum Problem \texorpdfstring{\texttt{PU2}}{PU2}}
+
+A translation-invariant nearest-neighbor quantum spin Hamiltonian on a finite lattice $\Lambda$ with local Hilbert space $\C^d$ is \emph{frustration-free} (FF) if its local positive-semidefinite (PSD) interaction terms admit a common zero-energy eigenstate, i.e., a nonzero global vector $\psi \in (\C^d)^{\otimes \Lambda}$ annihilated simultaneously by every local bond term $h_{u,w}$. Deciding whether a given translation-invariant interaction remains frustration-free for arbitrarily large system sizes is a central structural question at the intersection of quantum many-body physics~\cite{AKLT1987,Bravyi2011,Movassagh2010,CCDJZ2011,AmbainisKempeSattath2012,BravyiGosset2015,SattathMorampudiLaumannMoessner2016}, undecidability of spectral gaps~\cite{CubittPerezGarciaWolf2015,BauschCubittLuciaPerezGarcia2020}, tiling theory~\cite{JeandelRao2021}, and noncommutative algebra~\cite{GolodShafarevich1964,PolishchukPositselski2005}.
+
+In November 2026, Shiraishi~\cite{Shiraishi2026} proved a striking nonconstructive finiteness theorem: for every fixed local dimension $d$, there exists a Hamiltonian-independent finite threshold $\Lmin(d) < \infty$ such that any translation-invariant nearest-neighbor PSD interaction on open $L \times L$ squares that is frustration-free at size $L = \Lmin(d)$ is automatically frustration-free at \emph{every} size $L \ge 1$. Combined with algebraic quantifier elimination over finite grids, this yields decidability of frustration-freeness for every fixed $d$, even though Shiraishi simultaneously showed via 2D Wang-tile encodings that $\Lmin(d)$ is uncomputable as a function of $d$ in two dimensions.
+
+This work motivated Open Quantum Problem \texttt{PU2} (formerly \texttt{P20}), which poses two sharp, complementary targets:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Target~1 (Small local dimensions, the focus of the present paper):} Determine explicit upper and lower bounds on $\Lmin(d)$ at particular small local dimensions, starting with qubits ($d=2$) and advancing to qutrits ($d=3$), ququarts ($d=4$), and beyond, keeping open and periodic boundary conditions strictly separate. As noted in the problem statement, finite-instance quantum 2-SAT algorithms~\cite{Bravyi2011,AradSanthaSundaramZhang2018} and monomer--dimer ground-state theorems~\cite{CCDJZ2011} do not by themselves yield a size-independent cutoff controlling all larger lattices, nor do classical diagonal constraints reduce the general quantum problem.
+  \item \textbf{Target~2 (Uniform 1D decidability and arbitrary-$d$ scaling, resolved in Companion Paper~1~\cite{CompanionP1}):} Determine whether the analogous one-dimensional cutoff is computable in $d$ and whether uniform 1D translation-invariant frustration-freeness is decidable. In~\cite{CompanionP1}, we settle Target~2 negatively without boundary terms across all four geometries, prove uncomputability of graded quadratic algebra nilpotency indices and zero-forbidden-bigram half-rank orthogonal projector cutoffs, and map out the sharp decidable boundaries (involutive Yang--Baxter, bosonic/fermionic/hardcore-anyonic, and Quantum Shearer quadratic-rank regimes).
+\end{itemize}
+
+\subsection{Headline Discoveries}
+
+This paper presents a complete, unconditional, and formally verified resolution of Target~1 for qubits ($d=2$) across all four geometries and for qutrits ($d=3$) across all ten ranks in one-dimensional open chains, together with a surprising dimensional separation between 1D and 2D qutrits, summarized in Table~\ref{tab:headline}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Complete small-dimension cutoff summary for qubits ($d=2$) and qutrits ($d=3$), contrasted with classical diagonal (computational-basis) interactions. All upper bounds hold over arbitrary complex matrices $h \in \Mat_{d^2}(\C)$; all lower bounds are realized by explicit PSD operators.}
+\label{tab:headline}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Geometry & $d=2$ Diag. & $d=2$ Quantum & $d=3$ Diag. & $d=3$ Quantum \\
+\midrule
+1D Open Chain & $3$ & $\mathbf{4}$ (exact) & $4$ & $\mathbf{14}$ (exact, all 10 ranks) \\
+2D Open Square & $3$ & $\mathbf{4}$ (exact) & $4^\dagger$ & $\mathbf{\ge 18}$ (genuinely 2D, ranks $(2,1)$) \\
+1D Periodic Ring & $3$ & $\mathbf{3}$ (exact) & $3$ & $\mathbf{\ge 11}$ (8 of 10 ranks exact) \\
+2D Periodic Torus & $3$ & $\mathbf{3}$ (exact) & $\ge 5$ & $\mathbf{\ge 11}$ (genuinely 2D diag.\ $\ge 5$) \\
+\bottomrule
+\end{tabular}
+\smallskip
+\begin{minipage}{0.94\linewidth}
+\footnotesize $^\dagger$Exhaustive census over all $512 \times 512$ classical diagonal qutrit pairs $(h_H, h_V)$ (Section~\ref{sec:2d-record}); all other entries in the table are formally verified in Lean~4 (the $d=2$ diagonal entries follow directly from \leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper} and \leanmod{Cutoffs}).
+\end{minipage}
+\end{table}
+
+\paragraph{1. Complete Qubit ($d=2$) Solution Across All Four Geometries.}
+Allowing arbitrary anisotropic pairs $(h_H, h_V) \in \Mat_4(\C)^2$ in two dimensions, we prove unconditionally (Theorem~\ref{thm:qubits}) that
+\[
+  \Lmin^{\mathrm{1D,open}}(2) = 4, \qquad
+  \Lmin^{\mathrm{2D,open}}(2) = 4, \qquad
+  \Lmin^{\mathrm{1D,per}}(2) = 3, \qquad
+  \Lmin^{\mathrm{2D,per}}(2) = 3.
+\]
+Our proof gives a completely self-contained formalization of the Chen--Chen--Duan--Ji--Zeng (CCDJZ) monomer--dimer ground-state structure~\cite{CCDJZ2011} and Bravyi's dimer-elimination lemma~\cite{Bravyi2011}, combined with an exact $\GL(2,\C)$ M\"obius five-shape classification of product relations on $\PP^1(\C)$ (\leanmod{CCDJZ}, \leanmod{SixTypes}, \leanmod{ProductCutoffs}, \leanmod{Cutoffs}). The 2D lower bounds are witnessed by genuinely two-dimensional PSD pairs with $h_V = h_{\mathrm{sing}} = (\ket{01}-\ket{10})(\bra{01}-\bra{10}) = 2\ketbra{\psi^-}{\psi^-}$ (sharing the exact kernel of the singlet projector $\ketbra{\psi^-}{\psi^-}$).
+
+\paragraph{2. Unconditional Exact Qutrit 1D Open Cutoff $\Lmin^{\mathrm{1D,open}}(3) = 14$ and Quadratic Algebra Nilpotency.}
+For qutrits ($d=3$), classical diagonal chains already terminate at cutoff $d+1 = 4$, whereas our rank-$3$ PSD witness \leandecl{hQutritOpen} survives length $13$ and becomes frustrated at length $14$ ($3.5\times$ the classical bound). Our central theorem (Theorem~\ref{thm:qutrit-grand-slam}) proves that $14$ is unconditionally optimal across \emph{all} complex two-qutrit operators:
+\begin{theorem}[Grand Slam Qutrit 1D Open Cutoff and 3-Generator Quadratic Algebra Nilpotency]
+For every complex matrix $h \in \Mat_9(\C)$ (without Hermiticity or positivity assumptions),
+\[
+  \FFopen(h, 14) \iff \forall L \in \N,\ \FFopen(h, L).
+\]
+Equivalently, for every $3$-generator quadratic associative algebra $A = T(\C^3)/\langle R \rangle$ over $\C$,
+\[
+  \dim_\C A_{14} > 0 \iff \forall n \in \N,\ \dim_\C A_n > 0,
+\]
+and $A$ is nilpotent ($\exists m, A_m = 0$) if and only if $A_n = 0$ for all $n \ge 14$. Moreover, $14$ is the exact least cutoff for both arbitrary complex operators and PSD operators, attained at rank $r = 3$ ($\dim \ker h = 6$).
+\leantag{\leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_exact\_14}, \leanref{QutritRank3Exact14}{qutrit\_quadAlg\_nilpotency\_cutoff\_exact\_14}}
+\end{theorem}
+
+The proof stratifies all two-qutrit operators by their row-space rank $r = \rank(h) \in \{0,1,\dots,9\}$ (equivalently $\dim K = 9 - r$, where $K = \ker h$), obtaining the exact sharp 1D open cutoff for every single rank, as summarized in Table~\ref{tab:qutrit-ranks}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Complete rank-by-rank classification of qutrit ($d=3$) frustration-freeness cutoffs across all ten ranks $r = \rank(h) \in \{0,\dots,9\}$. For $r=6$ and $r=5$, the periodic cutoff $C$ means $\FFper(h, C) \implies \forall L, \FFopen(h, L)$ (sharp even against all smaller rings simultaneously).}
+\label{tab:qutrit-ranks}
+\begin{tabular}{@{}ccc >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Rank $r$ & $\dim K$ & 1D Open & 1D Periodic & Key Structural Mechanism / Lean Entry \\
+\midrule
+$9$ & $0$ & $\mathbf{2}$ (exact) & $\mathbf{2}$ (exact) & Trivial kernel (\leanmod{QutritRankUpper}) \\
+$8$ & $1$ & $\mathbf{3}$ (exact) & $\mathbf{3}$ (exact) & Dim-$1$ plateau, all $d$ (\leanmod{QutritRankUpper}, \leanmod{PlateauAndPeriodic}) \\
+$7$ & $2$ & $\mathbf{4}$ (exact) & $\mathbf{3}$ (exact) & NC Macaulay dim-$2$ plateau, all $d$ (\leanmod{QutritRankUpper}) \\
+$6$ & $3$ & $\mathbf{5}$ (exact) & $\mathbf{4}$ (exact)$^*$ & Bounded-rank-$2$ $3\times s$ spaces, all $d\ge 3$ (\leanmod{UniversalDim3And2D}) \\
+$5$ & $4$ & $\mathbf{6}$ (exact) & $\mathbf{5}$ (exact)$^*$ & $4\times 3$ compression, $\so_3$, Hessenberg; adjugate cubic (\leanmod{QutritRank5Exact}, \leanmod{QutritRank5PeriodicExact}) \\
+$4$ & $5$ & $\mathbf{8}$ (exact) & $\ge 7$ & Cubic strata $g_3\in\{3..6,\ge 7\}\mapsto 6,7,8,8,\infty$; skew $=6$; cyclotomic (\leanmod{QutritRank4Exact8}, \leanmod{Qutrit2DAndPeriodic}) \\
+$3$ & $6$ & $\mathbf{14}$ (exact) & $\ge 11$ & Finite dichotomy $g_3\in\{9,10\}$; G9, Branched G10, Thms C \& D (\leanmod{QutritRank3Exact14}) \\
+$0,1,2$ & $7,8,9$ & Always FF & Always FF & Global product state $u\otimes u \in K$ (\leanmod{LowRankProduct}) \\
+\bottomrule
+\end{tabular}
+\smallskip
+\begin{minipage}{0.96\linewidth}
+\footnotesize $^*$Periodic-to-open exactness: $\FFper(h,4) \implies \forall L, \FFopen(h,L)$ at $r=6$ and $\FFper(h,5) \implies \forall L, \FFopen(h,L)$ at $r=5$, with PSD witnesses surviving all smaller rings yet failing on open chains at $L=4$ and $L=5$ respectively.
+\end{minipage}
+\end{table}
+
+\paragraph{3. Dramatic Dimensional Separation at $d=3$: $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14$.}
+For qubits ($d=2$), the 1D and 2D open cutoffs coincide ($\Lmin^{\mathrm{2D,open}}(2) = \Lmin^{\mathrm{1D,open}}(2) = 4$), and for low-dimensional kernels ($\dim K_H, \dim K_V \le 2$) in any dimension $d \ge 2$, the 2D cutoff is actually \emph{smaller} than the 1D cutoff ($3 < 4$, Theorem~\ref{thm:2d-collapse}). Remarkably, at $d=3$ the opposite phenomenon emerges in full force: we construct an explicit anisotropic integer PSD pair $(h_H, h_V)$ of ranks $(2,1)$ such that $h_H$ and $h_V$ are \emph{each individually frustration-free on every 1D open chain}, yet on $L \times L$ open squares $(h_H, h_V)$ admits an exact alternating-row product ground state at $L=17$ while the $2 \times 18$ strip kernel vanishes against arbitrary entangled states (Theorem~\ref{thm:2d-record-18}). Thus
+\[
+  \Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3),
+\]
+demonstrating a genuinely two-dimensional quantum amplification mechanism already at the smallest non-qubit local dimension $d=3$.
+
+\paragraph{4. Exact Rank-4 Strata, Rank-5 Periodic Closure, Symmetries, and Small-$d$ Records.}
+Beyond the headline bounds, our analysis reveals a rich algebraic fine structure:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Rank-$5$ periodic-to-open closure (Section~\ref{sec:rank5}):} Using a cyclic rotation eigenvector and the adjugate of left multiplication to produce a rank-$1$ cubic matrix of middle-bond errors, we prove unconditionally that $\FFper(h,5) \implies \forall L, \FFopen(h,L)$ for all complex rank-$5$ qutrits, sharp via an integer PSD witness surviving rings $L=2,3,4$ yet open-frustrated at $L=5$.
+  \item \emph{Rank-$4$ cubic strata, skew drop, and formalization-driven correction (Section~\ref{sec:rank4}):} At $r=4$, the 1D open cutoff stratifies sharply by the cubic ground-space dimension $g_3 = \dim \G_3(h)$: $g_3 = 3 \mapsto 6$, $g_3 = 4 \mapsto 7$, $g_3 = 5 \mapsto 8$, $g_3 = 6 \mapsto 8$, and $g_3 \ge 7 \implies$ always FF. If $R(h)$ contains any nonzero alternating relation, the exact cutoff drops to $6$. During Lean~4 formalization of the split-skew subcase (H4), we discovered and certified a finite PSD counterexample \leandecl{qutrit\_rank\_four\_split\_quartic\_witness} refuting an earlier intermediate claim ($x^4 = y^4 = 0$), and replaced it with a verified fifth-power proof preserving the sharp cutoff $6$. For periodic rings, an explicit cyclotomic rank-$4$ family $h_{\mathrm{cyc}}(q)$ exhibits exact odd-ring holonomy $\FFper(h_{\mathrm{cyc}}(q), L) \iff q^L = 1$ ($L \ge 5$ odd), proving rank-$4$ periodic cutoff $\ge 7$ and \emph{quantum non-divisibility} ($\FFper(3) \wedge \neg\FFper(9)$).
+  \item \emph{Symmetries and higher small-$d$ records (Section~\ref{sec:sym-and-records}):} Under spatial reflection symmetry ($ShS = h$), Segre rank-$1$ existence ($r \le 2d-2$) forces checkerboard product ground states for all qutrit ranks $r \le 4$, collapses $r=6$ to exact cutoff $4$ and $r=7$ to exact cutoff $3$, and bounds $r=5$ in $[5,6]$. All eight $\SU(2)$-invariant spin-$1$ interactions are classified (exact 1D open cutoff $= 4$, with an explicit bond-dimension-$2$ Pauli TI-MPS for spin-$1$ AKLT~\cite{AKLT1987,AKLT1988}). We also tabulate certified small-$d$ lower bounds for $d=3,\dots,15$, including $d=3$ periodic $\ge 11$ and $d=4$ open $\ge 17$ in Lean~4 ($\ge 20$ over exact $\Q$ in a separate unformalized computation).
+\end{itemize}
+
+\paragraph{Asymmetry Between Upper and Lower Bounds.}
+A unifying theme of this entire paper is a deliberate logical strengthening: \emph{every upper bound we prove applies to arbitrary complex operators $h \in \Mat_{d^2}(\C)$}, using no Hermiticity, symmetry, or positive-semidefiniteness hypothesis, because frustration-freeness depends solely on the local kernel $K = \ker h$. Conversely, \emph{every lower-bound sharpness witness is explicitly positive semidefinite} ($h = \sum_k \ketbra{r_k}{r_k} \succeq 0$). Consequently, the exact least cutoff (\texttt{IsLeast}) is identical over PSD operators and over arbitrary complex matrices.
+
+\paragraph{Machine-Checked Verification.}
+Every theorem tagged with a \texttt{Module.declaration} reference is formally proved in Lean~4 (\texttt{v4.37.0} with Mathlib \texttt{v4.37.0}) as part of the unified \texttt{PU2} repository (440 files, 206{,}766 lines, 8{,}295 Lake build jobs, 20{,}232 audited non-internal declarations, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, depending strictly on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). Section~\ref{sec:audit} documents the audit and provides a complete theorem-to-declaration mapping.
+
+% ============================================================================
+\section{Preliminaries and Exact Algebraic Duality}
+\label{sec:prelims}
+% ============================================================================
+
+We fix notation matching the formal Lean~4 definitions in \leanmod{QuditBasic} and \leanmod{QuadAlg}.
+
+\subsection{Local Interactions, Ground Spaces, and Frustration-Freeness}
+
+Fix a local Hilbert space dimension $d \ge 1$ and write $V = \C^d$ with computational basis $\{\ket{0}, \dots, \ket{d-1}\}$. In Lean, a single-qudit vector is \leandecl{Qudit}~$d := (\mathrm{Fin}\ d \to \C)$, a two-qudit vector is \leandecl{TwoQudit}~$d := (\mathrm{Fin}\ d \times \mathrm{Fin}\ d \to \C)$, and a two-qudit operator is an arbitrary complex matrix $h \in \Mat_{d^2}(\C)$ (\leandecl{TwoQuditOp}~$d$). For a finite site set $\Lambda$, a many-body state is $\psi \in (\Lambda \to \mathrm{Fin}\ d) \to \C \cong (\C^d)^{\otimes \Lambda}$ (\leandecl{QState}~$d\ \Lambda$).
+
+For distinct sites $u \neq w \in \Lambda$ and a background configuration $t : \Lambda \to \mathrm{Fin}\ d$, the \emph{two-site slice} of $\psi$ at $(u,w)$ conditioned on $t$ is the vector $\mathrm{slice}(\psi; u, w; t) \in \C^d \otimes \C^d$ with entries $(a,b) \mapsto \psi(t[u \mapsto a, w \mapsto b])$. The action of $h$ on the ordered edge $(u,w)$, denoted $h_{u,w} \psi$ (\leandecl{applyTwoSiteQ}), satisfies (\leanref{QuditBasic}{applyTwoSiteQ\_eq\_zero\_iff}):
+\[
+  h_{u,w}\psi = 0 \iff \forall t : \Lambda \to \mathrm{Fin}\ d,\ \mathrm{slice}(\psi; u, w; t) \in K,
+\]
+where $K = \ker(h) \le \C^d \otimes \C^d$ (\leandecl{opKerQ}). When $h \succeq 0$ is positive semidefinite, the edge energy expectation $\bra{\psi} h_{u,w} \ket{\psi}$ is real and nonnegative, and vanishes if and only if $h_{u,w}\psi = 0$ (\leanref{QuditBasic}{edgeEnergyQ\_nonneg\_and\_eq\_zero\_iff}). Hence, for PSD local interactions, minimizing the global Hamiltonian $H_\Lambda = \sum_{(u,w) \in E(\Lambda)} h_{u,w}$ to zero energy is strictly equivalent to simultaneous annihilation by every local operator $h_{u,w}$.
+
+\begin{definition}[Frustration-Freeness Across the Four Geometries]
+\label{def:ff-four}
+Let $h, h_H, h_V \in \Mat_{d^2}(\C)$ and $L \in \N$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{1D Open Chain} (\leandecl{IsFF1DOpenQ}): $\FFopen(h, L)$ holds if the open ground space
+  \[
+    \G_L(h) := \{\psi \in (\C^d)^{\otimes L} : h_{i, i+1}\psi = 0 \text{ for all } 0 \le i < L - 1\}
+  \]
+  (\leandecl{GroundSpace1DOpenQ}) is nonzero. We write $g_L(h) := \dim_\C \G_L(h)$.
+  \item \textbf{1D Periodic Ring} (\leandecl{IsFF1DPeriodicQ}, for $L \ge 2$): $\FFper(h, L)$ holds if there exists $\psi \neq 0$ in $(\C^d)^{\otimes L}$ with $h_{i, (i+1)\bmod L}\psi = 0$ for all $0 \le i < L$.
+  \item \textbf{2D Open Square} (\leandecl{IsFF2DOpenQ}): $\FFtwodopen(h_H, h_V, L)$ holds if there exists $\psi \neq 0$ in $(\C^d)^{\otimes (L \times L)}$ annihilated by $(h_H)_{(r,c),(r,c+1)}$ for $c+1 < L$ and $(h_V)_{(r,c),(r+1,c)}$ for $r+1 < L$.
+  \item \textbf{2D Periodic Torus} (\leandecl{IsFF2DPeriodicQ}, for $L \ge 2$): $\FFtwodper(h_H, h_V, L)$ holds if there exists $\psi \neq 0$ in $(\C^d)^{\otimes (L \times L)}$ annihilated by all horizontal and vertical wrap-around edges modulo $L$.
+\end{enumerate}
+\end{definition}
+
+Note that in Definition~\ref{def:ff-four}, $\FFopen(h, 0)$ and $\FFopen(h, 1)$ hold vacuously for every $h$ (with $g_0 = 1$ and $g_1 = d$), and open frustration-freeness is monotone: $L' \le L$ and $\FFopen(h, L)$ imply $\FFopen(h, L')$ by fixing any nonzero background slice on the extra sites (\leanref{QuditBasic}{isFF1DOpenQ\_mono}). Setting $h_V = 0$ embeds 1D open (for $L \ge 1$) and 1D periodic (for $L \ge 2$) frustration-freeness faithfully into 2D (\leanref{QuditBasic}{isFF2DOpenQ\_zeroV\_iff}, \leanref{QuditBasic}{isFF2DPeriodicQ\_zeroV\_iff}).
+
+Every finite list of relation vectors $r_1, \dots, r_m \in \C^d \otimes \C^d$ defines a PSD Gram-sum operator
+\[
+  h = \sum_{k=1}^m \ketbra{r_k}{r_k} \succeq 0
+\]
+(\leandecl{sumRankOneOpQ}), whose kernel consists precisely of all $v \in \C^d \otimes \C^d$ satisfying $\sum_{a,b} \overline{r_k(a,b)}\, v(a,b) = 0$ for all $k$. When the $r_k$ have real (in particular integer) entries, the sesquilinear and bilinear pairings coincide. For an arbitrary complex operator $h \in \Mat_{d^2}(\C)$, we define its \emph{row space} $R(h) := \im(h^{\mathsf T}) \le \C^d \otimes \C^d$ (\leandecl{rowSpaceQ}), so that $v \in \ker h$ if and only if $r \cdot v = 0$ (bilinear dot product) for all $r \in R(h)$ (\leanref{QuadAlg}{mem\_opKerQ\_iff\_forall\_rowSpaceQ}), and $\dim R(h) + \dim K(h) = d^2$.
+
+\subsection{Exact Quadratic Algebra Duality and Koszul Duality}
+
+Fix $h \in \Mat_{d^2}(\C)$ with row space $R = R(h) \le V^{\otimes 2}$ (identifying $V^* \cong V$ via the standard bilinear dot product). Let $I_L(R) \le V^{\otimes L}$ (\leandecl{QuadIdeal}) be the degree-$L$ homogeneous component of the two-sided ideal generated by $R$ in the tensor algebra $T(V) = \bigoplus_{L \ge 0} V^{\otimes L}$, i.e., the span of all tensors obtained by placing an element of $R$ at any adjacent bond $(i, i+1)$ and arbitrary basis elements elsewhere. The degree-$L$ piece of the \emph{quadratic associative algebra} associated with $h$ is the quotient
+\[
+  (A_h)_L := V^{\otimes L} / I_L(R) \qquad \text{(\leandecl{QuadAlg})}.
+\]
+
+\begin{theorem}[Exact Quadratic Algebra Duality]
+\label{thm:quadalg-duality}
+For every $d \ge 1$, every $h \in \Mat_{d^2}(\C)$, and every $L \in \N$, the bilinear pairing between $V^{\otimes L}$ and $\mathrm{QState}(d, \mathrm{Fin}\ L)$ identifies $\G_L(h)$ with the linear dual $((A_h)_L)^*$. In particular,
+\[
+  \dim_\C \G_L(h) = \dim_\C (A_h)_L,
+\]
+and therefore $\FFopen(h, L) \iff \dim_\C (A_h)_L > 0$.
+\leantag{\leanref{QuadAlg}{finrank\_groundSpace1DOpenQ\_eq\_finrank\_quadAlg}, \leanref{QuadAlg}{isFF1DOpenQ\_iff\_finrank\_quadAlg\_pos}}
+\end{theorem}
+
+Thus, a 1D open interaction $h$ is frustration-free for all $L$ if and only if the graded quadratic algebra $A_h$ is infinite-dimensional (non-nilpotent); and $h$ becomes frustrated at finite length $D$ if and only if $(A_h)_D = 0$, i.e., $A_h$ is nilpotent of index $D$.
+
+A second fundamental duality exchanges the relation space $R(h)$ and the kernel $K(h)$. Define the \emph{Koszul dual operator} $h^! \in \Mat_{d^2}(\C)$ (\leandecl{koszulDualOp} in \leanmod{QutritRank4Theory}) so that $R(h^!) = K(h)$ and $K(h^!) = R(h)$ under the bilinear pairing (\leanref{QutritRank4Exact8}{qutrit\_dual\_rowSpace}). Comparing the two subspaces $R \otimes V$ and $V \otimes R$ inside $V^{\otimes 3}$ immediately yields an exact identity linking the cubic Hilbert coefficients of $h$ and $h^!$:
+
+\begin{proposition}[Exact Degree-$3$ Koszul Duality and Submultiplicativity]
+\label{prop:deg3-koszul-submult}
+For every $d \ge 1$ and $h \in \Mat_{d^2}(\C)$ of rank $r = \dim R(h)$,
+\begin{equation}
+  g_3(h) + 2dr = d^3 + g_3(h^!).
+  \label{eq:koszul-deg3}
+\end{equation}
+Moreover, for all $a, b \in \N$,
+\begin{equation}
+  g_{a+b}(h) \le g_a(h)\, g_b(h).
+  \label{eq:submult}
+\end{equation}
+\leantag{\leanref{QutritRank4Theory}{finrank\_g3\_add\_two\_mul\_rank\_eq\_cube\_add\_dual}, \leanref{QutritRank4Theory}{finrank\_groundSpace1DOpenQ\_add\_le}}
+\end{proposition}
+
+\begin{proof}
+Because $I_3(R) = (R \otimes V) + (V \otimes R)$ inside $V^{\otimes 3}$, Grassmann's formula gives
+\[
+  \dim I_3(R) = \dim(R \otimes V) + \dim(V \otimes R) - \dim\big((R \otimes V) \cap (V \otimes R)\big) = 2dr - g_3(h^!),
+\]
+since $(R \otimes V) \cap (V \otimes R) = \G_3(h^!)$. Subtracting from $d^3$ yields $g_3(h) = d^3 - 2dr + g_3(h^!)$, which is~\eqref{eq:koszul-deg3}. For~\eqref{eq:submult}, dropping the single bond between sites $a-1$ and $a$ embeds $\G_{a+b}(h)$ into $\G_a(h) \otimes \G_b(h)$.
+\end{proof}
+
+Specializing~\eqref{eq:koszul-deg3} to qutrits ($d=3$) is our constant compass throughout Sections~\ref{sec:rank4} and~\ref{sec:rank3}:
+\begin{itemize}[leftmargin=2em]
+  \item At $r = 4$ ($\dim K = 5$): $g_3(h) = 3 + g_3(h^!)$, so automatically $g_3(h) \ge 3$ (\leanref{QutritRank4Theory}{finrank\_g3\_eq\_three\_add\_dual}).
+  \item At $r = 3$ ($\dim K = 6$): $g_3(h) = 9 + g_3(h^!)$, so automatically $g_3(h) \ge 9$.
+\end{itemize}
+
+\subsection{Symmetries, Cutoffs, Golod--Shafarevich, and Superadditivity}
+
+Two elementary transformations preserve 1D open and periodic ground-space dimensions:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Spatial reversal:} Replacing $h$ by $\rev(h) := S h S$ (\leandecl{revOp}), where $S(\ket{a}\otimes\ket{b}) = \ket{b}\otimes\ket{a}$ is the swap operator, reverses words in $A_h$ and reverses site order on chains and rings.
+  \item \emph{Local gauge equivalence:} For any $E \in \GL(d, \C)$, transforming $K \mapsto (E \otimes E)K$ (equivalently $R \mapsto (E^{-\mathsf T} \otimes E^{-\mathsf T})R$) acts by $E^{\otimes L}$ on $\G_L(h)$ and preserves all Hilbert dimensions $g_L(h)$ and all periodic ground spaces. Importantly, $\GL(d,\C)$ equivalence does \emph{not} preserve Hermiticity or PSD structure in general; because our upper bounds require no positivity assumption, we may freely apply arbitrary $\GL(d,\C)$ coordinate changes throughout every upper-bound proof!
+\end{enumerate}
+
+For a class $\mathcal{C} \subseteq \Mat_{d^2}(\C)$ (such as all complex operators, all PSD operators, or all operators of fixed rank $r$), we say that $C \in \N$ is the \emph{exact least 1D open cutoff} for $\mathcal{C}$ if $C$ is the least element (\texttt{IsLeast}) of
+\[
+  \big\{\, n \in \N \mid \forall h \in \mathcal{C},\ \FFopen(h, n) \implies \forall L \in \N,\ \FFopen(h, L) \,\big\}.
+\]
+Equivalently, every $h \in \mathcal{C}$ that survives length $C$ survives all lengths, and there exists $h \in \mathcal{C}$ surviving $C-1$ and frustrated at $C$.
+
+Two classical arbitrary-$d$ baselines from \leanmod{QuadAlg} frame the small-$d$ problem:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Golod--Shafarevich / Movassagh bound}~\cite{GolodShafarevich1964,Movassagh2010}: The dimensions $g_L = g_L(h)$ satisfy $d\, g_{L+1} \le g_{L+2} + r\, g_L$ (\leanref{QuadAlg}{golod\_shafarevich\_recurrence}), whence whenever $4r \le d^2$ ($d \ge 1$), $\FFopen(h, L)$ holds for all $L \in \N$ (\leanref{QuadAlg}{golod\_shafarevich\_1d\_open\_ff}). At $d=3$, this already shows $r \le 2$ is always 1D open FF (\leanref{QuadAlg}{qutrit\_rank\_le\_two\_ff}), and $r=3$ is always FF for $L \le 4$ (\leanref{QuadAlg}{qutrit\_rank\_le\_three\_ff\_le\_four}).
+  \item \textbf{Superadditivity:} Given PSD witnesses $h_1$ on $\C^{d_1}$ (FF at $L_1$, frustrated at $L_1+1$) and $h_2$ on $\C^{d_2}$ (FF at $L_2$, frustrated at $L_2+1$), the block-chained PSD operator \leandecl{blockChainOpQ}~$h_1\ h_2$ on $\C^{d_1 + d_2}$ is FF at $L_1 + L_2$ and frustrated at $L_1 + L_2 + 1$ (\leanref{QuadAlg}{superadditivity\_1d\_open}). Thus $\Lmin^{\mathrm{1D,open}}(d_1 + d_2) - 1 \ge (\Lmin^{\mathrm{1D,open}}(d_1) - 1) + (\Lmin^{\mathrm{1D,open}}(d_2) - 1)$.
+  \item \textbf{Classical diagonal baseline:} A computational-basis diagonal interaction \leandecl{diagOpQ}~$\mathrm{adj}$ corresponds to a directed graph on $\{0,\dots,d-1\}$; its exact 1D open cutoff is $d+1$ for every $d \ge 1$ (\leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper}, \leanref{QuditBasic}{diag\_1d\_open\_cutoff\_sharp}), and for $d=3$ its exact 1D periodic cutoff is $3$ (\leanref{QuditBasic}{diag\_1d\_periodic\_cutoff\_d3\_upper}, \leanref{QuditBasic}{diag\_1d\_periodic\_cutoff\_d3\_sharp}).
+\end{itemize}
+
+% ============================================================================
+\section{Complete Exact Qubit (\texorpdfstring{$d = 2$}{d = 2}) Solution Across All Four Geometries}
+\label{sec:qubits}
+% ============================================================================
+
+We begin with the smallest nontrivial local dimension, qubits ($d=2$), resolving all four boundary geometries unconditionally and allowing arbitrary anisotropic horizontal and vertical interactions $(h_H, h_V)$ in two dimensions.
+
+\begin{theorem}[Complete Exact Qubit Cutoffs]
+\label{thm:qubits}
+Let $h, h_H, h_V \in \Mat_4(\C)$ be arbitrary two-qubit operators.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{1D Open ($= 4$):} $\FFopen(h, 4) \implies \forall L \in \N,\ \FFopen(h, L)$. Sharp via a PSD $h_{\mathrm{open}}$ satisfying $\FFopen(h_{\mathrm{open}}, 3)$ and $\neg\FFopen(h_{\mathrm{open}}, 4)$.
+  \item \textbf{2D Open ($= 4$):} $\FFtwodopen(h_H, h_V, 4) \implies \forall L \in \N,\ \FFtwodopen(h_H, h_V, L)$. Sharp via a genuinely two-dimensional PSD pair $(h_{\mathrm{open}}, h_{\mathrm{sing}})$ ($h_{\mathrm{open}}, h_{\mathrm{sing}} \neq 0$) satisfying $\FFtwodopen$ at $L=3$ and failing at $L=4$.
+  \item \textbf{1D Periodic ($= 3$):} $\FFper(h, 3) \implies \forall L \ge 2,\ \FFper(h, L)$. Sharp via a PSD $h_{\mathrm{per}}$ satisfying $\FFper(h_{\mathrm{per}}, 2)$ and $\neg\FFper(h_{\mathrm{per}}, 3)$.
+  \item \textbf{2D Periodic ($= 3$):} $\FFtwodper(h_H, h_V, 3) \implies \forall L \ge 2,\ \FFtwodper(h_H, h_V, L)$. Sharp via a genuinely two-dimensional PSD pair $(h_{\mathrm{per}}, h_{\mathrm{sing}})$ satisfying $\FFtwodper$ at $L=2$ and failing at $L=3$.
+\end{enumerate}
+\leantag{\leanmod{Cutoffs}: \leandecl{cutoff\_1d\_open\_upper}--\leandecl{cutoff\_2d\_periodic\_sharp}}
+\end{theorem}
+
+The proof combines three modular layers formalized from first principles in \leanmod{CCDJZ}, \leanmod{SixTypes}, and \leanmod{ProductCutoffs}: (1)~reduction from arbitrary entangled qubit ground states to product states on lattices, (2)~projective M\"obius classification of binary product relations on $\PP^1(\C)$, and (3)~exact combinatorial cutoffs on all four geometries.
+
+\subsection{Monomer--Dimer Decomposition and Dimer Elimination}
+
+For a nonzero $n$-qubit state $\psi \in (\C^2)^{\otimes V}$ and any pair of distinct sites $u, w \in V$, let $\mathrm{pairSupport}(\psi; u, w) \le \C^2 \otimes \C^2$ be the span of all two-site slices of $\psi$ at $(u,w)$. We say $\psi$ is \emph{irreducible} if it cannot be written as a tensor product $\psi_A \otimes \psi_B$ across any nontrivial bipartition $V = A \sqcup B$.
+
+\begin{proposition}[CCDJZ Monomer--Dimer Structure~\cite{CCDJZ2011}]
+\label{prop:ccdjz}
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{(CCDJZ Theorem~1, \leanref{CCDJZ}{ccdjz\_thm1}):} If $|V| \ge 3$ and $\psi \in (\C^2)^{\otimes V}$ is nonzero and irreducible, then there exist nonzero single-qubit vectors $v_u \in \C^2$ ($u \in V$) such that $v_u \otimes v_w \in \mathrm{pairSupport}(\psi; u, w)$ for every pair $u \neq w$.
+  \item \emph{(Monomer--Dimer Support, \leanref{CCDJZ}{exists\_monomerDimerSupport}):} For every finite $V$ and every nonzero $\psi \in (\C^2)^{\otimes V}$, there exists a partition of $V$ into singletons (monomers) and pairs (dimers) together with a nonzero product of single-qubit states on monomers and two-qubit states on dimers whose every two-site pair support is contained in $\mathrm{pairSupport}(\psi; u, w)$.
+\end{enumerate}
+\end{proposition}
+
+By Proposition~\ref{prop:ccdjz}(ii), any frustration-free qubit state $\psi$ on a graph $G = (V, E)$ with proper local kernels ($K_e \neq \C^4$) yields a monomer--dimer ground state. However, dimers still carry two-qubit entanglement! To eliminate dimers on a chain, ring, square, or torus, we invoke Bravyi's rank-$1$ transfer lemma~\cite{Bravyi2011}: if an entangled dimer $\phi_{ab} \in K_{ab}$ sits adjacent to a site $c$ in state $v_c$, then every slice of $\phi_{ab} \otimes v_c$ across $(b,c)$ has the form $w \otimes v_c$ for arbitrary $w \in \C^2$, forcing $\C^2 \otimes v_c \subseteq K_{bc}$, which in turn allows replacing $\phi_{ab}$ by a product vector $x_a \otimes y_b \in K_{ab}$ whenever $\dim K_{ab} \ge 2$ (since any codimension-$\le 2$ subspace of $\C^4$ meets the Segre quadric $\det M = 0$); if instead $\dim K_{ab} = 1$ with an entangled generator $\phi_{ab}$, the surrounding lattice edges on $L \ge 3$ chains or $L \ge 2$ squares force $K = \C^4$, contradicting $K \neq \top$. Executing this dimer elimination uniformly across all four geometries gives:
+
+\begin{lemma}[Reduction to Product Relations]
+\label{lem:qubit-to-prod}
+For proper kernels $K, K_H, K_V \subsetneq \C^4$, define the projective product relation $\mathrm{ProdRel}(K) \subseteq \PP^1(\C) \times \PP^1(\C)$ by $([u],[v]) \in \mathrm{ProdRel}(K) \iff u \otimes v \in K$. Then:
+\begin{itemize}[leftmargin=2em]
+  \item For every $L \ge 3$, $\FFopen(h, L)$ implies there exists a length-$L$ valid $\mathrm{ProdRel}(K)$ path on $\PP^1(\C)$ (\leanref{CCDJZ}{exists\_prod\_1D\_open\_of\_ff}).
+  \item $\FFper(h, 3)$ implies there exists a $3$-cycle in $\mathrm{ProdRel}(K)$ (\leanref{CCDJZ}{exists\_prod\_1D\_periodic\_of\_ff}).
+  \item For every $L \ge 2$, $\FFtwodopen(h_H, h_V, L)$ implies an $L \times L$ valid $(\mathrm{ProdRel}(K_H), \mathrm{ProdRel}(K_V))$ grid (\leanref{CCDJZ}{exists\_prod\_2D\_open\_of\_ff}).
+  \item $\FFtwodper(h_H, h_V, 3)$ implies a $3 \times 3$ periodic valid grid (\leanref{CCDJZ}{exists\_prod\_2D\_periodic\_of\_ff}).
+\end{itemize}
+\end{lemma}
+
+\subsection{Five-Shape M\"obius Classification and Exact Product Cutoffs}
+
+Now let $K \subsetneq \C^4$ be any proper two-qubit subspace, and view $R = \mathrm{ProdRel}(K)$ as a binary relation on $\PP^1(\C)$. Because $K$ is cut out by $r = 4 - \dim K \in \{1, 2, 3, 4\}$ bilinear equations on $\C^2 \times \C^2$, classifying $R$ by the dimension of $K$ and the rank of the defining $2 \times 2$ matrices yields an exact five-shape trichotomy/quintotomy (\leanref{SixTypes}{classify\_prodRel}):
+
+\begin{proposition}[Five-Shape Classification on $\PP^1(\C)$]
+\label{prop:five-shapes}
+For every proper subspace $K \subsetneq \C^4$, the relation $R = \mathrm{ProdRel}(K)$ has one of the five shapes of \leanref{SixTypes}{RelShape}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \textbf{M\"obius graph} (\texttt{mobius}): $R = \{(p, \mu(p)) : p \in \PP^1(\C)\}$, where $\mu \in \mathrm{PGL}(2,\C)$ is the M\"obius bijection induced by an invertible matrix $M \in \GL(2,\C)$ (arising when $\dim K = 3$ and the unique relation $r \in R(h)$ has rank~$2$).
+  \item \textbf{Cross / line union} (\texttt{cross}): $R = (\{a\} \times \PP^1) \cup (\PP^1 \times \{b\})$ for some $a, b \in \PP^1(\C)$ (arising when $\dim K = 3$ and the unique relation has rank~$1$).
+  \item \textbf{Left line} (\texttt{leftLine}): $R = \{a\} \times \PP^1$ for some $a \in \PP^1(\C)$.
+  \item \textbf{Right line} (\texttt{rightLine}): $R = \PP^1 \times \{b\}$ for some $b \in \PP^1(\C)$.
+  \item \textbf{Partial bijection of domain size $\le 2$} (\texttt{partialBij2}): $R$ is an injective partial function on $\PP^1(\C)$ whose domain has cardinality at most $2$ (encompassing the empty relation, single-point relations $\{(a,b)\}$, and two-point injective graphs $\{(a_1, b_1), (a_2, b_2)\}$).
+\end{enumerate}
+\end{proposition}
+
+The key projective rigidity engine is the classical 3-fixed-point theorem: any M\"obius transformation $\mu \in \mathrm{PGL}(2,\C)$ fixing three distinct points of $\PP^1(\C)$ is the identity (\leanref{SixTypes}{mobiusEquiv\_eq\_refl\_of\_three\_fixed}). Using Proposition~\ref{prop:five-shapes} and this rigidity, \leanmod{ProductCutoffs} proves the exact product-relation cutoffs across all four geometries:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{1D open ($L=4$):} Any length-$4$ path $z_0 \to z_1 \to z_2 \to z_3$ in a relation $R$ of shape \leandecl{RelShape} forces an infinite valid sequence (note that \texttt{mobius} extends indefinitely, \texttt{cross} contains the self-loop $(b,b)$, and \texttt{leftLine}/\texttt{rightLine} contain $(a,a)$ or $(b,b)$). The worst non-infinite finite relation is the two-point partial bijection $R = \{(a,b), (b,c)\}$ with $a, b, c \in \PP^1(\C)$ distinct (realized by $h_{\mathrm{open}}$ below via $\{([0],[1]),\, ([1],[0]+[1])\}$), which forms a $3$-vertex directed chain $a \to b \to c$ dying at $L = 4$ (\leanref{ProductCutoffs}{prod\_1D\_open\_cutoff}).
+  \item \textbf{1D periodic ($L=3$):} Any $3$-cycle $z_0 \to z_1 \to z_2 \to z_0$ in a \leandecl{RelShape} relation forces a fixed point $R(a,a)$ (for a M\"obius graph, every $\mu \in \mathrm{PGL}(2,\C)$ has a fixed point over the algebraically closed field $\C$ because its $2\times 2$ matrix has an eigenvector!), yielding constant product states on every ring $L \ge 2$ (\leanref{ProductCutoffs}{prod\_1D\_periodic\_cutoff}).
+  \item \textbf{2D open ($L=4$) and 2D periodic ($L=3$):} Combining two independent \leandecl{RelShape} relations $(R_H, R_V)$ on $4 \times 4$ open grids or $3 \times 3$ periodic tori requires checking commutation of M\"obius pairs $\mu_H \circ \mu_V = \mu_V \circ \mu_H$ on plaquettes. On a $4 \times 4$ open grid, if $R_H$ and $R_V$ are both M\"obius graphs, a valid $2 \times 2$ plaquette already constrains $\mu_H \mu_V(z) = \mu_V \mu_H(z)$ at the top-left corner; across $4 \times 4$, either the orbit generates three distinct common commuting points---forcing $\mu_H \mu_V = \mu_V \mu_H$ globally by 3-fixed-point rigidity, hence valid tilings of every $L \times L$ square---or the orbit closes into a finite cycle repeating on all $L \times L$ grids (\leanref{ProductCutoffs}{prod\_2D\_open\_cutoff}). On a $3 \times 3$ torus, every valid pair yields a simultaneous fixed point $R_H(a,a) \wedge R_V(a,a)$ (\leanref{ProductCutoffs}{prod\_2D\_periodic\_cutoff}).
+\end{itemize}
+
+\subsection{Explicit PSD Sharpness Witnesses}
+
+Combining Lemma~\ref{lem:qubit-to-prod} with the product cutoffs proves all four upper bounds in Theorem~\ref{thm:qubits} (handling the trivial case $K = \C^4$ separately). Sharpness is certified by three explicit PSD operators:
+\begin{align*}
+  h_{\mathrm{open}} &= \ketbra{00}{00} + (\ket{10}-\ket{11})(\bra{10}-\bra{11}), \\
+  h_{\mathrm{per}} &= \ketbra{00}{00} + \ketbra{11}{11}, \qquad
+  h_{\mathrm{sing}} = (\ket{01}-\ket{10})(\bra{01}-\bra{10}).
+\end{align*}
+\begin{itemize}[leftmargin=2em]
+  \item $h_{\mathrm{open}}$ admits the $3$-site product ground state $\ket{0} \otimes \ket{1} \otimes (\ket{0}+\ket{1})$, while every $4$-site amplitude vanishes by direct elimination (\leanref{Cutoffs}{cutoff\_1d\_open\_sharp}). Pairing $h_H = h_{\mathrm{open}}$ with $h_V = h_{\mathrm{sing}}$ preserves the column-constant $3 \times 3$ product ground state while remaining frustrated at $4 \times 4$ (\leanref{Cutoffs}{cutoff\_2d\_open\_sharp}).
+  \item $h_{\mathrm{per}}$ admits the $2$-site periodic state $\ket{01}$, is frustrated on the $3$-ring by parity (\leanref{Cutoffs}{cutoff\_1d\_periodic\_sharp}), and pairs with $h_V = h_{\mathrm{sing}}$ for genuinely 2D torus sharpness (\leanref{Cutoffs}{cutoff\_2d\_periodic\_sharp}).
+\end{itemize}
+
+% ============================================================================
+\section{Universal Low-Kernel-Dimension Cutoffs, Plateaus, and the 2D Cutoff Collapse}
+\label{sec:universal}
+% ============================================================================
+
+Moving beyond qubits to $d \ge 3$, monomer--dimer decomposition fails completely (for example, the spin-$1$ AKLT chain~\cite{AKLT1987} is frustration-free with no product ground state at all). Instead, we build a general arbitrary-$d$ algebraic machinery of \emph{low-rank product existence}, \emph{twisted-associative and Zariski plateaus}, \emph{noncommutative Macaulay monotonicity}, and \emph{bounded-rank matrix-space classifications}. This machinery immediately resolves seven of the ten qutrit ranks ($r \in \{0,1,2,6,7,8,9\}$) for arbitrary $d \ge 3$ and uncovers a striking 2D cutoff collapse at $\dim K \le 2$.
+
+\subsection{Universal Low-Rank Product-State Theorem (\texorpdfstring{$r < d$}{r < d})}
+
+For $h \in \Mat_{d^2}(\C)$, let $V_2(h) \le \C[x_0,\dots,x_{d-1}]_2$ (\leandecl{symQuadSpace}) be the space of homogeneous quadratic polynomials $q_r(u) = \sum_{a,b} r(a,b) u_a u_b$ as $r$ ranges over $R(h)$. Clearly $\dim V_2(h) \le \dim R(h)$, and $u \otimes u \in \ker h$ if and only if $u$ is a common zero of $V_2(h)$.
+
+\begin{theorem}[Universal Low-Rank Product-State Existence]
+\label{thm:low-rank}
+Let $d \ge 1$ and $h \in \Mat_{d^2}(\C)$. If $\dim_\C V_2(h) < d$ (in particular, if $\rank(h) < d$), then there exists $u \in \C^d \setminus \{0\}$ such that $u \otimes u \in \ker h$. Consequently, $h$ is frustration-free on all 1D open chains, all 1D periodic rings ($L \ge 2$), all 2D open squares, and all 2D periodic tori ($L \ge 2$). Moreover, for any anisotropic 2D pair $(h_H, h_V)$ with $\rank(h_H) + \rank(h_V) < d$, there exists a common nonzero $u \otimes u \in \ker h_H \cap \ker h_V$. The threshold $\rank(h) < d$ is sharp for every $d \ge 1$ via the diagonal projector $\sum_{a=0}^{d-1} \ketbra{aa}{aa}$.
+\leantag{\leanref{LowRankProduct}{low\_rank\_ff\_all\_geometries}, \leanref{LowRankProduct}{low\_rowRank\_ff\_all\_geometries}, \leanref{LowRankProduct}{low\_rank\_2d\_anisotropic\_ff}, \leanref{LowRankProduct}{low\_rank\_product\_sharp}}
+\end{theorem}
+
+The proof in \leanmod{LowRankProduct} establishes directly (without importing external projective dimension theory) that fewer than $d$ homogeneous quadrics in $d$ complex variables always admit a nontrivial common zero (\leanref{LowRankProduct}{exists\_common\_zero\_of\_finrank\_lt}) via Hilbert's Nullstellensatz and Krull/regular-sequence degree bounds. For qutrits ($d=3$), Theorem~\ref{thm:low-rank} immediately closes ranks $r \in \{0, 1, 2\}$ across all four geometries simultaneously.
+
+\subsection{Twisted-Associative Plateaus, Zariski Decoupling, and Noncommutative Macaulay}
+
+How can one prove that a chain with no product ground state nevertheless remains frustration-free at all lengths $L$? Our main engine constructs an explicit finite-bond-dimension translation-invariant Matrix Product State (TI-MPS) whenever the graded algebra $A_h$ hits a \emph{dimension plateau} accompanied by a surjective or injective multiplication map.
+
+For $z \in \C^d$ and $L \in \N$, denote by $L_z^{(L)} : (A_h)_L \to (A_h)_{L+1}$ (\leandecl{algMulL}) and $R_z^{(L)} : (A_h)_L \to (A_h)_{L+1}$ (\leandecl{algMulR}) left and right multiplication by $z$ in $A_h$ (dual to first-site and last-site contraction by $z$ on $\G_{L+1}(h) \to \G_L(h)$).
+
+\begin{theorem}[Universal Plateau Engines, All $d \ge 1$]
+\label{thm:plateaus}
+Let $h \in \Mat_{d^2}(\C)$ and $L \ge 2$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Dim-$1$ Plateau:} If $g_L(h) = 1$ and $\FFopen(h, L+1)$, then there exists $x \neq 0$ with $x \otimes x \in \ker h$; hence $h$ is FF on all open chains and all periodic rings $M \ge 2$ (\leanref{QutritRankUpper}{dim\_groundSpace\_eq\_one\_plateau\_ff}).
+  \item \textbf{Two-Step Twisted-Associative Plateau:} If $g_L(h) > 0$, $g_L(h) \le g_{L+1}(h)$, and there exists $z \in \C^d$ such that $L_z^{(L-1)} : (A_h)_{L-1} \to (A_h)_L$ is surjective, then $h$ admits a nonzero finite-bond-dimension TI-MPS ground state at every length $M \in \N$, and in particular $\forall M, \FFopen(h, M)$ (\leanref{UniversalDim2}{two\_step\_twisted\_assoc\_plateau}; right-handed version \leanref{UniversalDim2}{two\_step\_twisted\_assoc\_plateau\_right}).
+  \item \textbf{Decoupled Zariski Two-Step Plateau:} If $g_L(h) > 0$ and there exist \emph{possibly different} vectors $z_1, z_2 \in \C^d$ with $L_{z_1}^{(L-1)}$ surjective and $L_{z_2}^{(L)}$ injective, then a common vector $z \in \C^d$ exists with both properties simultaneously (by nonvanishing of two maximal-minor polynomials over the infinite field $\C$, \leanref{QutritRank5}{exists\_common\_surj\_inj}), and hence $h$ admits an all-length TI-MPS ground state (\leanref{QutritRank5}{zariski\_two\_step\_plateau}).
+  \item \textbf{Noncommutative Macaulay at Dimension $2$:} If $g_L(h) = 2$, then $g_{L+1}(h) \le 2$ (and inductively $g_M(h) \le 2$ for all $M \ge L$, \leanref{UniversalDim2}{dim\_groundSpace\_eq\_two\_succ\_le\_two}, \leanref{UniversalDim2}{dim\_groundSpace\_le\_two\_mono}). Moreover, if $g_L(h) = 2$ and $g_{L+1}(h) = 2$, then $h$ admits an all-length TI-MPS ground state (\leanref{UniversalDim2}{dim\_groundSpace\_eq\_two\_two\_step\_plateau}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Idea of Proof]
+For~(ii), let $D = g_L(h)$ and write $m = L - 1 \ge 1$. Because $L_z^{(m)} : (A_h)_m \to (A_h)_{m+1}$ is surjective, left multiplication one degree higher is automatically surjective as well: $(A_h)_{m+2} = (A_h)_{m+1} \cdot V = z \cdot (A_h)_m \cdot V = z \cdot (A_h)_{m+1}$. Surjectivity of $L_z^{(L)} : (A_h)_L \to (A_h)_{L+1}$ implies $g_{L+1} \le g_L$; combined with the plateau hypothesis $g_L \le g_{L+1}$, this forces $g_{L+1} = g_L$ and hence bijectivity of $e_L := L_z^{(L)} : (A_h)_L \xrightarrow{\sim} (A_h)_{L+1}$. Now define $D \times D$ endomorphisms $T_a := e_L^{-1} \circ R_{e_a}^{(L)} \in \operatorname{End}((A_h)_L)$ for $a \in \{0,\dots,d-1\}$. By associativity, for every $v \in (A_h)_{L-1}$ we have $e_L(T_a(z \cdot v)) = (z \cdot v) \cdot e_a = z \cdot (v \cdot e_a) = e_L(v \cdot e_a)$, whence $T_a(z \cdot v) = v \cdot e_a$. Writing any $u \in (A_h)_L$ as $u = z \cdot v$ (by surjectivity of $L_z^{(L-1)}$), for every quadratic relation $r = \sum_{a,b} r_{ab}\, e_a \otimes e_b \in R(h)$ we obtain inside $(A_h)_{L+1}$:
+\[
+  e_L\!\left(\sum_{a,b} r_{ab}\, T_b T_a(u)\right)
+  = \sum_{a,b} r_{ab}\, e_L\big(T_b(v \cdot e_a)\big)
+  = \sum_{a,b} r_{ab}\, (v \cdot e_a) \cdot e_b
+  = v \cdot \left(\sum_{a,b} r_{ab}\, e_a e_b\right) = 0.
+\]
+Since $e_L$ is injective, $\sum_{a,b} r_{ab}\, T_b T_a = 0$ identically on $(A_h)_L$. Moreover, $\sum_a \im(T_a) = e_L^{-1}\!\left(\sum_a \im(R_{e_a}^{(L)})\right) = (A_h)_L$ spans all of $(A_h)_L$, so transposing the $T_a$ yields a globally nonzero bond-dimension-$D$ TI-MPS ground state at every chain length $M$.
+
+For~(iv), if $g_L(h) = 2$ and $g_{L+1}(h) \ge 3$, consider the $d$-parameter pencil of $g_{L+1} \times 2$ matrices $z \mapsto L_z^{(L)}$. If every $L_z^{(L)}$ had rank at most $1$, then either all images would lie in a $1$-dimensional line (contradicting $\sum_z \im L_z^{(L)} = (A_h)_{L+1}$ of dimension $\ge 3$) or all $L_z^{(L)}$ would share a common kernel vector $u_0 \in (A_h)_L$ ($z \cdot u_0 = 0$ for all $z$). Dualizing $z \cdot u_0 = 0$ forces every $\Psi \in \G_{L+1}(h)$ to factor as $y \otimes \phi_0$ for a fixed nonzero $\phi_0 \in \G_L(h)$; fixing the last site at any nonzero slice of $\phi_0$ injects $\G_{L+1}(h) \hookrightarrow \G_L(h)$, giving $g_{L+1} \le g_L = 2$. Analyzing the remaining rank-$2$ case shows $g_{L+1}(h) \le 2$ unconditionally. Once $g_L = g_{L+1} = 2$, either some $L_z^{(L)}$ is bijective (giving an all-length TI-MPS) or no $L_z^{(L)}$ is injective, in which case \leanref{PlateauAndPeriodic}{no\_inj\_algMulL\_dim2\_imp\_prodState} produces a global product state $u \otimes u \in K$.
+\end{proof}
+
+As an immediate corollary (\leanref{UniversalDim2}{ff6\_dim\_le\_two\_branch\_ff}), if a chain of any local dimension $d$ survives length $6$ and has $g_3 \le 2$, $g_4 \le 2$, or ($g_5 \le 2$ and $g_6 \ge 2$), then it is frustration-free for all $L$.
+
+\subsection{Exact Universal Cutoffs for \texorpdfstring{$\dim K \in \{0, 1, 2, 3\}$}{dim K in \{0, 1, 2, 3\}} (All \texorpdfstring{$d \ge 3$}{d >= 3})}
+
+Applying the plateau architecture together with classical matrix-space classifications of Dieudonn\'e~\cite{Dieudonne1949}, Flanders~\cite{Flanders1962}, and Atkinson--Lloyd~\cite{AtkinsonLloyd1980} completely determines the exact 1D cutoffs for every operator of kernel dimension at most $3$, uniformly in the local dimension $d$.
+
+\begin{theorem}[Universal Exact $\dim K \le 3$ Cutoffs]
+\label{thm:dimK-le-3}
+Let $d \ge 1$ and $h \in \Mat_{d^2}(\C)$ with $K = \ker h$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $\dim K = 0$: $\FFopen(h, 2) \implies \forall L,\ \FFopen(h, L)$ (exact $= 2$, sharp for all $d \ge 1$).
+  \item $\dim K \le 1$: $\FFopen(h, 3) \implies (\forall L,\ \FFopen(h,L)) \wedge (\forall L \ge 2,\ \FFper(h,L))$ (exact $= 3$ open and periodic, sharp for all $d \ge 2$).
+  \item $\dim K \le 2$: $\FFopen(h, 4) \implies \forall L,\ \FFopen(h, L)$ (exact $= 4$, sharp for all $d \ge 3$), and $\FFper(h, 3) \implies \forall L \ge 2,\ \FFper(h, L)$ (exact $= 3$, sharp for all $d \ge 2$).
+  \item $\dim K \le 3$: $\FFopen(h, 5) \implies \forall L,\ \FFopen(h, L)$ (exact $= 5$, sharp for all $d \ge 3$), and $\FFper(h, 4) \implies \forall L,\ \FFopen(h, L)$ (exact $= 4$, sharp for all $d \ge 3$ via $h_{\mathrm{antiSym}}$ with $K = \Lambda^2(\C^3)$, which is periodic FF at $L=2,3$ and open-frustrated at $L=4$).
+\end{enumerate}
+\leantag{\leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_zero}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_zero\_sharp}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_le\_one}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_one\_sharp}, \leanref{PlateauAndPeriodic}{cutoff\_1d\_periodic\_dimK\_one\_sharp}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_le\_two}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_two\_sharp}, \leanref{QutritRankUpper}{cutoff\_1d\_periodic\_dimK\_le\_two}, \leanref{QutritRankUpper}{cutoff\_1d\_periodic\_dimK\_two\_sharp}, \leanref{UniversalDim3And2D}{cutoff\_1d\_open\_dimK\_three\_exact}, \leanref{UniversalDim3And2D}{cutoff\_1d\_periodic\_dimK\_three\_exact}, \leanref{QutritNewBounds}{qutrit\_rank\_six\_1d\_periodic\_lower\_4}}
+\end{theorem}
+
+The heart of part~(iv) is proving that whenever $\dim K = 3$ and $g_3(h) \ge 3$, $h$ is automatically frustration-free for all $L$ (\leanref{UniversalDim3And2D}{dimK\_eq\_three\_g3\_ge\_three\_ff\_all\_d}, generalizing the qutrit case \leanref{QutritRankUpper}{qutrit\_dimK\_three\_g3\_ge\_three\_ff}). Indeed, when $g_3(h) \le 2$, Noncommutative Macaulay (Theorem~\ref{thm:plateaus}(iv)) immediately forces death by $L = 5$ unless $g_3 = g_4 = 2$ (which yields an infinite TI-MPS) or $g_4 = 1$ and $g_5 \ge 1$ (which hits the dim-$1$ plateau!). When $g_3 \ge 3$, consider the linear map $M : \C^d \to \Mat_{3 \times g_3}(\C)$ representing left multiplication $L_z^{(2)} : (A_h)_2 \to (A_h)_3$ (transposed to $3 \times s$ where $s = g_3$). If any $M(z)$ has full rank $3$, then $L_z^{(2)}$ is surjective, and the twisted-associative plateau (or $g_3 \ge 3$ induction) yields all-length FF. Otherwise, every matrix in the linear space $\{M(z) : z \in \C^d\}$ has rank at most $2$:
+\begin{itemize}[leftmargin=2em]
+  \item For $s = 3$ (the $3 \times 3$ singular matrix-space theorem, \leanref{QutritRankUpper}{singular\_mat3\_space\_classification}): every subspace of singular $3 \times 3$ complex matrices with no common left or right kernel either compresses a $2$-dimensional subspace into a $1$-dimensional line (producing a $2$-plane sub-kernel or product state) or is equivalent under $\GL(3,\C) \times \GL(3,\C)$ to the space $\so_3(\C)$ of skew-symmetric $3 \times 3$ matrices!
+  \item For $s \ge 4$ (\leanref{UniversalDim3And2D}{rank\_le\_two\_mat3\_space\_classification}): there is no skew-symmetric analogue---every $3 \times s$ space of rank $\le 2$ matrices without common left or right kernel necessarily compresses an $(s-1)$-dimensional hyperplane into a single line, yielding an immediate product state or infinite ground state.
+\end{itemize}
+In the $3 \times 3$ skew-symmetric case $M(z) \sim \so_3(\C)$, the local kernel $K$ is forced to be antisymmetric ($\Lambda^2(\C^3)$ inside a $3$-dimensional subspace), which is frustrated already at $L=4$! Hence $g_3 \ge 3$ combined with $\FFopen(h, 5)$ (or $\FFper(h, 4)$) forces all-length frustration-freeness unconditionally. For qutrits ($d=3$), Theorem~\ref{thm:dimK-le-3} completely solves ranks $r \in \{6, 7, 8, 9\}$ in both open and periodic 1D chains.
+
+\subsection{The 2D Low-Kernel-Dimension Cutoff Collapse}
+
+One might expect 2D cutoffs to always be at least as large as 1D cutoffs (since setting $h_V = 0$ recovers 1D). However, if \emph{both} $h_H$ and $h_V$ have small kernel dimension, the two-dimensional geometry imposes a stronger rigidity constraint than 1D, causing the exact open cutoff to \emph{drop strictly below} the 1D value!
+
+\begin{theorem}[2D Low-Dim Cutoff Collapse, All $d \ge 2$]
+\label{thm:2d-collapse}
+Let $d \ge 2$ and $h_H, h_V \in \Mat_{d^2}(\C)$ with $K_H = \ker h_H$ and $K_V = \ker h_V$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item If $\dim K_H \le 1$ and $\dim K_V \le 1$, then $\FFtwodopen(h_H, h_V, 2)$ implies there exists $u \neq 0$ with $u \otimes u \in K_H \cap K_V$, hence $\FFtwodopen$ for all $L$ and $\FFtwodper$ for all $L \ge 2$ (exact cutoff $= 2$; \leanref{UniversalDim3And2D}{cutoff\_2d\_dimK\_one\_both\_exact}).
+  \item If $\dim K_H \le 1$ and $h_V$ is \emph{arbitrary}, then $\FFtwodopen(h_H, h_V, 3)$ (or $\FFtwodper(h_H, h_V, 3)$) implies a common product state $u \otimes u \in K_H \cap K_V$ and FF on all 2D open squares and periodic tori (exact cutoff $= 3$; \leanref{UniversalDim3And2D}{cutoff\_2d\_open\_dimKH\_one\_arbV\_exact}, \leanref{UniversalDim3And2D}{cutoff\_2d\_periodic\_dimKH\_one\_arbV\_exact}).
+  \item \textbf{Cutoff Collapse ($3 < 4$):} If $\dim K_H \le 2$ and $\dim K_V \le 2$, then
+  \[
+    \FFtwodopen(h_H, h_V, 3) \implies \forall L \in \N,\ \FFtwodopen(h_H, h_V, L),
+  \]
+  and $\FFtwodper(h_H, h_V, 3) \implies \forall L \ge 2,\ \FFtwodper(h_H, h_V, L)$. Both cutoffs are sharp at $3$ for every $d \ge 2$, strictly below the 1D open cutoff $4$ for $\dim K = 2$!
+\end{enumerate}
+\leantag{\leanref{UniversalDim3And2D}{cutoff\_2d\_open\_dimK\_two\_exact}, \leanref{UniversalDim3And2D}{cutoff\_2d\_periodic\_dimK\_two\_exact}}
+\end{theorem}
+
+The mechanism behind the collapse in~(iii) is transparent via the classification of $\dim K = 2$ kernels surviving length $3$ (\leanref{QutritRankUpper}{dimK\_eq\_two\_classify}): any such kernel either contains a square $v \otimes v$, lives inside a $2$-dimensional qubit subspace $S \otimes S$ ($\dim S = 2$), or is the $3$-site chain $\Span\{x \otimes v, v \otimes w\}$ with $x, v, w$ linearly independent (which is the sole mechanism achieving 1D open cutoff $4$). On a $3 \times 3$ open grid, if $K_H$ has the non-qubit chain form $\Span\{x \otimes v, v \otimes w\}$, every row of a $3 \times 3$ ground state is a scalar multiple of $x \otimes v \otimes w$, forcing the three vertical columns to lie in $x \otimes x \otimes x$, $v \otimes v \otimes v$, and $w \otimes w \otimes w$---hence $x \otimes x, v \otimes v, w \otimes w \in K_V$, which is impossible since $\dim K_V \le 2$! What remains reduces to two-dimensional qubit subspaces, where \leanref{UniversalDim3And2D}{qubit\_2d\_open\_dimK\_le\_two\_cutoff3} proves the cutoff is $3$.
+
+\subsection{Universal Qutrit Singular-Relation and Sub-Kernel Reductions}
+
+Three additional universal tools from \leanmod{QutritRank4Theory} serve as load-bearing pillars throughout the analysis of qutrit ranks $r = 5, 4, 3$:
+
+\begin{proposition}[Universal Qutrit Singular-Relation and Sub-Kernel Engines]
+\label{prop:qutrit-universal}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Singular Row Space (All Qutrit Ranks $r = 0,\dots,9$):} Let $h \in \Mat_9(\C)$ and view each $M \in R(h)$ as a $3 \times 3$ matrix. If $\det M = 0$ for every $M \in R(h)$, then there exists $x \in \C^3 \setminus \{0\}$ such that $x \otimes x \in \ker h$; consequently, $h$ is FF across all four 1D and 2D geometries (\leanref{QutritRank4Theory}{qutrit\_singular\_rowSpace\_ff\_all\_geometries}).
+  \item \textbf{Segre Self-Projection (All $d \ge 1$):} Let $S \subseteq (\C^d \setminus \{0\})^2$ be a nonempty set of pairs with $u \otimes v \in \ker h$ for all $(u,v) \in S$. If for every $(u,v) \in S$ there exists $w$ with $(v,w) \in S$, then $\FFopen(h, L)$ holds for all $L \in \N$ (\leanref{QutritRank4Theory}{segre\_self\_proj\_ff}).
+  \item \textbf{Interior $(p,q)$ Sub-Kernel Cascade (All $d \ge 1$):} For $p, q \in \N$, let $K_{p,q}(h) \le \ker h$ (\leandecl{subKernelPQ}) be the subspace spanned by two-site slices at bond $(p, p+1)$ of all ground states in $\G_{p+q+2}(h)$. Then $\FFopen(h, M+p+q)$ implies $\FFopen(\mathrm{op}(K_{p,q}(h)), M)$ (\leanref{QutritRank4Theory}{isFF1DOpenQ\_subKernelPQ\_of\_add}). In particular, if $\dim K_{p,q}(h) \le 2, 3$ (all $d$) or $\le 4$ ($d=3$), then $\FFopen(h, 4+p+q)$, $\FFopen(h, 5+p+q)$, or $\FFopen(h, 6+p+q)$ respectively implies all-length FF (\leanref{QutritRank4Theory}{subKernelPQ\_dim\_le\_two\_ff}, \leandecl{subKernelPQ\_dim\_le\_three\_ff}, \leandecl{subKernelPQ\_dim\_le\_four\_ff}).
+  \item \textbf{Injective-Multiplication Collapse at $g_3 \le 3$:} For any $d \ge 1$, if $g_3(h) \le 3$, either $L_w^{(3)}$ or $R_z^{(3)}$ is injective for some vector, and $\FFopen(h, 6)$, then $\forall L,\ \FFopen(h, L)$ (\leanref{QutritRank4Theory}{cutoff\_1d\_open\_g3\_three\_of\_inj}).
+\end{enumerate}
+\end{proposition}
+
+Part~(i) is proved by applying the $3 \times 3$ singular matrix-space classification to $R(h)$: if $R(h)$ has a common left or right kernel vector $x$, then $x \otimes x \in K$; if $R(h)$ compresses a $2$-plane $U$ into a line $\C w$, choosing $x \in U \cap w^\perp \setminus \{0\}$ gives $x \otimes x \in K$; and if $R(h) \sim \so_3(\C)$, writing $P M Q$ skew-symmetric implies $u^{\mathsf T} M u = (P^{-\mathsf T} u)^{\mathsf T} (P M Q) (Q^{-1} u) = 0$ whenever $P^{-\mathsf T} u = \lambda Q^{-1} u$, i.e., for any eigenvector $x \neq 0$ of $Q P^{-\mathsf T}$. Because $\C$ is algebraically closed, such an eigenvector always exists, yielding $x \otimes x \in K$.
+
+% ============================================================================
+\section{Exact Qutrit Rank-5 (\texorpdfstring{$r = 5, \dim K = 4$}{r = 5, dim K = 4}): Open \texorpdfstring{$= 6$}{= 6} and Periodic \texorpdfstring{$= 5$}{= 5}}
+\label{sec:rank5}
+% ============================================================================
+
+The first genuinely non-universal qutrit rank is $r = 5$ ($\dim K = 4$), which is the exact rank of the spin-$1$ AKLT projector! Here we establish the exact 1D open cutoff ($= 6$) and the exact 1D periodic-to-open cutoff ($= 5$) unconditionally over $\C$.
+
+\subsection{Exact 1D Open Cutoff \texorpdfstring{$= 6$}{= 6}}
+
+\begin{theorem}[Exact Qutrit Rank-5 1D Open Cutoff]
+\label{thm:rank5-open}
+For every complex matrix $h \in \Mat_9(\C)$ with $\rank(h) \ge 5$ (equivalently $\dim K \le 4$),
+\[
+  \FFopen(h, 6) \implies \forall L \in \N,\ \FFopen(h, L).
+\]
+Moreover, $6$ is sharp: the explicit rank-$5$ PSD operator $h_{r=5}^{\mathrm{open}} = \sum_{k=0}^4 \ketbra{r_k}{r_k}$ with relations
+\[
+  \ket{00}, \quad \ket{01}, \quad \ket{12} + \ket{02}, \quad \ket{11} - \ket{20}, \quad \ket{22}
+\]
+satisfies $\FFopen(h_{r=5}^{\mathrm{open}}, 5)$ and $\neg\FFopen(h_{r=5}^{\mathrm{open}}, 6)$.
+\leantag{\leanref{QutritRank5Exact}{qutrit\_rank\_five\_1d\_open\_cutoff\_exact}, \leanref{QutritNewBounds}{qutrit\_rank\_five\_1d\_open\_lower\_6}}
+\end{theorem}
+
+The upper bound ($\dim K = 4, \FFopen(h, 6) \implies \forall L, \FFopen(h, L)$) is stratified by the cubic ground-space dimension $g_3 = g_3(h)$ across four Lean modules (\leanmod{QutritRank5}, \leanmod{QutritRank5Complete}, \leanmod{QutritRank5Branch4}, \leanmod{QutritRank5Exact}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Branch 1 ($g_3 \le 2$):} Immediately closed by Noncommutative Macaulay (Theorem~\ref{thm:plateaus}(iv), \leanref{UniversalDim2}{ff6\_dim\_le\_two\_branch\_ff}).
+  \item \textbf{Branch 2 ($g_3 = 3$):} Closed in \leanmod{QutritRank5Complete} (\leanref{QutritRank5Complete}{qutrit\_dimK\_four\_g3\_three\_complete\_ff}, which works uniformly under either $\FFopen(h, 6)$ or $\FFper(h, 5)$).
+  \begin{itemize}[leftmargin=1.5em]
+    \item If $g_4 \le 2$, apply the dim-$2$ branch; if $g_4 \ge 4$, the $g_4 \times 3$ left-multiplication pencil $L_z^{(3)}$ either contains a rank-$3$ element (triggering Zariski plateau or sub-kernel reduction) or satisfies the \emph{bounded-rank-$2$ $4 \times 3$ compression theorem} (\leanref{QutritRank5Complete}{bounded\_rank2\_mat43\_compression}), which compresses a $2$-plane $U \le (A_h)_3$ into a single line $\C k_0$, yielding all-length FF (\leanref{QutritRank5Complete}{qutrit\_dimK\_four\_g3\_three\_g4\_ge\_four\_ff}).
+    \item If $g_4 = 3$, the $3 \times 3$ pencil $L_z^{(3)}$ is classified by the singular $3 \times 3$ theorem: if invertible for some $z$ on both sides, we invoke \leanref{UniversalDim2}{qutrit\_dimK\_four\_g3\_three\_inj\_ff}; if compressed on one side and injective on the other, we use the asymmetric common-kernel engine (\leanref{QutritRank5}{ckL3\_and\_injR3\_imp\_ff}); if compressed on both sides, the two-sided dim-$2$ intersection theorem (\leanref{QutritRank5}{two\_sided\_dim2\_intersection\_imp\_prodState}) yields $u \otimes u \in K$; and if $L_z^{(3)} \sim \so_3(\C)$, the $\so_3 \cdot V$ classification (\leanref{QutritRank5Complete}{so3\_mul\_subspace\_dim\_le\_four\_classify}) forces a rank-$1$ factor, closing \leanref{QutritRank5Complete}{qutrit\_dimK\_four\_g3\_three\_so3\_ff}.
+  \end{itemize}
+  \item \textbf{Branch 3 ($g_3 \ge 5$, or $g_3 = 4$ and \leandecl{BothSing3}):} Here \leandecl{BothSing3}~$h$ means that neither $L_z^{(2)}$ nor $R_z^{(2)}$ is injective for any $z \in \C^3$. In \leanmod{QutritRank5Branch4}, using period-$3$/$4$ product-state criteria, local $\GL(3,\C)$ normal forms, and bond-dimension-$2$ quotient-invariant TI-MPS, we prove that $\FFopen(h, 5)$ already suffices for all-length FF (\leanref{QutritRank5Branch4}{qutrit\_dimK\_four\_g3\_ge\_five\_ff}, \leanref{QutritRank5Branch4}{qutrit\_dimK\_four\_g3\_ge\_four\_both\_sing\_ff}).
+  \item \textbf{Branch 4 ($g_3 = 4$ with bijective $L_z^{(2)}$ or $R_z^{(2)}$):} Choosing $z$ with $L_z^{(2)} : (A_h)_2 \xrightarrow{\sim} (A_h)_3$ bijective, we represent the remaining two basis letters $x, y$ on the $4$-dimensional space $(A_h)_2$ by a pair of $4 \times 4$ matrices $(A, B)$ via $L_z^{-1} L_x$ and $L_z^{-1} L_y$ in Hessenberg normal forms NF1/NF2, proving in \leanmod{QutritRank5Exact} (\leanref{QutritRank5Exact}{qutrit\_dimK\_four\_g3\_four\_bijective\_ff}) that $\FFopen(h, 6)$ forces all-length FF.
+\end{itemize}
+
+\subsection{Unconditional Rank-5 Periodic-Input Cutoff \texorpdfstring{$= 5$}{= 5}: Adjugate Cubic and Clifford MPS}
+
+In periodic rings, branches $g_3 \le 2$, $g_3 = 3$, $g_3 \ge 5$, and $(g_3 = 4, \text{\leandecl{BothSing3}})$ already follow from the open-chain machinery above (since $\FFper(h,5)$ implies $\FFopen(h,5)$, and \leanmod{QutritRank5Complete} explicitly handles $\FFper(h,5)$ for $g_3 \le 3$). The sole missing obstruction---the nonsingular $g_3 = 4$ regime (``Branch~4B'')---is resolved unconditionally over $\C$ by a remarkably clean polynomial-adjugate argument (\leanmod{QutritRank5PeriodicExact}, 16 modules), bypassing all normal-form case splits on $g_4$ and $g_5$.
+
+\begin{theorem}[Exact Qutrit Rank-5 Periodic-to-Open Cutoff]
+\label{thm:rank5-periodic}
+For every complex matrix $h \in \Mat_9(\C)$ with $\rank(h) = 5$ (equivalently $\dim K = 4$),
+\begin{equation}
+  \FFper(h, 5) \implies \forall L \in \N,\ \FFopen(h, L).
+  \label{eq:rank5-per-impl}
+\end{equation}
+Moreover, $5$ is sharp even when all smaller rings are tested simultaneously: the integer PSD rank-$5$ operator \leanref{QutritRank5PeriodicSharp}{SharpFive.h} defined by the five relations
+\begin{equation}
+  yx - xy, \qquad yy, \qquad zx - yz, \qquad zy - xz, \qquad zz - xx
+  \label{eq:sharpfive-rels}
+\end{equation}
+satisfies $\FFper(h, 2)$, $\FFper(h, 3)$, and $\FFper(h, 4)$, yet fails already on the open chain of length $5$: $\neg\FFopen(h, 5)$.
+\leantag{\leanref{QutritRank5PeriodicExact}{qutrit\_rank\_five\_1d\_periodic\_cutoff\_upper}, \leanref{QutritRank5PeriodicExact}{qutrit\_rank\_five\_1d\_periodic\_of\_rank}, \leanref{QutritRank5PeriodicSharp}{qutrit\_rank\_five\_1d\_periodic\_sharp\_witness}}
+\end{theorem}
+
+\begin{remark}
+Notice the distinction between two sharp witnesses at rank $5$: the earlier operator \leandecl{hQutritRank5Per} (\leanref{QutritNewBounds}{qutrit\_rank\_five\_1d\_periodic\_lower\_5}) is open FF for all $L$, periodic FF for $2 \le L \le 4$, and periodic-frustrated at $L=5$; it establishes sharpness for periodic-to-periodic claims, whereas \leanref{QutritRank5PeriodicSharp}{SharpFive.h} fails even on the \emph{open} chain at $L=5$ and therefore proves exact sharpness of the implication~\eqref{eq:rank5-per-impl} itself.
+\end{remark}
+
+\begin{proof}[Conceptual Proof of Theorem~\ref{thm:rank5-periodic} (Branch 4B)]
+Assume $\dim K = 4$, $g_3 = 4$, $\FFper(h, 5)$, $\neg\text{\leandecl{BothSing3}}(h)$, and suppose for contradiction that $\G_6(h) = 0$ (otherwise Theorem~\ref{thm:rank5-open} immediately yields all open lengths). Let $U = (A_h)_2$ and $W = (A_h)_3$, both $4$-dimensional, with $U^* = K$ and $W^* = \G_3$.
+
+\medskip\noindent\textbf{Step 1: Cyclic rotation eigenvector and perfect pairing.}
+Since the periodic-$5$ ground space is invariant under cyclic site rotation, choose a nonzero eigenvector $\phi : V^{\otimes 5} \to \C$ with eigenvalue $\eta$ ($\eta^5 = 1$): $\phi(abcde) = \eta\, \phi(eabcd)$. By cyclic symmetry, all five consecutive two-site slices of $\phi$ span a single subspace $S \le K$. If $\dim S \le 3$, replacing $h$ by an operator $\mathrm{op}(S)$ of kernel $S$ (rank $\ge 6$) that is open FF at $L=5$ yields all-length open FF by Theorem~\ref{thm:dimK-le-3}(iv); by kernel monotonicity ($S \le K \implies \G_6(\mathrm{op}(S)) \subseteq \G_6(h) = 0$), this contradicts $\G_6(h) = 0$. Hence $\dim S = 4$, so the bilinear pairing $U \times W \to \C$, $(u, w) \mapsto \phi(uw)$, is nondegenerate (perfect), and similarly in reversed block order. For each $z \in V$, the bilinear form $(u,v) \mapsto \phi(uzv)$ therefore has the common rank of $L_z : U \to W$ and $R_z : U \to W$. Since $\neg\text{\leandecl{BothSing3}}(h)$, both $L_z$ and $R_z$ are invertible for generic $z \in V$, and $\dim(zV) = \dim(Vz) = 3$ in $U$ generically.
+
+\medskip\noindent\textbf{Step 2: Adjugate cubic middle-bond error.}
+Fix bases of $U$ and $W$, set $C_z := \adj(L_z) : W \to U$ and $\Delta_z := \det(L_z)$, and consider the $6$-site tensor $F_z(w, w') := \phi((C_z w) w')$, whose entries are homogeneous cubics in $z$. For invertible $L_z$, $F_z \neq 0$ and satisfies the two bonds inside each triple. Since $\G_6 = 0$, some fixed relation $r = \sum_i a_i \otimes b_i \in R(h)$ must have a non-identically-zero middle-bond error matrix
+\[
+  D(z)(u, v) := \sum_i \phi\big(C_z(u a_i)\, b_i v\big), \qquad u, v \in U,
+\]
+a $4 \times 4$ matrix of homogeneous cubics in $z$. Using the two adjugate identities $C_z L_z = L_z C_z = \Delta_z I$ together with $\phi(abcde) = \eta \phi(eabcd)$ gives
+\[
+  D(z)(z x, v) = \Delta_z \sum_i \phi(x a_i b_i v) = 0, \qquad
+  D(z)(u, y z) = \eta \Delta_z \sum_i \phi(u a_i b_i y) = 0
+\]
+for all $x, y \in V$. Since $\dim(zV) = \dim(Vz) = 3$ generically, $D(z)$ has generic rank $1$ and factors over $\C[z_0,z_1,z_2]$ into homogeneous primitive vectors and a scalar gcd:
+\[
+  D(z) = c(z)\, \ell(z) \otimes m(z), \qquad \deg c + \deg \ell + \deg m = 3.
+\]
+Because $\ell(z)(zx) = m(z)(xz) = 0$ identically and the products $zx$ span $U$, neither $\ell$ nor $m$ can be constant ($\deg \ell, \deg m \ge 1$). Therefore $\deg c \le 1$ and $\min(\deg \ell, \deg m) = 1$. Moreover, whenever $\rank(L_z) \le 2$, all $3 \times 3$ minors of $L_z$ vanish, so $C_z = 0$ and hence $D(z) = 0$.
+
+\medskip\noindent\textbf{Step 3: Alternating classification of the linear factor.}
+Reversing the chain if needed, we have a nonzero linear map $\ell : V \to K$ satisfying $\ell(z)(zx) = 0$ for all $z, x \in V$. Polarizing in $z$ makes $(z, u) \mapsto \ell(z)(ux)$ alternating, so fixing a volume form on $V \cong \C^3$ yields a nonzero linear map $C : V \to V$ such that
+\[
+  \ell(z)(ux) = \det(z, u, Cx).
+\]
+There are two structural cases depending on $\rank(C)$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Case A: $C$ is invertible (Clifford-matrix open-chain ground state).} Set $\sigma := C^{-1}$. The $6$-dimensional subspace $S_\sigma := \Span\{v \otimes \sigma v : v \in V\}$ is annihilated by the $3$-dimensional image of $\ell$ inside $K$, so $R \subset S_\sigma$ has codimension $1$ in $S_\sigma$. Thus $v\, \sigma v = q(v)\, t$ in $U$ for a fixed nonzero $t \in U$ and nonzero quadratic form $q$ on $V$. Passing to degree $3$, quotienting by $Vt + tV$ leaves $\Lambda^3 V$ (dimension $1$), so $\dim(Vt + tV) = 3$. Associativity gives $q(v)\, t\, \sigma^2 v = q(\sigma v)\, v t$, which forces $q \circ \sigma = \lambda q$ ($\lambda \neq 0$) by coprime polynomial cancellation. Diagonalizing $q = a^2 + b^2 + c^2$ over $\C$ and setting
+  \[
+    P(v) := \begin{pmatrix} a(v) & b(v) + i c(v) \\ b(v) - i c(v) & -a(v) \end{pmatrix}, \qquad P(v)^2 = q(v) I_2,
+  \]
+  the matrix-valued word $P(v_1) P(\sigma^{-1} v_2) \cdots P(\sigma^{1-L} v_L)$ annihilates every placement of $R$ (since at bond $(j, j+1)$ the product on $v \otimes \sigma v$ evaluates to $\lambda^{1-j} q(v) I_2$) and is invertible on $v_j = \sigma^{j-1} v$ with $q(v) \neq 0$. Thus some matrix entry defines a nonzero ground state at every length $L$, contradicting $\G_6 = 0$.
+  \item \emph{Case B: $\rank(C) \in \{1, 2\}$ (two-plane inclusion and double-line pencil).} After reversing if $\rank(C) = 2$, the linear factor yields a two-plane inclusion $P \otimes n \subseteq K \le V^* \otimes V^*$ with $P \subseteq V^*$, $\dim P = 2$, and $n \in V^* \setminus \{0\}$. If $n \in P$ we immediately have $n \otimes n \in K$. Otherwise let $H = \ker n \subset V$ and $E = VH \subset U$; since $P \otimes n$ kills $E$ and $zH$ has generic dimension $2$, we have $\dim E = 2$. Define the $2 \times 2$ pencil $T_z : H \to E$, $a \mapsto za$, with quadratic determinant $Q(z) = \det T_z \not\equiv 0$. One checks that $n$ has no successor in $K$ (otherwise $P \otimes n \otimes m_0 \subseteq \G_3$ would contradict generic invertibility of $L_z^*$), which implies $T_a \neq 0$ for every nonzero $a \in H$, so $a \mapsto T_a$ is injective on $H$. Whenever $Q(z) = 0$, picking $0 \neq a \in \ker T_z$ gives $L_z(aV) = 0$ with $\dim(aV) \ge 2$, forcing $\rank L_z \le 2$ and hence $D(z) = 0$. If $Q$ were square-free (either a product of two distinct lines or a nondegenerate conic), $Q$ would divide every entry of $D$, forcing $\deg c \ge 2$, contradicting $\deg c \le 1$! Therefore $Q(z) = \mu(z)^2$ is a double line. Identifying $E \cong H$ via an invertible $T_{z_0}$ yields $T_z = \mu(z) I + \nu(z) N$ with $N^2 = 0$ and $\mu, \nu$ linearly independent on $H$. Choosing a basis $a, b$ of $H$ with $Na = 0, Nb = a$ gives $xa = \mu(x)p$ and $xb = \mu(x)t + \nu(x)p$ in $U$. Picking $\theta \in W^*$ with $\alpha(x) := \theta(xp) \neq 0$ and defining $f \in U^* = K$ by $f(u) := \theta(ua)$ gives $f(xy) = \theta(xya) = \alpha(x)\mu(y)$ for all $x, y \in V$. Evaluating at $y = a$ yields $\alpha(x)\mu(a) = \mu(x)f(p)$, which forces $\alpha \parallel \mu$ whenever $\mu(a) \neq 0$; if instead $\mu(a) = 0$, then $f(p) = 0$ and evaluating at $y = b$ (where $\mu(b) \neq 0$ since $\mu|_H \neq 0$) yields $\alpha(x)\mu(b) = \mu(x)f(t)$, again forcing $\alpha \parallel \mu$. Hence $\mu \otimes \mu \in K$, a final contradiction.
+\end{itemize}
+Finally, for sharpness of~\eqref{eq:sharpfive-rels}, the binary cyclic indicator tensors $\psi_2 = [00]+[22]$, $\psi_3 = [000]+[001]+[022]+[122]$, and $\psi_4 = [0001]+[0122]+[0202]+[0221]+[1212]$ (sums over distinct cyclic rotations) satisfy all five relations on rings of lengths $2,3,4$, while rewriting in $A_h$ reduces every degree-$5$ word to zero via $z^3 = x^2 z = 0$ and $x^4 = 0$.
+\end{proof}
+
+% ============================================================================
+\section{Exact Qutrit Rank-4 (\texorpdfstring{$r = 4, \dim K = 5$}{r = 4, dim K = 5}): Open \texorpdfstring{$= 8$}{= 8}, Cubic Strata, Skew \texorpdfstring{$= 6$}{= 6}, and Periodic \texorpdfstring{$\ge 7$}{>= 7}}
+\label{sec:rank4}
+% ============================================================================
+
+At rank $r = 4$ ($\dim K = 5$), qutrit chains sit at the exact Segre rank-$1$ threshold $r = 2d - 2 = 4$: by Theorem~\ref{thm:segre} below, every $5$-dimensional subspace $K \le \C^3 \otimes \C^3$ automatically contains at least one product vector $u \otimes v \in K$, yet unlike reflection-symmetric interactions this no longer guarantees a period-$2$ cycle $u \otimes v, v \otimes u \in K$. In this section we establish the unconditional exact 1D open cutoff ($= 8$), the complete cubic-strata classification across every value of $g_3$, the exact alternating/skew cutoff ($= 6$) together with our formalization-driven correction to Case~H4, and a cyclotomic periodic family proving rank-$4$ periodic cutoff $\ge 7$ and violating classical periodic divisibility.
+
+\subsection{Exact Open Cutoff \texorpdfstring{$= 8$}{= 8} and Complete Cubic-Strata Classification}
+
+By Proposition~\ref{prop:deg3-koszul-submult}, every rank-$4$ qutrit operator satisfies $g_3(h) = 3 + g_3(h^!) \ge 3$. Our complete classification determines the exact least cutoff on every cubic stratum $g_3 \in \N$.
+
+\begin{theorem}[Exact Qutrit Rank-4 Open Cutoff and Complete Cubic Strata]
+\label{thm:rank4-exact}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Unconditional Exact Cutoff $= 8$:} For every complex matrix $h \in \Mat_9(\C)$ with $\rank(h) \ge 4$ ($\dim K \le 5$),
+  \[
+    \FFopen(h, 8) \implies \forall L \in \N,\ \FFopen(h, L),
+  \]
+  and $8$ is the exact least cutoff (\texttt{IsLeast}) over both arbitrary complex rank-$4$ operators and PSD rank-$4$ operators; equivalently, for every $3$-generator quadratic algebra with $4$ independent relations, $\dim (A_h)_8 > 0 \iff \forall n, \dim (A_h)_n > 0$.
+  \item \textbf{Complete Cubic-Strata Table:} Restricting to $\dim K = 5$ with fixed $g_3(h) = k$, the exact least cutoff (\texttt{IsLeast} of \leandecl{CubicTest}~$k$) is:
+  \[
+    \begin{array}{c|ccccc}
+      g_3(h) & 3 & 4 & 5 & 6 & \ge 7 \\ \hline
+      \text{Exact 1D open cutoff} & \mathbf{6} & \mathbf{7} & \mathbf{8} & \mathbf{8} & \text{\textbf{Always FF} ($\forall L$)}
+    \end{array}
+  \]
+\end{enumerate}
+\leantag{\leanref{QutritRank4Exact8}{qutrit\_rank\_four\_1d\_open\_cutoff\_exact}, \leanref{QutritRank4Exact8}{qutrit\_rank\_ge\_four\_1d\_open\_cutoff\_exact}, \leanref{QutritRank4Exact8}{qutrit\_rank\_four\_1d\_open\_least}, \leanref{QutritRank4Exact8}{qutrit\_rank\_four\_1d\_open\_least\_psd}, \leanref{QutritRank4Exact8}{qutrit\_rank\_four\_quadAlg\_cutoff}, \leanref{QutritRank4CubicStrata}{qutrit\_rank\_four\_cubic\_strata\_exact}, \leanref{QutritRank4Theory}{qutrit\_rank\_four\_g3\_three\_1d\_open\_cutoff\_exact}, \leanref{QutritRank4EdgeAndG3Ge7}{qutrit\_dimK\_five\_g3\_ge\_seven\_ff}}
+\end{theorem}
+
+Three geometric and algebraic mechanisms govern the proof across the five strata:
+
+\paragraph{1. The Edge Inequality and the $g_3 \ge 7$ Universality Theorem.}
+For $x \in V = \C^3$, define the outgoing relation rank $r_+(x) := \dim (x^{\mathsf T} R(h)) \in \{0,1,2,3\}$; a nonzero ray $x$ admits a successor $y \neq 0$ with $x \otimes y \in K$ precisely when $r_+(x) \le 2$. A surprisingly short argument, valid in every local dimension $d$, constrains $r_+$ along every product edge:
+
+\begin{lemma}[Edge Inequality]
+\label{lem:edge-inequality}
+Let $h \in \Mat_{d^2}(\C)$ and suppose $z \in \C^d$ has surjective last-site contraction $\G_3(h^!) \to R(h)$ (equivalently injective right multiplication by $z$ on $B_2 \to B_3$, where $B = A_{h^!}$). Then for every product edge $u \otimes v \in K(h)$,
+\begin{equation}
+  r_+(u) + r_+(v) \le \dim R(h).
+  \label{eq:edge-ineq}
+\end{equation}
+\leantag{\leanref{QutritRank4EdgeAndG3Ge7}{EdgeRank.edge\_inequality}, \leanref{QutritRank4EdgeAndG3Ge7}{EdgeRank.edge\_inequality\_rev}}
+\end{lemma}
+
+\begin{proof}
+Since $u \otimes v \in K$, every last slice of a tensor in $\G_3(h^!)$ lies in $R(h)$ and annihilates $u \otimes v$. Thus first contraction of $\G_3(h^!)$ at $u$ lands in $\{M \in R(h) : v^{\mathsf T} M = 0\}$, which has dimension $\dim R(h) - r_+(v)$, while contracting the last slot of this image at $z$ surjects onto $u^{\mathsf T} R(h)$ of dimension $r_+(u)$ by hypothesis. Comparing dimensions gives~\eqref{eq:edge-ineq}.
+\end{proof}
+
+At $(d=3, r=4)$ and $g_3(h) = 7$, we have $g_3(h^!) = 4 = \dim R(h)$. If $h^!$ has no right-contraction singularity, some $z$ gives a surjection $\G_3(h^!) \to R(h)$, so Lemma~\ref{lem:edge-inequality} yields $r_+(u) + r_+(v) \le 4$ on every product edge $u \to v$. If $\min_{x \neq 0} r_+(x) \ge 2$, this forces $r_+(v) \le 2$ for every target $v$ of a product edge! Since Segre guarantees at least one product edge, \emph{every} edge has a continuation, and Segre self-projection (Proposition~\ref{prop:qutrit-universal}(ii)) produces infinite product states immediately! The remaining singular or low-slice ($\min_{r,c} \le 1$) subcases and the entire $g_3 \ge 8$ regime are closed in \leanmod{QutritRank4TheoryPart2} and \leanmod{QutritRank4TheoryPart3}:
+\begin{itemize}[leftmargin=2em]
+  \item For $g_3 \ge 8$, $h$ unconditionally admits a period-$2$ checkerboard product state $u \otimes v, v \otimes u \in K$, yielding FF across all 1D/2D open and even periodic lattices (\leanref{QutritRank4TheoryPart2}{qutrit\_dimK\_five\_g3\_ge\_eight\_bipartite\_ff}).
+  \item At the exact boundary $g_3 = 7$ with $g_4(h^!) = 4$, our $M_4(\C)$ trichotomy (\leanmod{QutritRank4Mat4Part1}, \leanref{QutritRank4TheoryPart3}{qutrit\_dimK\_five\_g3\_seven\_koszul\_g4\_four\_classify}) shows that either $h$ admits a period-$2$ product state OR $h$ is $\GL(3,\C)$-equivalent to the remarkable explicit $\{0,1\}$ PSD $\omega$-Koszul operator \leandecl{hOmegaKoszul} defined by the four relations
+  \[
+    \ket{00}, \qquad \ket{10}+\ket{11}+\ket{12}, \qquad \ket{02}+\ket{12}+\ket{22}, \qquad \ket{21}.
+  \]
+  Its Segre correspondence is a single pure $6$-cycle: a period-$k$ product ground state exists \emph{if and only if} $6 \mid k$ (\leanref{QutritRank4TheoryPart2}{hOmegaKoszul\_periodic\_prodState\_iff})! Yet an explicit bond-dimension-$2$ TI-MPS with cube root of unity $\omega = e^{2\pi i/3}$ certifies $\FFopen(\text{\leandecl{hOmegaKoszul}}, L)$ for all $L$ and $\FFper(\text{\leandecl{hOmegaKoszul}}, L)$ for all $L \ge 2$ (\leanref{QutritRank4TheoryPart2}{qutrit\_rank\_four\_g3\_seven\_min\_period\_six\_entangled\_mps})---providing a sharp example of genuinely entangled periodic ground states at $L=2,3,4,5$ where no periodic product state exists.
+\end{itemize}
+
+\paragraph{2. The Low Stratum $g_3 = 3$ (Exact Cutoff $= 6$).}
+At $g_3 = 3$, the analysis parallels rank~$5$ with one stronger matrix-space obstruction: in \leanmod{QutritRank4Theory}, we prove the Atkinson--Lloyd-type impossibility theorem that no $3$-parameter linear space of $5 \times 3$ matrices of rank $\le 2$ can have trivial common right kernel and full $5$-dimensional image span (\leanref{QutritRank4Theory}{bounded\_rank2\_mat53\_impossible}), alongside the $\so_3 \cdot V$ classification up to dimension $5$ (\leanref{QutritRank4Theory}{so3\_mul\_subspace\_dim\_le\_five\_classify}). Together with the $(p,q)$ sub-kernel cascade and injective-multiplication collapse, these prove exact cutoff $6$, sharp via the $8$-nonzero $\{0,1\}$ PSD operator \leandecl{hQutritRank4G3Three} with relations
+\[
+  \ket{00}+\ket{22}, \qquad \ket{01}, \qquad \ket{02}+\ket{12}+\ket{22}, \qquad \ket{11}+\ket{20},
+\]
+whose Hilbert profile is $[1, 3, 5, 3, 2, 1, 0]$ (\leanref{QutritRank4Theory}{qutrit\_rank\_four\_g3\_three\_1d\_open\_cutoff\_exact}).
+
+\paragraph{3. Boundary Restriction Spaces $D_n(H)$ and Closure of $g_3 \in \{4, 5, 6\}$.}
+To close the intermediate strata $g_3 \in \{4, 5, 6\}$ in \leanmod{QutritRank4Exact8} and \leanmod{QutritRank4CubicStrata} (75 modular Wave-6 files), we introduce the fundamental tool that also drives our rank-$3$ breakthrough in Section~\ref{sec:rank3}: for a nonzero covector $z \in V^*$ with hyperplane $H = \ker z \subset V$, define the \emph{single-boundary restriction spaces}
+\begin{equation}
+  D_n(H) := \G_n(h) \cap \big(H \otimes V^{\otimes(n-1)}\big), \qquad d_n(h) := \min_{H \subset V} \dim_\C D_n(H) \quad (\text{generic } H).
+  \label{eq:Dn-def}
+\end{equation}
+These subspaces~\eqref{eq:Dn-def} propagate inductively via $D_{n+1}(H) = (D_n(H) \otimes V) \cap (V^{\otimes(n-1)} \otimes K)$, so once $D_m(H) = 0$, every $D_n(H) = 0$ for $n \ge m$. Dually, $D_m(H) = 0$ means left multiplication $L_z^{(m-1)} : (A_h)_{m-1} \to (A_h)_m$ is surjective and stays surjective in all higher degrees! By the two-step twisted-associative plateau (Theorem~\ref{thm:plateaus}(ii), which applies for every $L \ge 2$), in any \emph{finite} system with first vanishing length $D$ ($g_D = 0$, $g_{D-1} > 0$), for every $m \ge 2$ the dimensions must drop strictly from $m$ onward:
+\begin{equation}
+  D_m(H) = 0 \quad (m \ge 2) \implies g_m > g_{m+1} > \cdots > g_{D-1} > 0 \implies D \le m + g_m.
+  \label{eq:Dm-strict-drop}
+\end{equation}
+Moreover, if $D_4(H) = 0$ and $g_4 = g_3$, commuting first contraction at $z$ with last contraction forces the last-slice sub-kernel to have dimension at most $g_3 - \dim D_3(H)$, reducing directly to the rank-$5$ or rank-$6$ cutoff!
+
+The core geometric \emph{Boundary Lemma} at $r = 4$ proves that for any finite rank-$4$ system that does not already die by length $7$, after possibly reversing the chain, generic planes $H$ satisfy
+\[
+  \dim D_2(H) = 2, \qquad \dim D_3(H) \le 1, \qquad D_4(H) = 0.
+\]
+Plugged into~\eqref{eq:Dm-strict-drop}, this single lemma immediately proves:
+\begin{itemize}[leftmargin=2em]
+  \item $g_3 = 4 \implies D \le 7$, sharp via the smooth integer PSD witness \leanref{QutritRank4CubicStrata}{QCert.Smooth.profile} with profile $[1,3,5,4,3,2,1,0]$ (\leanref{QutritRank4CubicStrata}{qutrit\_rank\_four\_g3\_four\_1d\_open\_cutoff\_exact});
+  \item $g_3 = 5 \implies D \le 8$, sharp via the integer PSD witness \leanref{QutritRank4CubicStrata}{QCert.EightD.profile} with profile $[1,3,5,5,4,3,2,1,0]$ (\leanref{QutritRank4CubicStrata}{qutrit\_rank\_four\_g3\_five\_1d\_open\_cutoff\_exact}) and four relation rows
+  \[\begin{aligned}
+    &(-1,0,0,0,0,0,-1,0,1), & &(-2,0,0,0,0,2,1,0,-1), \\
+    &(1,-5,0,0,4,0,-1,0,1), & &(3,-4,0,0,-4,2,-3,4,0);
+  \end{aligned}\]
+  \item $g_3 = 6 \implies g_4 \le 6$ and $D \le 4 + g_4 \le 10$.
+\end{itemize}
+Lowering the $g_3 = 6$ bound from $10$ down to the sharp $8$ requires three further algebraic obstructions (formalized via elementary finite covers of projective directions and polynomial interpolation in the Wave-6 rank-$4$ modules): eliminating the narrow-slice locus, proving that $7$ product edges cannot occur in a finite $g_3 = 6$ system, and showing via two-sided end slices and multiplication-kernel modules that any surviving candidate at length $8$ forces an inconsistent $g_6$. Sharpness at $g_3 = 6$ is attained by \leandecl{hQutritRank4Open} (\leanref{QutritRank4Exact8}{qutrit\_rank\_four\_g3\_six\_1d\_open\_cutoff\_exact}), with relations $\ket{00}$, $\ket{11}+\ket{01}-\ket{21}$, $\ket{12}$, $\ket{22}+\ket{20}$ (FF at $L=7$, frustrated at $L=8$). Also note that \leanmod{QutritRank4Theory} independently rules out finite-dimensional Koszul algebras of degree $\le 4$ at $(d=3, r=4)$ (\leanref{QutritRank4Theory}{no\_koszul\_deg\_le\_three\_r4}, \leanref{QutritRank4Theory}{no\_koszul\_deg\_four\_r4}).
+
+\subsection{Exact Alternating/Skew Rank-4 Cutoff \texorpdfstring{$= 6$}{= 6} and the Formalization-Driven H4 Correction}
+
+What happens if one of the four relations in $R(h)$ is \emph{alternating} (skew-symmetric, $r(i,j) = -r(j,i)$)? Since every nonzero skew-symmetric $3 \times 3$ matrix has rank $2$, a local $\GL(3,\C)$ basis change puts the alternating relation into the commutator form $xy - yx = 0$, giving a commutative binary subalgebra $\C[x,y]$ inside $A_h$. Remarkably, a single commutator relation drops the exact rank-$4$ cutoff from $8$ all the way down to $6$!
+
+\begin{theorem}[Exact Alternating/Skew Rank-4 Open Cutoff $= 6$]
+\label{thm:rank4-skew}
+Let $h \in \Mat_9(\C)$ satisfy $\dim K = 5$ ($\rank h = 4$), and suppose $R(h)$ contains a nonzero alternating tensor $r$ ($r(i,j) = -r(j,i)$ for all $i,j$). Then
+\[
+  \FFopen(h, 6) \implies \forall L \in \N,\ \FFopen(h, L).
+\]
+Moreover, $6$ is the exact least cutoff over both arbitrary complex and PSD operators with a skew relation, attained by the integer PSD witness with relations $xy - yx$, $x^2$, $zx - y^2$, $z^2 - yz$ (Hilbert profile $[1,3,5,5,3,1,0]$).
+\leantag{\leanref{QutritRank4SkewH3}{qutrit\_rank\_four\_skew\_1d\_open\_cutoff\_exact}, \leanref{QutritRank4SkewH3}{qutrit\_rank\_four\_skew\_1d\_open\_least\_psd}, \leanref{QutritRank4CertificateArithmetic}{QCert.Skew.example\_six}}
+\end{theorem}
+
+After normalizing the alternating relation to $xy = yx$ and eliminating a mandatory $z^2$ relation (whose absence would give $(0,0,1)\otimes(0,0,1) \in K$), the two remaining relations have the form $z u_i - v_i z = f_i(x,y)$ ($i=1,2$), stratifying into five exhaustive cases H1--H5 by the projections of $(u_i, v_i)$ and divisibility of a binary quadratic $h_0(x,y)$. Case~H3 (one mixed relation $zx = vz + f$ with a regular binary letter) is resolved via $\C[x,y]$-module overlap computations, while Case~H4 treats the split-singular configuration $xy = yx = 0$, $zx = yz$, $z^2 = Axz + Byz + Czy + Px^2 + Qy^2$ ($P, Q \neq 0$).
+
+\paragraph{Formalization-Driven Discovery (The H4 Correction).}
+An earlier prose proof of Case~H4 validly derived the cubic reductions from the $z^3$ overlap, but then claimed that finiteness forced $x^4 = y^4 = 0$ in $A_h$. During Lean~4 formalization, attempting to prove $x^4 = y^4 = 0$ failed---and led directly to an explicit finite PSD counterexample to that intermediate claim!
+
+\begin{proposition}[Pure-Kernel Split Quartic Counterexample to $x^4 = y^4 = 0$]
+\label{prop:split-witness}
+Let $h_{\mathrm{split}} \in \Mat_9(\C)$ be the integer PSD rank-$4$ interaction with relations
+\[
+  xy, \qquad yx, \qquad zx - yz, \qquad z^2 - xz - 2yz - zy + x^2 + y^2.
+\]
+Then $h_{\mathrm{split}}$ has $\dim K = 5$, contains the alternating relation $xy - yx$, has exact Hilbert profile $[1, 3, 5, 6, 5, 2, 0]$ (hence $\FFopen(h_{\mathrm{split}}, 5)$ and $\neg\FFopen(h_{\mathrm{split}}, 6)$), and yet admits an explicit quartic ground state $\psi \in \G_4(h_{\mathrm{split}})$ satisfying $\psi(0,0,0,0) = 1$ and $\psi(1,1,1,1) = -1$ (so $x^4 \neq 0$ and $y^4 \neq 0$ in $(A_{h_{\mathrm{split}}})_4$!).
+\leantag{\leanref{QutritRank4SplitWitness}{qutrit\_rank\_four\_split\_quartic\_witness}}
+\end{proposition}
+
+The verified repair in \leanmod{QutritRank4SkewH3} (via \leanmod{QutritRank4SplitOverlap} and \leanmod{QutritRank4SplitWords}) replaces the false fourth-power inference with a clean fifth-power derivation: setting $T = A + C - B$, $D = B(C-A) + Q - P$, and $W = y^3 z = z x^3$, the $z^3$ overlap gives $TP x^4 + DW = 0$ and $-TQ y^4 + DW = 0$, while $B W = 0$ yields $z y^2 z = P x^4$ and $y^2 z^2 = Q y^4$. Excluding the infinite exceptional locus $B = A+C = P-Q = 0$ (which admits the $2 \times 2$ representation $X = E_{11}, Y = E_{22}, Z = E_{12} + P E_{21}$) forces either $W = 0$ or $T \neq 0$. In \emph{both} alternatives, multiplying by one more $x$ or $y$ yields $x^5 = y^5 = 0$, whence $zW = Wz = y^4 z = 0$; combining $(zyz)z = zy(z^2)$ with left/right multiplications eliminates all extreme words $x^i z y^j$ of degree $6$, establishing $(A_h)_6 = 0$ and preserving the exact cutoff $6$. This episode underscores the tangible mathematical value of kernel-level formalization: finite-Hilbert-function tests alone could never have detected the faulty intermediate lemma, because the final degree-$6$ vanishing statement was true!
+
+\subsection{Cyclotomic Rank-4 Periodic Spectrum and Quantum Non-Divisibility}
+
+For periodic rings, the behavior of quantum qutrits diverges sharply from classical diagonal Hamiltonians. In a classical diagonal 1D periodic system, any closed walk of length $a$ can be repeated $k$ times to produce a closed walk of length $ka$, forcing divisibility monotonicity ($a \mid b$ and $\FFper(a) \implies \FFper(b)$) and hence forcing the first frustrated ring length to be prime (see~\cite{CompanionP1}). At qutrit rank $4$, genuinely complex phases shatter this divisibility law completely!
+
+\begin{theorem}[Cyclotomic Rank-4 Holonomy, Cutoff $\ge 7$, and Quantum Non-Divisibility]
+\label{thm:rank4-cyc}
+For every $q \in \C$, define the rank-$4$ PSD qutrit interaction $h_{\mathrm{cyc}}(q) = \sum_{k=0}^3 \ketbra{r_k(q)}{r_k(q)}$ with relations
+\[
+  r_0(q) = 2\ket{00} + \bar q \ket{02} + \ket{20}, \qquad
+  r_1 = \ket{00} + \ket{11} + \ket{20}, \qquad
+  r_2 = \ket{12} - \ket{21}, \qquad
+  r_3 = \ket{22}.
+\]
+Then $h_{\mathrm{cyc}}(q)$ is frustration-free on every open chain $L \ge 0$, every even ring $L \ge 2$, and the $3$-ring $L = 3$. Moreover, for every $q \notin \{0, 1, -1\}$ and every odd $L \ge 5$,
+\[
+  \FFper(h_{\mathrm{cyc}}(q), L) \iff q^L = 1.
+\]
+Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item Setting $q = e^{2\pi i / p}$ ($p \ge 3$) realizes the exact periodic spectrum $\{L \ge 2 : 2 \mid L \vee L = 3 \vee p \mid L\}$ (\leanref{Qutrit2DAndPeriodic}{qutrit\_rank\_four\_periodic\_exact\_spectrum}).
+  \item Taking $p = 5$ proves the rank-$4$ 1D and 2D periodic cutoff lower bound $\ge 7$ (open FF for all $L$, periodic FF for $2 \le L \le 6$, frustrated at $L=7$; \leanref{Qutrit2DAndPeriodic}{qutrit\_rank\_four\_1d\_periodic\_lower\_7}, \leanref{Qutrit2DAndPeriodic}{qutrit\_rank\_four\_2d\_periodic\_lower\_7}).
+  \item \textbf{Quantum Non-Divisibility:} At $p = 5$, $\FFper(h, 3)$ holds while $\neg\FFper(h, 9)$, strictly violating classical divisibility monotonicity (\leanref{Qutrit2DAndPeriodic}{qutrit\_rank\_four\_periodic\_non\_divisibility}).
+\end{enumerate}
+\leantag{\leanref{Qutrit2DAndPeriodic}{isFF1DPeriodicQ\_hQutritRank4Cyc\_odd\_iff}}
+\end{theorem}
+
+The proof constructs an explicit $3L$-term closed-form ground state on odd rings whenever $q^L = 1$, and establishes a confluent $8$-rule deglex normal-form reduction yielding the exact ring-holonomy equation $\psi(w_{20}) = q^L \psi(w_{20})$ whenever $q^L \neq 1$.
+
+% ============================================================================
+\section{Exact Qutrit Rank-3 (\texorpdfstring{$r = 3, \dim K = 6$}{r = 3, dim K = 6}) and Unconditional \texorpdfstring{$L_{\min}^{\mathrm{1D,open}}(3) = 14$}{L\_min\^{}\{1D,open\}(3) = 14}}
+\label{sec:rank3}
+% ============================================================================
+
+We now arrive at the tenth and final qutrit rank, $r = 3$ ($\dim K = 6$), which hosts the global maximum 1D open cutoff for qutrits and for all $3$-generator complex quadratic algebras. Throughout this section, $h \in \Mat_9(\C)$ is an \emph{arbitrary} complex matrix with $\rank(h) = 3$ ($\dim K = 6$), and we write $g_n = g_n(h)$, $d_n(h) = \min_{H \subset V} \dim D_n(H)$ (\leanref{QutritRank4BoundaryCore}{QBoundary.dim}~$h\ n$), and $e_n(h) = d_n(\rev(h))$ for the generic single-boundary restriction dimensions at the left and right ends.
+
+\subsection{The Finite Dichotomy (\texorpdfstring{$g_3 \in \{9, 10\}$}{g3 in \{9, 10\}}) and Extreme Witnesses}
+
+By degree-$3$ Koszul duality (Proposition~\ref{prop:deg3-koszul-submult}), $g_3(h) = 9 + g_3(h^!) \ge 9$. Our first rank-$3$ structural theorem eliminates all $g_3 \ge 11$ unconditionally and partitions every finite (nilpotent) rank-$3$ chain into two rigid algebraic strata:
+
+\begin{theorem}[Rank-3 High-$g_3$ Closure and Finite Dichotomy]
+\label{thm:rank3-dichotomy}
+Let $h \in \Mat_9(\C)$ have $\rank(h) = 3$ ($\dim K = 6$).
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item If $g_3(h) \ge 11$, then $\FFopen(h, L)$ holds for all $L \in \N$ (\leanref{QutritRank3HighG3}{qutrit\_rank\_three\_g3\_ge\_eleven\_ff}, \leanref{QutritRank3Square}{qutrit\_dimK\_six\_g3\_ge\_eleven\_ff}).
+  \item If $h$ is finite ($\neg \forall L, \FFopen(h, L)$), then $d_2(h) = d_2(\rev(h)) = 3$ and exactly one of the following holds (\leanref{QutritRank3HighG3}{qutrit\_rank\_three\_finite\_dichotomy}):
+  \begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Square-Free Stratum ($g_3 = 9$):} $d_3(h) = d_3(\rev(h)) = 3$, $R(h)$ contains no nonzero square $z \otimes z$, and $\G_n(h^!) = 0$ for every $n \ge 3$.
+    \item \textbf{Square Stratum ($g_3 = 10$):} $d_3(h) = d_3(\rev(h)) = 4$, $R(h)$ contains a \emph{unique} projective square $z \otimes z$ ($z \neq 0$), and $\G_n(h^!) = \C \cdot z^{\otimes n}$ for every $n \ge 3$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+The extreme phenomena in both strata are illuminated by explicit pure-kernel integer PSD witnesses certified in Lean~4:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{The Global Cutoff-$14$ Sharpness Witness ($g_3 = 10$):} The rank-$3$ PSD operator \leandecl{hQutritOpen} (\leanmod{QutritBounds}, \leanmod{QutritRank3ThmS}) is defined by the three $\{-1,0,1\}$ relations
+  \begin{equation}
+    z^2, \qquad yx - xz, \qquad x^2 - xy - xz - y^2 - zy
+    \label{eq:hQutritOpen}
+  \end{equation}
+  (with $0=x, 1=y, 2=z$). Its exact Hilbert series through vanishing is
+  \[
+    (g_0, g_1, \dots, g_{14}) = (1, 3, 6, 10, 14, 16, 17, 17, 16, 14, 11, 7, 3, 1, 0),
+  \]
+  certified at $L=13$ via integer graded right-multiplication matrices and at $L=14$ via a $14$-element reduced noncommutative Gr\"obner basis (\leanref{QutritBounds}{qutrit\_1d\_open\_lower\_14}, \leanref{QutritRank3ThmS}{qutrit\_rank\_three\_g3\_ten\_1d\_open\_lower\_fourteen}). Notice $g_3 = 10$, $g_4 = 14$, $g_5 = 16$, $g_6 = 17$, and the unique square $z^2 \in R$.
+  \item \textbf{Three Distinct Integral $g_3 = 9$ Cutoff-$12$ Witnesses:} The three PSD operators \leanref{QutritRank3TwelveAStart}{TwelveA.R}, \leanref{QutritRank3TwelveBStart}{TwelveB.R}, \leanref{QutritRank3TwelveCStart}{TwelveC.R} (\leanmod{QutritRank3HighG3})---for instance \leanref{QutritRank3TwelveAStart}{TwelveA.R} with rows $(1,0,-1,0,0,0,0,0,-1)$, $(0,1,2,0,1,0,0,0,-1)$, $(0,0,0,1,0,1,3,0,0)$---all lie in the square-free stratum and share the symmetric Hilbert profile
+  \[
+    (g_0, \dots, g_{12}) = (1, 3, 6, 9, 11, 12, 12, 11, 9, 6, 3, 1, 0),
+  \]
+  proving that the sharp cutoff on the $g_3 = 9$ stratum is at least $12$, as certified in Lean~4 by \leanref{QutritRank3HighG3}{qutrit\_rank\_three\_three\_integer\_examples} and \leanref{QutritRank3HighG3}{qutrit\_rank\_three\_g3\_nine\_cutoff\_ge\_twelve}.
+  \item \textbf{Simultaneous Three-Plane Branching Witness:} An integral PSD rank-$3$ witness with profile $[1,3,6,9,9,0]$ exhibits three distinct successor planes and three distinct predecessor planes simultaneously (\leanref{QutritRank3Branching}{qutrit\_rank\_three\_simultaneous\_three\_planes}), demonstrating that branching on both sides is geometrically nontrivial and must be handled in full generality.
+\end{itemize}
+
+\subsection{Branching Planes, Moving Boundary, and Theorems M, S, and T}
+
+For any nonzero ray $u \in \C^3$, let $\mathrm{succ}(h, u) := \{v \in \C^3 : u \otimes v \in K\}$ and $\mathrm{pred}(h, v) := \{u \in \C^3 : u \otimes v \in K\}$. In a finite system, $\dim \mathrm{succ}(h, u) \le 2$ (a $3$-dimensional successor space would contain $u$, giving $u \otimes u \in K$). We say a nonzero ray $u$ \emph{branches} (has a \emph{successor plane}) if $\dim \mathrm{succ}(h, u) = 2$, and dually has a \emph{predecessor plane} if $\dim \mathrm{pred}(h, u) = 2$. We write:
+\begin{itemize}[leftmargin=2em]
+  \item \leandecl{NoPred}~$h$: no nonzero ray has a predecessor plane ($\forall x \neq 0, \dim \mathrm{pred}(h, x) \le 1$, i.e., predecessors of every ray are unique up to scalar);
+  \item \leandecl{NoSucc}~$h$: no nonzero ray has a successor plane ($\forall x \neq 0, \dim \mathrm{succ}(h, x) \le 1$, equivalently \leandecl{NoPred}~($\rev(h)$)).
+\end{itemize}
+In a finite system under \leandecl{NoPred}~$h$, every ray $x$ has a unique maximal backward product path $p_h \to \cdots \to p_1 \to p_0 = x$ terminating at an initial ray $p_h$ with no predecessor; its length $h$ is the \emph{incoming height} of $x$.
+
+To control the generic boundary dimensions $d_n(h)$, we introduce the \emph{Moving-Boundary Technique}: assuming the locus of terminal rays is not small ($\neg\text{\leandecl{QBranch.Few}}(\text{\leandecl{QR3.Ends}}\ h)$, which guarantees a generic terminal ray $w$ avoiding finite bad loci), choose a generic source $x$ having a unique terminal successor $b_x$ and rank-$2$ annihilating relation $J_x \in R(h)$ with right kernel $q_x$, and set $H = \Span\{x, w\}$ and $Y = \ker(w^{\mathsf T} J_x)$. Writing a tensor in $D_n(H)$ uniquely as $x \otimes U + w \otimes T$, the first bond forces $T \in D_{n-1}(Y)$ and gives an injection $D_n(H) \hookrightarrow D_{n-1}(Y)$ whose inverse on its image acts \emph{only on the first two letters} of $T$! Therefore, if $d_n = d_{n-1} > 0$, this two-letter inverse extends surjectively to all higher lengths, contradicting finiteness. Hence, for any finite rank-$3$ operator ($\dim K = 6$) satisfying $\neg\text{\leandecl{QBranch.Few}}(\text{\leandecl{QR3.Ends}}\ h)$, we have $d_n < d_{n-1}$ strictly for all $n \ge 4$ whenever $d_{n-1} > 0$ (\leanref{QutritRank3MovingPlanes}{qutrit\_rank\_three\_move})!
+
+Combining the moving boundary with dual quadratic-form analysis on the unique square $z^2 \in R$ and right-module difference sequences $\delta_j = g_j - g_{j+1}$ establishes the three foundational structural theorems of Wave~6:
+
+\begin{theorem}[Theorems M, S, and T for Finite Rank-3 Chains]
+\label{thm:M-S-T}
+Let $h \in \Mat_9(\C)$ be finite ($\neg \forall L, \FFopen(h, L)$) with $\dim K = 6$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Theorem M ($g_3 = 9$, \leandecl{NoPred}):} If $g_3 = 9$ and \leandecl{NoPred}~$h$, then
+  \[
+    d_4 \le 2, \quad d_5 \le 1, \quad d_6 = 0, \qquad g_4 \le 11, \quad g_5, g_6 \le 12, \qquad \neg\FFopen(h, 18)
+  \]
+  (\leanref{QutritRank3TheoremM}{qutrit\_rank\_three\_theorem\_M}).
+  \item \textbf{Theorem S (Unconditional Quartic Rigidity at $g_3 = 10$):} Across \emph{all} branching patterns of finite $g_3 = 10$ systems,
+  \begin{equation}
+    g_4 = 14, \qquad g_5 \ge 16, \qquad g_6 \ge \max(12,\ 3 g_5 - 36),
+    \label{eq:thm-S}
+  \end{equation}
+  and $\dim D_4(z) = 8$ holds in at least one orientation (\leanref{QutritRank3ThmS}{qutrit\_rank\_three\_theorem\_S}, \leanref{QutritRank3ThmS}{QR3.Square.exact\_side}, \leanref{QutritRank3ThmS}{qutrit\_rank\_three\_theorem\_S\_quadAlg}).
+  \item \textbf{Theorem T (Height Bound, Jump Localization, and Initial $g_3 = 9$ Cutoffs):} If $g_3 = 9$ and \leandecl{NoPred}~$h$, then every branching vertex has incoming height $\le 5$, there is no $12$-vertex pure product path, $\neg\FFopen(h, 16)$ (one-sided cutoff $\le 16$), and if also \leandecl{NoSucc}~$h$ then $\neg\FFopen(h, 13)$ (unbranched cutoff $\le 13$). Moreover, survival at $L = 14$ forces $g_6 \ge 10$ and a branching vertex of incoming height $\ge 3$ (\leanref{QutritRank3MoveAndThmS}{qutrit\_rank\_three\_theorem\_T}, \leanref{QutritRank3MoveAndThmS}{qutrit\_rank\_three\_nine\_cutoff\_thirteen}, \leanref{QutritRank3MoveAndThmS}{qutrit\_rank\_three\_nine\_one\_sided\_cutoff\_sixteen}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Complete Closure of the Square-Free Stratum (\texorpdfstring{$g_3 = 9$}{g3 = 9}, Cutoff \texorpdfstring{$\le 14$}{<= 14})}
+
+To close the entire $g_3 = 9$ stratum unconditionally (including two-sided branching and height $\ge 3$ one-sided branches), \leanmod{QutritRank3G9Main} (32 modules, 5{,}193 lines) splits cleanly on whether any branching vertex has positive incoming height in either orientation. Write \leandecl{QR3.G9.Initial}~$h$ for the condition that every successor-branching vertex of $h$ has incoming height $0$ (no predecessor), so \leandecl{QR3.G9.Initial}~$(\rev(h))$ means every predecessor-branching vertex of $h$ is terminal (no successor).
+
+\begin{theorem}[Complete Square-Free ($g_3 = 9$) Closure]
+\label{thm:g9-closure}
+Let $h \in \Mat_9(\C)$ have $\dim K = 6$ and $g_3(h) = 9$ (equivalently, when $h$ is finite, $\rank(h) = 3$ and $R(h)$ contains no nonzero square $z \otimes z$).
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Positive-Height Cutoff $\le 12$:} If $\neg\text{\leandecl{QR3.G9.Initial}}(h) \vee \neg\text{\leandecl{QR3.G9.Initial}}(\rev(h))$, then $\FFopen(h, 12) \implies \forall L,\ \FFopen(h, L)$ (\leanref{QutritRank3G9Main}{qutrit\_rank\_three\_g3\_nine\_positive\_height\_cutoff\_twelve}).
+  \item \textbf{Unconditional Cutoff $\le 14$:} Without any branching or height hypothesis,
+  \[
+    \FFopen(h, 14) \implies \forall L \in \N,\ \FFopen(h, L);
+  \]
+  the same implication holds unconditionally for every $\rank(h) = 3$ operator whose $R(h)$ contains no nonzero square $z \otimes z$, since assuming $\neg\forall L,\FFopen(h,L)$ by contradiction reduces to $g_3(h) = 9$ via Theorem~\ref{thm:rank3-dichotomy}(ii).
+\end{enumerate}
+\leantag{\leanref{QutritRank3G9Main}{qutrit\_rank\_three\_g3\_nine\_cutoff\_fourteen}, \leanref{QutritRank3G9Main}{qutrit\_rank\_three\_no\_square\_cutoff\_fourteen}, \leanref{QutritRank3G9Main}{qutrit\_rank\_three\_g3\_nine\_quadAlg\_nilpotent}}
+\end{theorem}
+
+\begin{proof}[Architecture of the Proof]
+\emph{Stage~1 (Positive height $\implies \neg\FFopen(h, 12)$):} When a branching source $a$ has a predecessor, we work inside the simultaneous word algebra projected onto the binary alphabet $a^\perp$. A pair reduction transports final restrictions down the unique predecessor path, converting vanishing of the binary quotient in degree $s$ into full entangled tensor vanishing at length $h + 1 + s$. For the right module generated by the binary kernel, undoing a bijective left shift after each right multiplication would yield a nonzero module in every degree, forcing strict drops at every step; splitting off the common binary relation separates the invertible binary relation case (where each failed direction costs a dimension and a height-$5$ orbit forces three consecutive drops, giving vanishing by degree $6$) from the rank-$1$ binary product case (normalized to $xy = 0, yw = x^2$, where the quartic and its multiples leave at most one binary dimension in degree $5$ and bound incoming height). At height $4$, a fifth intersection of two conics is ruled out, closing all positive-height configurations unconditionally by length $12$ (\leanref{QutritRank3G9Main}{QR3.G9.initial\_both}).
+
+\emph{Stage~2 (Zero height on both sides $\implies \neg\FFopen(h, 14)$):} Once every branching source is initial and every branching target is terminal, no directed arrows exist between branching vertices of the same kind, eliminating all non-terminal branch loops. Coupling the two ends via the rank-defect inequality $0 \le e_{j+1} - e_{j+2} \le \delta_{j+1} - \rank T_j(r)$ across the remaining initial/terminal product-pencil charts excludes survival at length $14$ (\leanref{QutritRank3G9Main}{QR3.G9.fourteen}).
+\end{proof}
+
+\subsection{Complete Closure of the Square Stratum (\texorpdfstring{$g_3 = 10$}{g3 = 10}, Cutoff \texorpdfstring{$\le 14$}{<= 14})}
+
+With $g_3 = 9$ completely closed, any putative finite rank-$3$ operator surviving length $14$ must lie in the square stratum $g_3 = 10$ with unique square $z \otimes z \in R(h)$ (let $B = \ker z \subset V$ denote the associated $2$-plane). The closure of $g_3 = 10$ bifurcates cleanly into two complementary pillars---the \emph{branched} pillar and the \emph{unbranched} pillar---which meet at an exact boundary-dimension contradiction.
+
+\subsubsection{Pillar I: Complete Branched \texorpdfstring{$g_3 = 10$}{g3 = 10} Closure (84 Modules)}
+
+Assume $\neg(\text{\leandecl{NoPred}}\ h \wedge \text{\leandecl{NoSucc}}\ h)$, i.e., at least one side exhibits a branching plane. The 84-module family culminating in \leanmod{QutritRank3G10BranchedMain} (17{,}278 lines) exhausts every branched square-stratum configuration:
+\begin{enumerate}[label=\textbf{(\alph*)},leftmargin=2.5em]
+  \item \textbf{Height-One Tail and Binary Cut Reduction} (\leanmod{QutritRank3G10HeightOneTail}, \leanmod{QutritRank3G10BinaryCut}): For a branching source $a$ with $aY \subset K$ and incoming height $h$, expanding tensors in a dual basis with $y(a)=1$ and a binary basis of $a^\perp$ shows every nonzero ground tensor has a nonzero term with at most one $y$; locating its earliest position gives the \emph{binary cut bound}: if the binary subalgebra on $a^\perp$ vanishes in degree $s$, then the entire entangled chain vanishes at length $h + 1 + s$ (\leanref{QutritRank3G10BinaryCut}{QR3.G10.binary\_fourteen}).
+  \item \textbf{One-Sided Binary Branch} (\leanmod{QutritRank3G10OneSide}): When exactly one side branches (say \leandecl{NoPred}~$h$, $\neg\text{\leandecl{NoSucc}}\ h$) and $R(h)$ has no product other than $z^2$, normalizing the three relations gives either a binary-predecessor system or the outer normal form (with local chart scalars $d \in \{0,1\}$ and $b,c,p,q,r \in \C$)
+  \[
+    z^2 = 0, \qquad xy = d x^2 + b xz + c zx, \qquad y^2 = zy + p x^2 + q xz + r zx
+  \]
+  with $c \neq 0$, $p \neq d^2$, $\Delta = bp - dq \neq 0$, and $\kappa = dr - pc \neq 0$. (Notably, our sharp length-$14$ witness \leandecl{hQutritOpen} in~\eqref{eq:hQutritOpen} sits right in this chart at $d=b=c=q=1, p=2, r=0$ after reversal and $y_{\mathrm{new}} = x+y+z$!)
+  \begin{itemize}[leftmargin=1.5em]
+    \item When $b = 1$, substituting $w = y - z$ produces a cubic binary relation $zxz = A x^3 + D_0 x^2 z + C xzx - d zx^2$ ($A \neq 0$), whose abstract quotient $S^0$ satisfies a plateau lemma forcing $S^0_9 = 0$, while $h \le 6$ and refined parameter checks kill length $14$.
+    \item When $b \neq 1$, the predecessor $p_1$ is initial ($h = 1$), and a two-parameter \emph{secant response} operator $O_i = -H(vX + k_i vZ)$ together with divided-difference pole elimination forces vanishing of all length-$6$ binary words and hence $\neg\FFopen(h, 14)$.
+  \end{itemize}
+  \item \textbf{Both-Sided Branching Exhaustion:} When both sides have branching planes:
+  \begin{itemize}[leftmargin=1.5em]
+    \item If $R(h)$ contains a second rank-$1$ product besides $z^2$, a $2$-dimensional right-module obstruction rules out exceptional coefficients and bounds the chain already by length $12$ (\leanmod{QutritRank3G10ExtraProd}).
+    \item If a branching source lies off the binary plane $B$ with no binary successor branch on that side, exact two-letter presentations split into simple-root and double-root cases, both bounded by $14$ (\leanmod{QutritRank3G10OffBinaryPaths}).
+    \item In the residual \emph{twin binary-branch} chart (binary branches on both sides, only $z^2$ a product), simultaneous secant path peeling (\leanmod{QutritRank3G10BothSecantCorner}, \leanmod{QutritRank3G10BothSecantEnds}), kernel dimension bounds $g_6 \le 14$ (\leanmod{QutritRank3G10BothKernelsBound}), and fixed-kernel pencil elimination (\leanmod{QutritRank3G10BothKernelsFixed}) exclude survival at length $14$.
+  \end{itemize}
+\end{enumerate}
+
+Putting (a)--(c) together with the Theorem~C transition bound yields the exact residual theorem of \leanmod{QutritRank3G10BranchedMain}:
+
+\begin{theorem}[Branched $g_3 = 10$ Closure and Exact Residual Signature]
+\label{thm:g10-branched}
+Let $h \in \Mat_9(\C)$ satisfy $\dim K = 6$ and $g_3(h) = 10$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item If $\neg(\text{\leandecl{NoPred}}\ h \wedge \text{\leandecl{NoSucc}}\ h)$ and $\FFopen(h, 14)$, then $\forall L \in \N,\ \FFopen(h, L)$ (\leanref{QutritRank3G10BranchedMain}{QR3.G10.branched\_cutoff\_fourteen}).
+  \item More strongly, if $h$ is finite and $\FFopen(h, 14)$, then necessarily
+  \begin{equation}
+    \text{\leandecl{NoPred}}\ h \;\wedge\; \text{\leandecl{NoSucc}}\ h \;\wedge\; d_5(h) = 3 \;\wedge\; d_5(\rev(h)) = 3.
+    \label{eq:abc-remaining}
+  \end{equation}
+\end{enumerate}
+\leantag{\leanref{QutritRank3G10BranchedMain}{QR3.G10.abc\_remaining}}
+\end{theorem}
+
+\subsubsection{Pillar II: Complete Unbranched \texorpdfstring{$g_3 = 10$}{g3 = 10} Closure---Theorems C and D (50 Modules)}
+
+To refute the residual signature~\eqref{eq:abc-remaining}, two complementary theorems close the unbranched square stratum (\leandecl{NoPred}~$h \wedge \text{\leandecl{NoSucc}}\ h$):
+
+\begin{theorem}[Theorem C: Unbranched Plateau and Transition Obstruction]
+\label{thm:thm-C}
+Let $h \in \Mat_9(\C)$ satisfy $\dim K = 6$, $g_3(h) = 10$, \leandecl{NoPred}~$h$, and \leandecl{NoSucc}~$h$. If
+\[
+  d_5(h) \le 2 \quad \text{or} \quad d_5(\rev(h)) \le 2,
+\]
+then $\FFopen(h, 14) \implies \forall L \in \N,\ \FFopen(h, L)$.
+\leantag{\leanref{QutritRank3G10Transition}{QR3.G10.theorem\_C}, \leanref{QutritRank3G10Transition}{QR3.G10.plain\_either}}
+\end{theorem}
+
+Briefly, under $d_5 \le 2$ (which by a three-letter inverse forces $d_7 = 0$ and $g_6 \le 16$), Theorem~S~\eqref{eq:thm-S} and the difference count force any putative finite violation of $L=14$ to have exact \emph{last surviving length} $N = 14$ ($g_{14} = 1$, $g_{15} = 0$) with the long plateau of differences $(\delta_6, \dots, \delta_{14}) = (1, 2, 2, 2, 2, 2, 2, 2, 1)$ (summing to $g_6 - g_{15} = 16$). \leanmod{QutritRank3G10Transition} (23 modules, 4{,}248 lines) rules out this plateau by tracking active $2$-state subspaces across consecutive contractions, moving bond insertions one step at a time, and showing that the alternating parts of the rows limit off-binary common-kernel points on the nonsingular source conic to at most three, thereby excluding $\FFopen(h, 14)$.
+
+The crowning geometric theorem of Wave~7 proves that the hypothesis of Theorem~\ref{thm:thm-C} holds \emph{automatically} in every finite unbranched $g_3 = 10$ system!
+
+\begin{theorem}[Theorem D: Projective Secant-Pencil Bound]
+\label{thm:thm-D}
+Let $h \in \Mat_9(\C)$ be finite ($\neg \forall L, \FFopen(h, L)$) with $\dim K = 6$, $g_3(h) = 10$, \leandecl{NoPred}~$h$, and \leandecl{NoSucc}~$h$. Then in at least one orientation,
+\[
+  d_5(h) \le 2 \quad \text{or} \quad d_5(\rev(h)) \le 2
+\]
+(proved internally by establishing that the first secant test attains rank~$4$ in that orientation).
+\leantag{\leanref{QutritRank3G10NoPlaneMain}{QR3.G10NoPlane.theorem\_D}, \leanref{QutritRank3G10NoPlaneMain}{qutrit\_rank\_three\_g3\_ten\_no\_plane\_secant\_bound}}
+\end{theorem}
+
+\begin{proof}[Geometric Overview of Theorem~D (\leanmod{QutritRank3G10NoPlaneMain})]
+Across 27 modules (8{,}858 lines), let $B = \ker z$ be the binary plane of the unique square $z^2 \in R(h)$. By unbranchedness, the two nonsquare relations induce linear isomorphisms $M, C : V \xrightarrow{\sim} \Sym_2(\C)$ via $F(v, t) = M(v)t$ and $F(t, v) = D_0 C(v)t$ ($v \in V, t \in B$) with $D_0 \in \GL(2,\C)$, parametrizing the two nonsingular source and target conics $p(t) \to t \to c(t)$ via $M(p(t)) = C(c(t)) = (Jt)(Jt)^{\mathsf T}$. Setting $N_v = \adj(M(v)) D_0 J$, the map $\Xi : V \otimes (\C^2)^* \xrightarrow{\sim} (B \otimes V)^*$ given by $\Xi(v \otimes \eta)(s, w) = \eta F(N_v s, w)$ is a $6$-dimensional isomorphism. Transporting a surjective $4$-row test along a regular secant chord produces an injective projection into the kernel that directly forces $d_5 \le 2$ (equivalently $g_5 = 16$).
+
+The two binary quadratic forms $g(t) = z(c(t))$ and $h_0(t) = z(p(t))$ cut out the binary roots where the source or target conic meets $B$. Splitting on whether these binary roots are distinct or coincide yields two charts:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Split charts (distinct binary roots):} First, a common binary root between $g$ and $h_0$ is excluded by a rank-$3$ specialization and derivative tangency producing a forbidden $4$-cycle (\leanref{QutritRank3G10NoPlaneCommon}{Split.common\_impossible}). On the resulting affine chart, dividing by the binary coordinates extracts pole identities governing which target directions are lost (\leanmod{QutritRank3G10NoPlaneAffineWitness}). \emph{Two losses} in one orientation are eliminated across both permutations and bridge configurations (a single bridge creates an incompatible chord path; two bridges yield a $6$-cycle; \leanmod{QutritRank3G10NoPlaneTwoLossPerm}, \leanmod{QutritRank3G10NoPlaneTwoLossBridge}). This leaves \emph{one loss} in each orientation: in the crossed configuration, reversal yields $k^2 = c^3$ and two polynomial equations in $s = k/c$ whose explicit B\'ezout combination produces $19(s+1)^2 = 0$, contradicting root separation (\leanref{QutritRank3G10NoPlaneOneLossCrossed}{Chart.Cross.certificate}); in the fixed-target configuration, matching first and second coefficients forces $k = -c$ and $\ell^2(1-c) = 1$, enabling the explicit construction of a point with parameter $1 - \ell(1-c)$ whose compatible slope forms a forbidden product $2$-cycle (\leanref{QutritRank3G10NoPlaneOneLossCoefficients}{Chart.forced\_collision}, \leanref{QutritRank3G10NoPlaneMain}{Chart.compatible\_point}).
+  \item \emph{Double-root charts (coincident binary roots):} Keeping both value and first variation on the double chart (\leanmod{QutritRank3G10NoPlaneDoubleLoss}), reversal aligns the orientation and a polynomial remainder probe at $0$ and $1$ forces $2\rho = 0$ with $\rho \neq 0$, closing the double case (\leanref{QutritRank3G10NoPlaneDoubleLoss}{DoubleChart.aligned\_impossible}).
+\end{itemize}
+In every case, at least one orientation fails to violate the rank-$4$ secant bound, proving $d_5(h) \le 2 \vee d_5(\rev(h)) \le 2$.
+\end{proof}
+
+\subsection{Grand Slam Master Assembly and Complete Proof Architecture}
+
+Combining Theorem~\ref{thm:g10-branched} (\leandecl{abc\_remaining}) directly with Theorem~\ref{thm:thm-D} (\leandecl{qutrit\_rank\_three\_g3\_ten\_no\_plane\_secant\_bound}) yields an immediate contradiction in four lines of Lean (\leanref{QutritRank3Exact14}{qutrit\_rank\_three\_g3\_ten\_cutoff\_fourteen}), closing $g_3 = 10$ unconditionally. Assembling $g_3 = 9$ (Theorem~\ref{thm:g9-closure}), $g_3 = 10$, $g_3 \ge 11$ (Theorem~\ref{thm:rank3-dichotomy}), all remaining ranks $r \le 2$ (Theorem~\ref{thm:low-rank}) and $r \ge 4$ (Theorem~\ref{thm:rank4-exact}), and the PSD witness \leandecl{hQutritOpen} (\leanmod{QutritBounds}) delivers our Grand Slam theorem:
+
+\begin{theorem}[Grand Slam Master Theorem: $\Lmin^{\mathrm{1D,open}}(3) = 14$]
+\label{thm:qutrit-grand-slam}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Exact Rank-$3$ Cutoff:} $14$ is the exact least 1D open cutoff (\texttt{IsLeast}) for complex two-qutrit operators of rank $3$ ($\dim K = 6$), and identically for PSD operators of rank $3$.
+  \item \textbf{Unconditional All-10-Ranks Cutoff:} Across \emph{all} complex two-qutrit operators $h \in \Mat_9(\C)$ (all ten ranks $r = 0, \dots, 9$),
+  \[
+    \FFopen(h, 14) \iff \forall L \in \N,\ \FFopen(h, L),
+  \]
+  and $14$ is the exact least cutoff over both $\Mat_9(\C)$ and the PSD cone $\{h \in \Mat_9(\C) : h \succeq 0\}$. Moreover, any qutrit operator surviving length $13$ and frustrated at length $14$ necessarily has $\rank(h) = 3$.
+  \item \textbf{Exact Nilpotency Cutoff for 3-Generator Complex Quadratic Algebras:} For every $h \in \Mat_9(\C)$ with quadratic algebra $A_h = T(\C^3)/\langle R(h) \rangle$,
+  \[
+    \dim_\C (A_h)_{14} > 0 \iff \forall n \in \N,\ \dim_\C (A_h)_n > 0,
+  \]
+  and $(\exists m,\ (A_h)_m = 0) \iff (\forall n \ge 14,\ (A_h)_n = 0)$, sharp via the PSD rank-$3$ witness with $\dim (A_h)_{13} > 0$ and $(A_h)_{14} = 0$.
+\end{enumerate}
+\leantag{\leanref{QutritRank3Exact14}{qutrit\_rank\_three\_1d\_open\_cutoff\_exact}, \leanref{QutritRank3Exact14}{qutrit\_rank\_three\_1d\_open\_least}, \leanref{QutritRank3Exact14}{qutrit\_rank\_three\_1d\_open\_least\_psd}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_exact\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_psd\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_rank\_three\_of\_survives\_13\_dies\_14}, \leanref{QutritRank3Exact14}{qutrit\_quadAlg\_nilpotency\_cutoff\_exact\_14}}
+\end{theorem}
+
+Figure~\ref{fig:proof-tree} displays the complete 10-rank and $(g_3, \text{branching})$ proof architecture of Theorem~\ref{thm:qutrit-grand-slam}.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={rectangle, rounded corners=3.5pt, draw=black!75, thick, align=center, font=\footnotesize, inner sep=5pt, minimum height=9mm},
+  topbox/.style={box, fill=blue!11, draw=blue!60!black},
+  leaf/.style={box, fill=green!11, draw=green!50!black},
+  r3box/.style={box, fill=amber!14, draw=orange!65!black},
+  g10box/.style={box, fill=purple!10, draw=purple!60!black},
+  witbox/.style={box, fill=red!10, draw=red!60!black},
+  edge/.style={->, thick, draw=black!70}
+]
+\colorlet{amber}{orange!70!yellow}
+
+% Top node (Row 0)
+\node[topbox] (root) at (0, 0)
+  {\textbf{Arbitrary Complex Two-Qutrit Operator $h \in \Mat_9(\C)$ with $\FFopen(h, 14)$}\\
+   {\scriptsize Stratify by row-space rank $r = \rank(h) \in \{0, 1, \dots, 9\}$ ($\dim K = 9 - r$)}};
+
+% Level 1: Rank split (Row 1)
+\node[leaf] (rle2) at (-5.6, -2.1)
+  {\textbf{$r \in \{0,1,2\}$}\\Always FF ($\forall L$)\\{\scriptsize Global $u\otimes u \in K$}\\{\scriptsize (\leanmod{LowRankProduct})}};
+
+\node[r3box] (r3) at (0, -2.1)
+  {\textbf{$r = 3$ ($\dim K = 6$)}\\Koszul: $g_3 = 9 + g_3(h^!)$\\{\scriptsize Finite Dichotomy}\\{\scriptsize (\leanmod{QutritRank3HighG3})}};
+
+\node[leaf] (rge4) at (5.6, -2.1)
+  {\textbf{$r \in \{4,5,6,7,8,9\}$}\\Cutoff $\le 8 < 14$\\{\scriptsize $r=4\!: 8$, $5\!: 6$, $6\!: 5$, $7\!: 4$, $8\!: 3$, $9\!: 2$}\\{\scriptsize (\leanmod{QutritRank4Exact8})}};
+
+\draw[edge] (root.south) -- ++(0,-4mm) -| (rle2.north);
+\draw[edge] (root.south) -- (r3.north);
+\draw[edge] (root.south) -- ++(0,-4mm) -| (rge4.north);
+
+% Level 2: Rank 3 g3 split (Row 2)
+\node[leaf] (g11) at (-5.6, -4.4)
+  {\textbf{$g_3 \ge 11$}\\Always FF ($\forall L$)\\{\scriptsize (\leanmod{QutritRank3HighG3})}};
+
+\node[r3box] (g9) at (-1.3, -4.4)
+  {\textbf{$g_3 = 9$ (Square-Free)}\\No $z^2 \in R$, $\G_n(h^!) = 0$ ($n \ge 3$)\\{\scriptsize 32 modules (\leanmod{QutritRank3G9Main})}};
+
+\node[g10box] (g10) at (4.5, -4.4)
+  {\textbf{$g_3 = 10$ (Unique $z^2 \in R$)}\\Thm S: $g_4 = 14$, $g_5 \ge 16$\\{\scriptsize 134 G10 modules (\texttt{QutritRank3G10*}) + Thm~S}};
+
+\draw[edge] (r3.south) -- ++(0,-4mm) -| (g11.north);
+\draw[edge] (r3.south) -- ++(0,-4mm) -| (g9.north);
+\draw[edge] (r3.south) -- ++(0,-4mm) -| (g10.north);
+
+% Level 3: G9 split & G10 split (Row 3 — relative positioning prevents any overlap)
+\node[leaf] (g9pos) at (-6.8, -7.0)
+  {\textbf{Pos.\ Height Branch}\\Cutoff $\le 12$\\{\scriptsize Binary word alg.\ \& orbits}\\{\scriptsize (\leandecl{QR3.G9.initial\_both})}};
+
+\node[leaf, right=4mm of g9pos] (g9zero)
+  {\textbf{Zero Height (Both)}\\Cutoff $\le 14$\\{\scriptsize Coupled end rank defects}\\{\scriptsize (\leandecl{QR3.G9.fourteen})}};
+
+\node[g10box, right=5mm of g9zero] (g10br)
+  {\textbf{Branched} ($\neg(\mathrm{NoPred}\wedge\mathrm{NoSucc})$)\\Cutoff $\le 14$ (84 modules)\\{\scriptsize BinaryCut, OneSide, BothSecant}\\{\scriptsize $\Rightarrow d_5 = d_5^{\rev} = 3$ (\leandecl{abc\_remaining})}};
+
+\node[g10box, right=4mm of g10br] (g10un)
+  {\textbf{Unbranched} ($\mathrm{NoPred}\wedge\mathrm{NoSucc}$)\\Thm C (23 mod.) + Thm D (27 mod.)\\{\scriptsize Secant-pencil split/double charts}\\{\scriptsize $\Rightarrow d_5 \le 2 \vee d_5^{\rev} \le 2$ (Contradiction!)}};
+
+\draw[edge] (g9.south) -- ++(0,-4mm) -| (g9pos.north);
+\draw[edge] (g9.south) -- ++(0,-4mm) -| (g9zero.north);
+\draw[edge] (g10.south) -- ++(0,-4mm) -| (g10br.north);
+\draw[edge] (g10.south) -- ++(0,-4mm) -| (g10un.north);
+
+% Level 4: Bottom Grand Slam & Sharpness (Row 4 — relative positioning + wide arrow gap)
+\node[witbox] (sharp) at (-4.3, -10.3)
+  {\textbf{PSD Sharpness (\leanmod{QutritBounds})}\\
+   \leandecl{hQutritOpen} ($r=3, g_3=10$)\\
+   FF at $L=13$, frustrated at $L=14$\\
+   {\scriptsize $g = [1,3,6,10,14,16,17,17,16,14,11,7,3,1,0]$}};
+
+\node[topbox, right=10mm of sharp] (final)
+  {\textbf{Grand Slam Assembly (\leanmod{QutritRank3Exact14})}\\
+   $\forall h \in \Mat_9(\C),\ \FFopen(h,14) \iff \forall L,\ \FFopen(h,L)$\\
+   \textbf{Exact $\Lmin^{\mathrm{1D,open}}(3) = 14$ \& 3-Gen.\ \leandecl{QuadAlg} Nilpotency $= 14$}};
+
+\draw[edge] (g9pos.south) -- ++(0,-6mm) -| ([xshift=-3.0cm]final.north);
+\draw[edge] (g9zero.south) -- ++(0,-6mm) -| ([xshift=-1.0cm]final.north);
+\draw[edge] (g10br.south) -- ++(0,-6mm) -| ([xshift=1.0cm]final.north);
+\draw[edge] (g10un.south) -- ++(0,-6mm) -| ([xshift=3.0cm]final.north);
+\draw[edge, draw=red!60!black, very thick] (sharp.east) -- (final.west);
+\end{tikzpicture}%
+}
+\caption{Complete proof architecture of Theorem~\ref{thm:qutrit-grand-slam} ($\Lmin^{\mathrm{1D,open}}(3) = 14$), uniting all ten qutrit ranks, the rank-$3$ finite dichotomy ($g_3 \in \{9, 10\}$), the 32-module $g_3 = 9$ closure, the 134-module $g_3 = 10$ branched + Theorems~C/D closure, and the PSD sharpness witness \leandecl{hQutritOpen}.}
+\label{fig:proof-tree}
+\end{figure}
+
+% ============================================================================
+\section{Dimensional Separation at \texorpdfstring{$d = 3$}{d = 3}: A Genuinely 2D \texorpdfstring{$18 \times 18$}{18 x 18} Qutrit Witness}
+\label{sec:2d-record}
+% ============================================================================
+
+For qubits ($d=2$), the 1D and 2D open cutoffs are identical ($\Lmin^{\mathrm{2D,open}}(2) = \Lmin^{\mathrm{1D,open}}(2) = 4$, Theorem~\ref{thm:qubits}). For classical diagonal qutrits, an exhaustive search across all $512 \times 512$ pairs $(h_H, h_V)$ of computational-basis qutrit interactions shows that the maximum finite 2D open cutoff is $4$, again matching the 1D diagonal cutoff $d+1 = 4$. Moreover, constant-bond-dimension same-row column amplification in 2D qutrits encounters a structural bulk-slice-rank obstruction ($m_{\mathrm{bulk}} \ge D \implies N_T > D^2$) that caps same-row amplification at $L \le 3$.
+
+It is therefore a striking phenomenon that for \emph{quantum} qutrits ($d=3$), two dimensions strictly beat one dimension: using a genuinely two-dimensional anisotropic pair $(h_H, h_V)$ of ranks $(2,1)$ that bypasses the same-row obstruction via alternating rows, we prove $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3)$!
+
+\newpage
+\begin{theorem}[Genuinely Two-Dimensional Qutrit Cutoff Separation $\ge 18 > 14$]
+\label{thm:2d-record-18}
+There exist nonzero integer positive-semidefinite two-qutrit operators $h_H, h_V \in \Mat_9(\C)$ with $\rank(h_H) = 2$ and $\rank(h_V) = 1$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item Each interaction individually is frustration-free on every 1D open chain: $\forall L \in \N,\ \FFopen(h_H, L)$ and $\forall L \in \N,\ \FFopen(h_V, L)$.
+  \item Together on two-dimensional open squares, $\FFtwodopen(h_H, h_V, 17)$ holds via an explicit nonzero product state, while $\neg\FFtwodopen(h_H, h_V, 18)$ holds against \emph{arbitrary entangled states}.
+\end{enumerate}
+Consequently,
+\[
+  \Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14 = \Lmin^{\mathrm{1D,open}}(3).
+\]
+\leantag{\leanref{Qutrit2DRecord18}{qutrit\_2d\_open\_cutoff\_ge\_18\_genuinely\_2d}, \leanref{Qutrit2DRecord18}{Record18.no\_square18}}
+\end{theorem}
+
+\subsection{Explicit Integer PSD Pair \texorpdfstring{$(h_H, h_V)$}{(h\_H, h\_V)} and \texorpdfstring{$17 \times 17$}{17 x 17} Product Ground State}
+
+Order the computational basis of $\C^3 \otimes \C^3$ lexicographically as $(00, 01, 02, 10, 11, 12, 20, 21, 22)$, with left site first horizontally and upper site first vertically. Define the integer row matrices
+\begin{equation}
+  \setlength{\arraycolsep}{3.5pt}
+  R_H = \begin{pmatrix}
+    12 & 12 & 0 & 0 & 0 & 12 & 10 & -8 & -25 \\
+    0 & 0 & 0 & -30 & 6 & 0 & -125 & -20 & 150
+  \end{pmatrix}, \quad
+  R_V = \begin{pmatrix} 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \end{pmatrix},
+  \label{eq:record18-ops}
+\end{equation}
+and set $h_H = R_H^{\mathsf T} R_H \succeq 0$ and $h_V = R_V^{\mathsf T} R_V = \ketbra{22}{22} \succeq 0$. The $(00, 11)$ minor of $R_H$ is $72 \neq 0$, so $\rank(h_H) = 2$ and $\rank(h_V) = 1$. Since both matrices have real entries, $\ker h_\bullet = \ker R_\bullet$. Explicitly, for $u = (x,y,z)$ and $v = (a,b,c)$, $u \otimes v \in \ker h_H$ if and only if
+\[
+  12x(a+b) + 12yc + z(10a - 8b - 25c) = 0, \qquad
+  y(-30a + 6b) + z(-125a - 20b + 150c) = 0,
+\]
+while $u \otimes v \in \ker h_V$ if and only if $z c = 0$ (the third coordinates cannot both be nonzero).
+
+To build a nonzero product ground state on the $17 \times 17$ square (indeed, on any $H \times 17$ rectangle), assign the vector $A_c$ at every site $(r, c)$ with $r$ even, and $B_c$ at every site $(r, c)$ with $r$ odd ($c \in \{0,\dots,16\}$), where $(A_j, B_j)$ are given in Table~\ref{tab:record18-state}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Exact integer local vectors $(A_j, B_j)_{j=0}^{16}$ defining the alternating-row product ground state $\Psi(s) = \prod_{r,c} X_{r,c}[s(r,c)]$ ($X_{r,c} = A_c$ for $r$ even, $B_c$ for $r$ odd) on the $17 \times 17$ open square for~\eqref{eq:record18-ops}.}
+\label{tab:record18-state}
+\begin{tabular}{@{}rll@{\hspace{1.4em}}rll@{\hspace{1.4em}}rll@{}}
+\toprule
+$j$ & $A_j$ & $B_j$ & $j$ & $A_j$ & $B_j$ & $j$ & $A_j$ & $B_j$ \\
+\midrule
+$0$ & $(1, -4, 0)$ & $(10, 10, -3)$ & $6$ & $(5, -5, 12)$ & $(0, 1, 0)$ & $12$ & $(1, 5, 0)$ & $(25, -10, 24)$ \\
+$1$ & $(2, 10, 3)$ & $(8, -5, 0)$ & $7$ & $(5, -5, 3)$ & $(1, 5, 0)$ & $13$ & $(5, 25, -6)$ & $(1, -5, 0)$ \\
+$2$ & $(0, 1, 0)$ & $(5, 25, 48)$ & $8$ & $(2, -5, 0)$ & $(5, 25, -6)$ & $14$ & $(1, 0, 0)$ & $(5, 25, 6)$ \\
+$3$ & $(1, 5, 0)$ & $(-7, 5, -6)$ & $9$ & $(5, 25, 12)$ & $(1, 0, 0)$ & $15$ & $(1, -1, 0)$ & $(-7, 370, -24)$ \\
+$4$ & $(5, 25, -6)$ & $(1, -4, 0)$ & $10$ & $(2, 10, 3)$ & $(1, -1, 0)$ & $16$ & $(1, 5, 6)$ & $(1, 3, 0)$ \\
+$5$ & $(1, 0, 0)$ & $(2, 10, 3)$ & $11$ & $(0, 1, 0)$ & $(1, 5, 6)$ & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Direct substitution verifies $A_j \otimes A_{j+1} \in \ker h_H$ and $B_j \otimes B_{j+1} \in \ker h_H$ for all $0 \le j \le 15$. Moreover, the binary indicator strings of nonzero third coordinates are
+\[
+  \mathrm{mask}(A) = \texttt{01001011011001001}, \qquad
+  \mathrm{mask}(B) = \texttt{10110100100110110},
+\]
+which are exact bitwise complements! Hence $A_j[2]\, B_j[2] = 0$ at every column $j$, satisfying $h_V$ on every vertical bond in both orders ($A$ above $B$ and $B$ above $A$). Notice also why both interactions are individually 1D-free: $A_{10} = A_1$, so $(A_1, \dots, A_9)$ forms a $9$-cycle for $h_H$ (already guaranteed by Theorem~\ref{thm:low-rank} since $\rank h_H = 2 < 3$), while $\ket{0}^{\otimes L}$ satisfies $h_V$ on every chain.
+
+\begin{remark}[Generic One-Parameter Family]
+The integer pair~\eqref{eq:record18-ops} is obtained at $q = 1/3$ from an explicit polynomial family in $\Z[q]$ with $\tilde r = q-1$, $s = q+1$, $t = q^2+1$:
+\begin{gather*}
+  \setlength{\arraycolsep}{3.5pt}
+  R_H(q) = \begin{pmatrix}
+    qs^2 & qs^2 & 0 & 0 & 0 & qs^2 & qst & q\tilde r s^2 & -t^2 \\
+    0 & 0 & 0 & q\tilde r st & q^2\tilde r^2 s & 0 & -t^3 & -q\tilde r^2 st & -2\tilde r t^2
+  \end{pmatrix}, \\
+  \setlength{\arraycolsep}{3.5pt}
+  R_V = \begin{pmatrix} 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \end{pmatrix}
+\end{gather*}
+(so $h_V = R_V^{\mathsf T} R_V = \ketbra{22}{22}$). Evaluating at $q = 1/3$ recovers $R_H$ in~\eqref{eq:record18-ops} up to nonzero row rescalings ($81/4$ on row~$0$ and $729/8$ on row~$1$), hence defining the exact same row space and kernel. This family achieves cutoff $18$ generically over $\C$ (outside a finite exceptional set) and unconditionally for every integer $q \equiv 5 \pmod 7$.
+\end{remark}
+
+\subsection{Width-18 Obstruction Against Arbitrary Entangled States}
+
+To prove $\neg\FFtwodopen(h_H, h_V, 18)$ against \emph{all} entangled states in $(\C^3)^{\otimes 324}$, restrict attention to a two-row strip of width $n$ (fixing sites outside the top two rows at any nonzero amplitude preserves all strip constraints). Imposing the vertical constraint $h_V = \ketbra{22}{22}$ on each column cuts out precisely the $(2,2)$ basis state, leaving the $8$-dimensional column space
+\[
+  D = \{(a, b) \in \{0,1,2\}^2 : (a, b) \neq (2,2)\}, \qquad |D| = 8.
+\]
+Let $G_n \le (\C^D)^{\otimes n}$ denote the unrestricted complex ground space of the $2 \times n$ strip (imposing all vertical $h_V$ bonds and all horizontal $h_H$ bonds in both rows). Since the two overlapping width-$(n-1)$ windows cover every bond of the $2 \times n$ strip, $G_n$ satisfies the exact two-window intersection recursion
+\begin{equation}
+  G_n = (G_{n-1} \otimes \C^D) \cap (\C^D \otimes G_{n-1}) \subseteq \C^D \otimes G_{n-2} \otimes \C^D \qquad (n \ge 3),
+  \label{eq:strip-recursion}
+\end{equation}
+starting from the $2 \times 2$ plaquette space $G_2$ ($\dim G_2 = 32$). Exact fraction-free rational elimination (and independently modular elimination modulo $7$ and $101$) yields the complete strip Hilbert sequence:
+\begin{equation}
+  (\dim_\C G_n)_{n=0}^{18} = (1,\, 8,\, 32,\, 72,\, 100,\, 114,\, 122,\, 124,\, 116,\, 86,\, 58,\, 46,\, 32,\, 20,\, 12,\, 6,\, 4,\, 2,\, 0).
+  \label{eq:strip-hilbert}
+\end{equation}
+In Lean~4 (\leanmod{Qutrit2DRecord18}, 17 modules, 4{,}607 lines), the $17 \times 17$ product ground state and every transition step $n = 2, \dots, 18$ of the overlapping-window certificate~\eqref{eq:strip-recursion}--\eqref{eq:strip-hilbert} are verified via pure kernel reduction (\texttt{decide +kernel}, zero \texttt{native\_decide}), proving $G_{18} = 0$ over $\C$ and hence $\neg\FFtwodopen(h_H, h_V, 18)$ (\leanref{Qutrit2DRecord18}{Record18.no\_square18}). Complementary exact-arithmetic calculations over $\Q$ (not separately formalized in Lean~4) further confirm that at width $17$, $\dim G_{17} = 2$ is spanned exactly by the two alternating product strips $A$ above $B$ and $B$ above $A$ (whose linear independence and column-disjointness are certified by the $4 \times 4$ overlap minor $-131{,}220$ on $(00,01,02,12)$), establishing exact ground-space degeneracy $2$ on every $H \times 17$ rectangle ($H \ge 2$).
+
+% ============================================================================
+\section{Symmetry-Restricted Qutrits, Small-\texorpdfstring{$d$}{d} Records, and Open Problems}
+\label{sec:sym-and-records}
+% ============================================================================
+
+\subsection{Spatial-Reflection-Symmetric Qutrits and Universal Segre Existence}
+
+Many physical spin Hamiltonians are invariant under spatial reflection (site swap): $S h S = h$ (\leandecl{IsRefSymOpQ} in \leanmod{ReflectionAndSegre}). This single discrete symmetry dramatically lowers frustration-freeness cutoffs across all dimensions via a universal algebraic-geometry threshold that \emph{doubles} the low-rank bound of Theorem~\ref{thm:low-rank}.
+
+\begin{theorem}[Universal Segre Rank-1 Existence and Reflection-Symmetric Qutrits]
+\label{thm:segre}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \textbf{Universal Segre Existence (All $m, n \ge 1$):} Every subspace $R \le \C^m \otimes \C^n$ with $\dim R \le m + n - 2$ annihilates a nonzero pure tensor $u \otimes v$ (\leanref{ReflectionAndSegre}{exists\_rankOne\_of\_finrank\_le}). In particular, for $d \ge 1$, every $h \in \Mat_{d^2}(\C)$ with $\rank(h) \le 2d - 2$ ($\dim K > (d-1)^2$) admits nonzero $u, v \in \C^d$ with $u \otimes v \in \ker h$, sharp at $\rank = 2d - 1$ via the PSD reflection-symmetric anti-diagonal operator \leandecl{antiDiagOp}~$d$ (\leanref{ReflectionAndSegre}{exists\_rankOne\_of\_rowRank\_le}, \leanref{ReflectionAndSegre}{segre\_rankOne\_sharp}).
+  \item \textbf{Reflection-Symmetric Checkerboard \& Snake-Path Lift:} If $S h S = h$ and $\rank(h) \le 2d - 2$, then both $u \otimes v$ and $v \otimes u$ lie in $\ker h$, producing alternating checkerboard product ground states across all 1D/2D open and all \emph{even} 1D/2D periodic lattices (\leanref{ReflectionAndSegre}{refSym\_low\_rank\_ff}; anisotropic 2D $r_H + r_V \le 2d-2$: \leanref{ReflectionAndSegre}{refSym\_2d\_anisotropic\_ff}). Furthermore, for any reflection-symmetric $h$, folding a snake path through an $L \times L$ square yields $\FFtwodopen(h, h, L) \implies \FFopen(h, L^2)$ (\leanref{ReflectionAndSegre}{isFF1DOpenQ\_mul\_of\_isFF2DOpenQ\_refSym}).
+  \item \textbf{One-Step Dim-$2$ Collapse and Complete Reflection-Symmetric Qutrit Map:} Under $S h S = h$, $\dim \G_L(h) = 2$ and $\FFopen(h, L+1)$ already imply $\forall M, \FFopen(h, M)$ (\leanref{ReflectionAndSegrePart2}{refSym\_dim\_groundSpace\_eq\_two\_one\_step}), lowering the $\dim K \le 2$ 1D open cutoff from $4$ to exact $3$ for all $d \ge 2$ (\leanref{ReflectionAndSegrePart2}{refSym\_dimK\_le\_two\_1d\_open\_cutoff\_exact}). For reflection-symmetric qutrits ($d=3$), every rank $r \in \{0,\dots,9\}$ is characterized (\leanref{ReflectionAndSegrePart2}{refSym\_qutrit\_all\_ranks\_solution}):
+  \begin{itemize}[leftmargin=1.5em]
+    \item $r \le 4$: Always FF on all 1D/2D open and even periodic lattices (yet odd periodic rings can still frustrate: the explicit PSD reflection-symmetric rank-$4$ witness \leandecl{hRefSymR4Per5} with relations $\ket{00}, \ket{12}, \ket{21}, \ket{01}+\ket{10}-\ket{11}-\ket{22}$ is FF on all open chains, all even rings, and $L=3$, yet frustrated at $L=5$; \leanref{ReflectionAndSegrePart2}{refSym\_qutrit\_r4\_periodic\_witness\_lower\_5});
+    \item $r = 5$: 1D open cutoff lies in $[5, 6]$, with lower bound $\ge 5$ attained by the explicit $U(1)$-conserving PSD reflection-symmetric witness \leandecl{hRefSymR5} with relations $\ket{00}, \ket{22}, \ket{01}+\ket{10}, \ket{12}-\ket{21}, \ket{02}+\ket{20}-2\ket{11}$ (\leanref{ReflectionAndSegrePart2}{refSym\_qutrit\_r5\_witness\_lower\_5});
+    \item $r = 6$: exact 1D open cutoff drops from $5$ to $\mathbf{4}$ (\leanref{ReflectionAndSegrePart2}{refSym\_qutrit\_rank\_ge\_six\_1d\_open\_cutoff\_exact});
+    \item $r = 7, 8, 9$: exact 1D open cutoffs are $\mathbf{3}, \mathbf{3}, \mathbf{2}$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact \texorpdfstring{$\SU(2)$}{SU(2)}-Invariant Spin-1 Classification and AKLT Pauli TI-MPS}
+
+Under continuous $\SU(2)$ spin-rotation invariance, $\C^3 \otimes \C^3$ decomposes into three irreducible spin sectors $V_0 \oplus V_1 \oplus V_2$ of dimensions $1, 3, 5$ (\leandecl{IsSU2Spin1Op} in \leanmod{ReflectionAndSegrePart2}), yielding $2^3 = 8$ possible $\SU(2)$-invariant kernels. Exhausting all eight cases yields an exact cutoff of $4$ (matching $d+1 = 4$), together with a clean Lean~4 verification of the spin-$1$ AKLT model~\cite{AKLT1987,AKLT1988}:
+
+\begin{theorem}[Exact $\SU(2)$ Spin-1 Cutoff and AKLT Pauli TI-MPS]
+\label{thm:su2-aklt}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For every $\SU(2)$-invariant spin-$1$ operator $h \in \Mat_9(\C)$, $\FFopen(h, 4) \implies \forall L \in \N,\ \FFopen(h, L)$, and $4$ is sharp via the PSD projector onto $V_0 \oplus V_2$ (whose kernel is $V_1 = \Lambda^2(\C^3)$) (\leanref{ReflectionAndSegrePart2}{su2\_spin1\_1d\_open\_cutoff\_exact}).
+  \item For the spin-$1$ AKLT operator \leandecl{akltOp3} ($K = V_0 \oplus V_1$, rank~$5$), the bond-dimension-$2$ Pauli-matrix TI-MPS with tensors $(\sigma_x, \sigma_y, \sigma_z)$ satisfies $\sigma_a \sigma_b + \sigma_b \sigma_a = 2 \delta_{ab} I_2$ and directly certifies $\FFopen(\text{\leandecl{akltOp3}}, L)$ for all $L \ge 0$ and $\FFper(\text{\leandecl{akltOp3}}, L)$ for all $L \ge 2$ (\leanref{ReflectionAndSegrePart2}{aklt\_pauli\_ti\_mps\_ff}, \leanref{ReflectionAndSegrePart2}{akltOp3\_properties}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Certified Small-\texorpdfstring{$d$}{d} Records (\texorpdfstring{$d = 2, \dots, 15$}{d = 2, ..., 15}) and Classical Contrasts}
+
+Beyond qubits and qutrits, Table~\ref{tab:small-d-records} compiles our certified small-$d$ lower bounds across all four geometries for $d \in \{2,\dots,15\}$, constructed from four complementary families:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \textbf{Pure-Kernel Qutrit \& Ququart Certificates (\leanmod{QutritBounds}, \leanmod{QuquartBounds}):}
+  \begin{itemize}[leftmargin=1.5em]
+    \item At $d = 3$ periodic, the explicit rank-$3$ integer PSD operator \leandecl{hQutritPer} with relations $z^2$, $yx - xz - y^2$, $3x^2 - xz - y^2 - zy$ is frustration-free on \emph{every} 1D open chain (via the computational-basis state $\ket{012012\dots}$), frustration-free on every periodic ring $2 \le L \le 10$, and frustrated at $L = 11$ (certified via a $22$-element Gr\"obner basis and wrap-around dual certificates on all $15$ normal words of $B_{11}$; \leanref{QutritBounds}{qutrit\_1d\_periodic\_lower\_11}).
+    \item At $d = 4$ open, the explicit rank-$6$ $\{-1,0,1\}$ PSD operator \leandecl{hQuquartOpen} extends~\eqref{eq:hQutritOpen} to four states with relations $\ket{22}, \ket{23}, \ket{33}, \ket{10}-\ket{02}, \ket{11}+\ket{01}-\ket{00}+\ket{02}+\ket{21}, \ket{13}+\ket{03}-\ket{30}$, surviving $L = 16$ and failing at $L = 17$ (\leanref{QuquartBounds}{ququart\_1d\_open\_lower\_17}).
+    \item \emph{Note on unformalized exact-$\Q$ ququart record:} Outside Lean~4, exact rational computation (\texttt{probe/route\_b\_compiler.py}) verifies a rank-$5$ ququart interaction one rank above the Golod--Shafarevich threshold ($4r \le d^2 = 16 \implies r \le 4$, so $r = 5$ is the smallest rank permitting finite frustration) with Hilbert series
+    \[
+      [1, 4, 11, 24, 47, 80, 116, 141, 156, 163, 160, 149, 127, 94, 58, 33, 18, 10, 4, 1, 0],
+    \]
+    yielding $\Lmin^{\mathrm{1D,open}}(4) \ge 20$ over $\Q$. We keep this computational record clearly separated from our Lean-certified $\ge 17$ bound in Table~\ref{tab:small-d-records}.
+  \end{itemize}
+  \item \textbf{Superadditivity \& Binomial Quadratic Family (\leanmod{QuadAlg}, \leanmod{QuquartBounds}, \leanmod{QuadSuperlinear}):} Superadditivity combines $d=4$ ($17$) with $d=1$ ($2$, via \texttt{1 : TwoQuditOp 1}) to yield $d=5 \ge 18$, $d=3$ ($14$) with itself to yield $d=6 \ge 27$, and $d=4$ ($17$) with $d=3$ ($14$) to yield $d=7 \ge 30$; for $d \ge 8$, the explicit binomial PSD family \leandecl{quadSuperlinearOp}~$d$ achieves $\frac{d(d+1)}{2} + 1$ ($d=8 \ge 37$, $d=12 \ge 79$, $d=15 \ge 121$; \leanref{QuadSuperlinear}{qudit\_1d\_open\_quadratic\_lower}).
+  \item \textbf{Cyclotomic Particle-Background Swap Family (\leanmod{Qutrit2DAndPeriodic}, \leanmod{BonusScaling}):} Direct sums of cyclotomic rank-$4$ blocks and particle-background swap Hamiltonians prove $\Omega(d^2 \log d)$ 1D periodic lower bounds with full open-vs-periodic separation (\leanref{BonusScaling}{qudit\_1d\_periodic\_superquadratic\_lower}, yielding $P = p_{\lfloor d^2/8\rfloor + 1}$, including $d = 6 \ge 13$, $d = 7 \ge 19$, $d = 8 \ge 29$, $d = 12 \ge 71$, and $d = 15 \ge p_{29} = 113$), together with genuinely 2D ($h_V \neq 0$) torus records $d = 15 \ge 17$ (\leanref{BonusScaling}{qudit\_1d\_periodic\_d8\_ge\_29}, \leanref{BonusScaling}{qudit\_1d\_periodic\_d12\_ge\_71}, \leanref{Qutrit2DAndPeriodic}{qudit\_d15\_2d\_periodic\_lower\_17}).
+  \item \textbf{Genuinely 2D Classical Diagonal Small-$d$ Records (\leanmod{Wave4Records}, \leanmod{Wave4RecordsPart2}):} Explicit linear Wang-tile families achieve exact 2D open cutoff $2d - 3$ for all $d \ge 4$ (\leanref{Wave4Records}{diag\_2d\_open\_exact\_linear\_wang}), and explicit genuinely 2D ($h_H, h_V \neq 0$) diagonal torus constructions with $\forall L, \FFtwodopen$ achieve periodic records $d=3 \ge 5$, $d=4 \ge 7$, $d=5 \ge 7$, $d=6 \ge 11$ (\leanref{Wave4RecordsPart2}{diag\_2d\_periodic\_small\_d\_records})---beating the exact classical 1D periodic cutoffs ($d \in \{2,3,4\}\mapsto 3$, $\{5,6\}\mapsto 5$, $\{7,8,9\}\mapsto 7$, $\{10,11,12\}\mapsto 11$, see~\cite{CompanionP1}) by up to more than a factor of $2$ (exceeding $2\times$ at $d=4$ and $d=6$, with ratios $5/3, 7/3, 7/5, 11/5$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Certified small-$d$ frustration-freeness cutoff records across all four geometries. Entries in bold are exact; all entries are formally verified in Lean~4 except the bracketed exact-$\Q$ computational ququart record.}
+\label{tab:small-d-records}
+\begin{tabular}{@{}c >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+$d$ & 1D Open & 1D Periodic & 2D Open & 2D Periodic \\
+\midrule
+$2$ & $\mathbf{4}$ (exact, \leanmod{Cutoffs}) & $\mathbf{3}$ (exact) & $\mathbf{4}$ (exact, $h_V\neq 0$) & $\mathbf{3}$ (exact, $h_V\neq 0$) \\
+$3$ & $\mathbf{14}$ (exact, \leanmod{QutritRank3Exact14}) & $\ge 11$ (\leanmod{QutritBounds}) & $\ge 18$ ($h_H,h_V\neq 0$, \leanmod{Qutrit2DRecord18}) & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 5$ \\
+$4$ & $\ge 17$ (\leanmod{QuquartBounds}); [$\ge 20$ over $\Q$] & $\ge 11$ (inherited) & $\ge 17$; Wang $h_V\neq 0$: $5$ & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 7$ \\
+$5$ & $\ge 18$ (\leanmod{QuquartBounds}) & $\ge 11$ (inherited) & $\ge 18$; Wang $h_V\neq 0$: $7$ & $\ge 11$; diag.\ $h_V\neq 0$: $\ge 7$ \\
+$6$ & $\ge 27$ (\leanmod{QutritBounds}) & $\ge 13$ (\leanmod{BonusScaling}) & $\ge 27$; Wang $h_V\neq 0$: $9$ & $\ge 13$; diag.\ $h_V\neq 0$: $\ge 11$ \\
+$7$ & $\ge 30$ (\leanmod{QuquartBounds}) & $\ge 19$ (\leanmod{BonusScaling}) & $\ge 30$; Wang $h_V\neq 0$: $11$ & $\ge 19$; diag.\ $h_V\neq 0$: $\ge 11$ (via $d=6$) \\
+$8$ & $\ge 37$ (\leanmod{QuadSuperlinear}) & $\ge 29$ (\leanmod{BonusScaling}) & $\ge 37$ (tower starts $d\ge 8$) & $\ge 29$; diag.\ $h_V\neq 0$: $\ge 11$ (via $d=6$) \\
+$12$ & $\ge 79$ (\leanmod{QuadSuperlinear}) & $\ge 71$ (\leanmod{BonusScaling}) & $\ge 79$ & $\ge 71$; $h_V\neq 0$: $\ge 13$ \\
+$15$ & $\ge 121$ (\leanmod{QuadSuperlinear}) & $\ge 113$ (\leanmod{BonusScaling}) & $\ge 121$ & $\ge 113$; $h_V\neq 0$: $\ge 17$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Problems}
+
+While all four qubit cutoffs and all ten qutrit 1D open ranks are now unconditionally settled, four sharp open questions emerge naturally beyond the original \texttt{PU2} targets:
+
+\begin{problem}[Exact Qutrit 1D Periodic Cutoffs at Ranks $3$ and $4$]
+Eight of the ten qutrit ranks ($r \in \{0,1,2,5,6,7,8,9\}$) have exact 1D periodic (or periodic-to-open) cutoffs. Determine the exact 1D periodic cutoffs at $r = 4$ (currently $\ge 7$, Theorem~\ref{thm:rank4-cyc}) and $r = 3$ (currently $\ge 11$ via \leandecl{hQutritPer}). Note that extensive multi-prime parallel-tempering simulated annealing on $\operatorname{Gr}(3,9)(\F_p)$ and exhaustive $\F_{2311}$ / $\F_{61}^2$ sweeps produced over $790$ hits at $L = 11$ and zero finite periodic hits above $11$, suggesting $\Lmin^{\mathrm{1D,per}}(3) = 11$.
+\end{problem}
+
+\begin{problem}[Reflection-Symmetric Qutrit Rank-5 Open Cutoff]
+Tighten the 1D open cutoff for spatial-reflection-symmetric ($ShS = h$) rank-$5$ qutrits from $[5, 6]$ (Theorem~\ref{thm:segre}) to exact $5$. Five-prime simulated annealing ($p \in \{3,5,7,11,29\}$) found zero reflection-symmetric rank-$5$ witnesses surviving length $5$ and failing at $6$, while \leandecl{hRefSymR5} attains $5$.
+\end{problem}
+
+\begin{problem}[Explicit Finite Upper Bound for 2D Open Qutrits]
+Theorem~\ref{thm:2d-record-18} proves $\Lmin^{\mathrm{2D,open}}(3) \ge 18 > 14$, while Shiraishi's nonconstructive compactness theorem~\cite{Shiraishi2026} guarantees $\Lmin^{\mathrm{2D,open}}(3) < \infty$. Establish any explicit finite upper bound on $\Lmin^{\mathrm{2D,open}}(3)$ (or construct higher genuinely two-dimensional anisotropic qutrit records beyond $18$).
+\end{problem}
+
+\begin{problem}[Exact Cutoffs for $d \ge 4$]
+Determine the exact 1D open cutoff for ququarts ($d = 4$), currently bounded below by $17$ formally in Lean~4 and by $20$ over exact $\Q$. As proved in Companion Paper~1~\cite{CompanionP1}, the function $d \mapsto \Lmin^{\mathrm{1D,open}}(d)$ grows faster than every computable function as $d \to \infty$, so determining exact values for $d = 4, 5, \dots$ probes the transition from tame small-$d$ algebraic geometry to full computational universality.
+\end{problem}
+
+% ============================================================================
+\section{Lean 4 Formalization Audit and Theorem--Declaration Mapping}
+\label{sec:audit}
+% ============================================================================
+
+\subsection{Verification Methodology and Unified Repository Audit}
+
+Every theorem in this paper bearing a \texttt{Module.declaration} reference has been formally verified in Lean~4 (\texttt{v4.37.0} with Mathlib \texttt{v4.37.0}) inside the unified \texttt{PU2} repository, which houses both the small-dimension cutoff results of this paper and the undecidability/decidable-boundary results of Companion Paper~1~\cite{CompanionP1}. Two deliberate engineering principles ensure the trustworthiness of the machine-checked proofs:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \textbf{Pure-Kernel Certification (Zero \texttt{native\_decide}):} All concrete witness certifications---including the graded multiplication matrices and noncommutative Gr\"obner bases in \leanmod{QutritCert} and \leanmod{QuquartCert}, the cubic-strata certificates in \leanmod{QutritRank4CubicStrata} and \leanmod{QutritRank4SplitWitness}, the three $g_3=9$ cutoff-$12$ witnesses in \leanmod{QutritRank3HighG3}, and all 17 overlapping-window strip stages in \leanmod{Qutrit2DRecord18}---are discharged strictly inside the Lean~4 kernel via algebraic lemmas or \texttt{decide +kernel}, avoiding any reliance on the unverified code generator (\texttt{Lean.ofReduceBool} / \texttt{Lean.trustCompiler}).
+  \item \textbf{Canonical Definitions and Zero-Compromise Axiom Audit:} Every public theorem is stated directly in terms of the canonical predicates \leandecl{TwoQuditOp}, \leandecl{opKerQ}, \leandecl{rowSpaceQ}, \leandecl{GroundSpace1DOpenQ}, \leandecl{IsFF1DOpenQ}, \leandecl{IsFF1DPeriodicQ}, \leandecl{IsFF2DOpenQ}, \leandecl{IsFF2DPeriodicQ}, \leandecl{QuadAlg}, \texttt{Matrix.PosSemidef}, and \texttt{IsLeast}. A unified audit across the entire project verified:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Scale and Reachability:} \textbf{440} \texttt{.lean} files (\texttt{PU2.lean} plus \textbf{439} modules under \texttt{PU2/}), totaling \textbf{206{,}766} lines, with 439/439 modules transitively reachable from \texttt{PU2.lean} (0 orphans).
+    \item \textbf{Clean Build:} \texttt{lake build --log-level=error PU2} succeeds with exit code $0$ across \textbf{8{,}295} Lake jobs; fresh \texttt{lake env lean PU2.lean} and \texttt{lake env lean} on \leanmod{QutritRank3Exact14} emit $0$ bytes of warnings or errors.
+    \item \textbf{Zero Forbidden Tokens:} Comment-stripped scanning across all 440 files confirms $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{sorryAx}.
+    \item \textbf{Axiom Cleanliness:} Unified \texttt{Lean.collectAxioms} auditing across all \textbf{20{,}232} non-internal declarations (including \textbf{9{,}503} \texttt{theorem}/\texttt{lemma} declarations) found \textbf{bad $= 0$}: every declaration depends strictly on the three standard Lean/Mathlib foundations \texttt{[propext, Classical.choice, Quot.sound]}.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Complete Theorem \texorpdfstring{$\leftrightarrow$}{<->} Lean 4 Declaration Mapping}
+
+Table~\ref{tab:lean-map} provides a 1-to-1 correspondence between the mathematical theorems of this paper and their exact Lean~4 declarations (100\% verified against the repository by \texttt{verify\_paper\_lean\_refs.py}).
+
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{7.1cm} @{}}
+\caption{One-to-one mapping between main results in Paper~2 and verified Lean~4 declarations in \texttt{PU2}.}
+\label{tab:lean-map} \\
+\toprule
+\textbf{Section / Thm} & \textbf{Mathematical Statement} & \textbf{Verified Lean 4 Declaration(s)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Section / Thm} & \textbf{Mathematical Statement} & \textbf{Verified Lean 4 Declaration(s)} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize\itshape Continued on next page} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+Sec.~\ref{sec:prelims} / Thm.~\ref{thm:quadalg-duality} & Exact duality $\dim \G_L(h) = \dim (A_h)_L$ and FF equivalence & \leanref{QuadAlg}{finrank\_groundSpace1DOpenQ\_eq\_finrank\_quadAlg}, \leanref{QuadAlg}{isFF1DOpenQ\_iff\_finrank\_quadAlg\_pos} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:prelims} / Prop.~\ref{prop:deg3-koszul-submult} & Degree-$3$ Koszul duality $g_3 + 2dr = d^3 + g_3(h^!)$ and submultiplicativity $g_{a+b} \le g_a g_b$ & \leanref{QutritRank4Theory}{finrank\_g3\_add\_two\_mul\_rank\_eq\_cube\_add\_dual}, \leanref{QutritRank4Theory}{finrank\_groundSpace1DOpenQ\_add\_le} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:prelims} & Golod--Shafarevich ($4r \le d^2$), superadditivity, open monotonicity, classical diagonal $= d+1$ & \leanref{QuadAlg}{golod\_shafarevich\_1d\_open\_ff}, \leanref{QuadAlg}{superadditivity\_1d\_open}, \leanref{QuditBasic}{isFF1DOpenQ\_mono}, \leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:qubits} / Thm.~\ref{thm:qubits} & Exact qubit cutoffs: 1D open $= 4$, 2D open $= 4$, 1D per $= 3$, 2D per $= 3$ (anisotropic) & \leanref{Cutoffs}{cutoff\_1d\_open\_upper}, \leanref{Cutoffs}{cutoff\_1d\_open\_sharp}, \leanref{Cutoffs}{cutoff\_2d\_open\_upper}, \leanref{Cutoffs}{cutoff\_2d\_open\_sharp}, \leanref{Cutoffs}{cutoff\_1d\_periodic\_upper}, \leanref{Cutoffs}{cutoff\_1d\_periodic\_sharp}, \leanref{Cutoffs}{cutoff\_2d\_periodic\_upper}, \leanref{Cutoffs}{cutoff\_2d\_periodic\_sharp} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:qubits} / Prop.~\ref{prop:ccdjz}, \ref{prop:five-shapes} & Self-contained CCDJZ Thms~1--2, 5-shape M\"obius classification, product-relation cutoffs & \leanref{CCDJZ}{ccdjz\_thm1}, \leanref{CCDJZ}{exists\_monomerDimerSupport}, \leanref{SixTypes}{classify\_prodRel}, \leanref{SixTypes}{mobiusEquiv\_eq\_refl\_of\_three\_fixed}, \leanref{ProductCutoffs}{prod\_2D\_open\_cutoff}, \leanref{ProductCutoffs}{prod\_2D\_periodic\_cutoff} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:universal} / Thm.~\ref{thm:low-rank} & Low-rank ($r < d$) global product state across all 4 geometries; anisotropic $r_H+r_V < d$; sharp at $r=d$ & \leanref{LowRankProduct}{low\_rowRank\_ff\_all\_geometries}, \leanref{LowRankProduct}{low\_rank\_2d\_anisotropic\_ff}, \leanref{LowRankProduct}{low\_rank\_product\_sharp} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:universal} / Thm.~\ref{thm:plateaus} & Universal dim-$1$, twisted-associative, decoupled Zariski, and NC Macaulay dim-$2$ plateaus & \leanref{QutritRankUpper}{dim\_groundSpace\_eq\_one\_plateau\_ff}, \leanref{UniversalDim2}{two\_step\_twisted\_assoc\_plateau}, \leanref{QutritRank5}{zariski\_two\_step\_plateau}, \leanref{UniversalDim2}{dim\_groundSpace\_eq\_two\_two\_step\_plateau} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:universal} / Thm.~\ref{thm:dimK-le-3} & Universal exact $\dim K \in \{0,1,2,3\}$ cutoffs (open $2,3,4,5$; periodic $2,3,3,4$) for all $d \ge 3$ & \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_zero}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_le\_one}, \leanref{QutritRankUpper}{cutoff\_1d\_open\_dimK\_le\_two}, \leanref{UniversalDim3And2D}{cutoff\_1d\_open\_dimK\_three\_exact}, \leanref{UniversalDim3And2D}{cutoff\_1d\_periodic\_dimK\_three\_exact} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:universal} / Thm.~\ref{thm:2d-collapse} & 2D low-dim cutoff collapse ($\dim K_H, K_V \le 1 \mapsto 2$; $\dim K_H \le 1 \mapsto 3$; $\dim K_H, K_V \le 2 \mapsto 3 < 4$) & \leanref{UniversalDim3And2D}{cutoff\_2d\_dimK\_one\_both\_exact}, \leanref{UniversalDim3And2D}{cutoff\_2d\_open\_dimKH\_one\_arbV\_exact}, \leanref{UniversalDim3And2D}{cutoff\_2d\_open\_dimK\_two\_exact}, \leanref{UniversalDim3And2D}{cutoff\_2d\_periodic\_dimK\_two\_exact} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:universal} / Prop.~\ref{prop:qutrit-universal} & Universal qutrit singular row space, Segre self-projection, $(p,q)$ sub-kernel cascades & \leanref{QutritRank4Theory}{qutrit\_singular\_rowSpace\_ff\_all\_geometries}, \leanref{QutritRank4Theory}{segre\_self\_proj\_ff}, \leanref{QutritRank4Theory}{subKernelPQ\_dim\_le\_four\_ff} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank5} / Thm.~\ref{thm:rank5-open} & Exact qutrit rank-$5$ 1D open cutoff $= 6$ ($4\times 3$ compression, $\so_3$, Hessenberg NF1/NF2) & \leanref{QutritRank5Exact}{qutrit\_rank\_five\_1d\_open\_cutoff\_exact}, \leanref{QutritRank5Complete}{bounded\_rank2\_mat43\_compression}, \leanref{QutritRank5Complete}{qutrit\_dimK\_four\_g3\_three\_complete\_ff}, \leanref{QutritNewBounds}{qutrit\_rank\_five\_1d\_open\_lower\_6} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank5} / Thm.~\ref{thm:rank5-periodic} & Unconditional rank-$5$ periodic-to-open cutoff $= 5$ (Branch 4B) and sharp open-failing witness & \leanref{QutritRank5PeriodicExact}{qutrit\_rank\_five\_1d\_periodic\_cutoff\_upper}, \leanref{QutritRank5PeriodicExact}{qutrit\_rank\_five\_1d\_periodic\_of\_rank}, \leanref{QutritRank5PeriodicSharp}{qutrit\_rank\_five\_1d\_periodic\_sharp\_witness} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank4} / Thm.~\ref{thm:rank4-exact} & Exact qutrit rank-$4$ 1D open cutoff $= 8$, all 5 cubic strata ($3..6,\ge 7 \mapsto 6,7,8,8,\infty$), $\omega$-Koszul $M_4(\C)$ trichotomy & \leanref{QutritRank4Exact8}{qutrit\_rank\_four\_1d\_open\_cutoff\_exact}, \leanref{QutritRank4Exact8}{qutrit\_rank\_four\_1d\_open\_least\_psd}, \leanref{QutritRank4CubicStrata}{qutrit\_rank\_four\_cubic\_strata\_exact}, \leanref{QutritRank4EdgeAndG3Ge7}{EdgeRank.edge\_inequality}, \leanref{QutritRank4TheoryPart2}{qutrit\_rank\_four\_g3\_seven\_min\_period\_six\_entangled\_mps} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank4} / Thm.~\ref{thm:rank4-skew}, Prop.~\ref{prop:split-witness} & Exact alternating/skew rank-$4$ cutoff $= 6$ and pure-kernel split quartic H4 counterexample & \leanref{QutritRank4SkewH3}{qutrit\_rank\_four\_skew\_1d\_open\_cutoff\_exact}, \leanref{QutritRank4SkewH3}{qutrit\_rank\_four\_skew\_1d\_open\_least\_psd}, \leanref{QutritRank4SplitWitness}{qutrit\_rank\_four\_split\_quartic\_witness} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank4} / Thm.~\ref{thm:rank4-cyc} & Cyclotomic rank-$4$ odd-ring holonomy, periodic $\ge 7$, quantum non-divisibility & \leanref{Qutrit2DAndPeriodic}{isFF1DPeriodicQ\_hQutritRank4Cyc\_odd\_iff}, \leanref{Qutrit2DAndPeriodic}{qutrit\_rank\_four\_1d\_periodic\_lower\_7}, \leanref{Qutrit2DAndPeriodic}{qutrit\_rank\_four\_periodic\_non\_divisibility} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank3} / Thm.~\ref{thm:rank3-dichotomy}, \ref{thm:M-S-T} & Rank-$3$ finite dichotomy ($g_3 \in \{9,10\}$), $g_3 \ge 11$ FF, Theorems M, S, T, moving boundary, 12A/B/C & \leanref{QutritRank3HighG3}{qutrit\_rank\_three\_finite\_dichotomy}, \leanref{QutritRank3HighG3}{qutrit\_rank\_three\_three\_integer\_examples}, \leanref{QutritRank3MovingPlanes}{qutrit\_rank\_three\_move}, \leanref{QutritRank3TheoremM}{qutrit\_rank\_three\_theorem\_M}, \leanref{QutritRank3ThmS}{qutrit\_rank\_three\_theorem\_S}, \leanref{QutritRank3MoveAndThmS}{qutrit\_rank\_three\_theorem\_T} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank3} / Thm.~\ref{thm:g9-closure} & Complete $g_3 = 9$ closure (cutoff $\le 14$; positive-height $\le 12$; square-free $\le 14$) & \leanref{QutritRank3G9Main}{qutrit\_rank\_three\_g3\_nine\_cutoff\_fourteen}, \leanref{QutritRank3G9Main}{qutrit\_rank\_three\_g3\_nine\_positive\_height\_cutoff\_twelve}, \leanref{QutritRank3G9Main}{qutrit\_rank\_three\_no\_square\_cutoff\_fourteen} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank3} / Thm.~\ref{thm:g10-branched}--\ref{thm:thm-D} & Complete $g_3 = 10$ branched closure (84 mod.), Theorem~C (23 mod.), Theorem~D (27 mod.) & \leanref{QutritRank3G10BranchedMain}{QR3.G10.branched\_cutoff\_fourteen}, \leanref{QutritRank3G10BranchedMain}{QR3.G10.abc\_remaining}, \leanref{QutritRank3G10Transition}{QR3.G10.theorem\_C}, \leanref{QutritRank3G10NoPlaneMain}{qutrit\_rank\_three\_g3\_ten\_no\_plane\_secant\_bound} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:rank3} / Thm.~\ref{thm:qutrit-grand-slam} & \textbf{Grand Slam:} Unconditional $\Lmin^{\mathrm{1D,open}}(3) = 14$ across all 10 ranks \& 3-gen.\ \leandecl{QuadAlg} nilpotency $= 14$ & \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_exact\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_1d\_open\_psd\_cutoff\_isLeast\_14}, \leanref{QutritRank3Exact14}{qutrit\_quadAlg\_nilpotency\_cutoff\_exact\_14}, \leanref{QutritBounds}{qutrit\_1d\_open\_lower\_14} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:2d-record} / Thm.~\ref{thm:2d-record-18} & \textbf{2D Separation:} Genuinely 2D anisotropic rank-$(2,1)$ qutrit PSD witness $\ge 18 > 14$ & \leanref{Qutrit2DRecord18}{qutrit\_2d\_open\_cutoff\_ge\_18\_genuinely\_2d}, \leanref{Qutrit2DRecord18}{Record18.no\_square18} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:sym-and-records} / Thm.~\ref{thm:segre}, \ref{thm:su2-aklt} & Universal Segre rank-$1$ ($r \le 2d-2$), reflection-symmetric qutrits, exact $\SU(2)$ spin-$1$ ($=4$) \& AKLT Pauli TI-MPS & \leanref{ReflectionAndSegre}{exists\_rankOne\_of\_rowRank\_le}, \leanref{ReflectionAndSegrePart2}{refSym\_qutrit\_all\_ranks\_solution}, \leanref{ReflectionAndSegrePart2}{refSym\_qutrit\_r5\_witness\_lower\_5}, \leanref{ReflectionAndSegrePart2}{su2\_spin1\_1d\_open\_cutoff\_exact}, \leanref{ReflectionAndSegrePart2}{aklt\_pauli\_ti\_mps\_ff} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:sym-and-records} / Table~\ref{tab:small-d-records} & Certified small-$d$ records ($d=3$ per $\ge 11$, $d=4$ open $\ge 17$, $d=5..15$ open/per/2D) & \leanref{QutritBounds}{qutrit\_1d\_periodic\_lower\_11}, \leanref{QuquartBounds}{ququart\_1d\_open\_lower\_17}, \leanref{QuadSuperlinear}{qudit\_1d\_open\_quadratic\_lower}, \leanref{BonusScaling}{qudit\_1d\_periodic\_d8\_ge\_29}, \leanref{BonusScaling}{qudit\_1d\_periodic\_d12\_ge\_71}, \leanref{Wave4RecordsPart2}{diag\_2d\_periodic\_small\_d\_records} \\
+\end{longtable}
+
+{\small
+\bibliographystyle{alpha}
+\bibliography{refs}
+}
+
+\end{document}

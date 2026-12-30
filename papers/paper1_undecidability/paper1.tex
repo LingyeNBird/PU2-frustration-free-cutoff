@@ -1,0 +1,1241 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,decorations.pathreplacing}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% Line-breaking monospace macros for automated Lean 4 reference auditing
+\ExplSyntaxOn
+\cs_new_protected:Npn \pu_lean_fmt:n #1
+  {
+    \group_begin:
+    \normalfont\ttfamily\footnotesize
+    \tl_set:Nn \l_tmpa_tl { #1 }
+    \regex_replace_all:nnN { \c{_} } { \c{textunderscore}\c{allowbreak} } \l_tmpa_tl
+    \regex_replace_all:nnN { \. } { .\c{allowbreak} } \l_tmpa_tl
+    \regex_replace_all:nnN { \c{.} } { .\c{allowbreak} } \l_tmpa_tl
+    \regex_replace_all:nnN { ([a-z])([A-Z][a-z]) } { \1\c{allowbreak}\2 } \l_tmpa_tl
+    \regex_replace_all:nnN { ([A-Z])([A-Z][a-z]) } { \1\c{allowbreak}\2 } \l_tmpa_tl
+    \tl_use:N \l_tmpa_tl
+    \group_end:
+  }
+\NewDocumentCommand{\leanmod}{m}{\pu_lean_fmt:n {#1}}
+\NewDocumentCommand{\leandecl}{m}{\pu_lean_fmt:n {#1}}
+\NewDocumentCommand{\leanref}{mm}{\pu_lean_fmt:n {#1}{\normalfont\ttfamily\footnotesize.\allowbreak}\pu_lean_fmt:n {#2}}
+\ExplSyntaxOff
+
+% Typography and float placement tuning
+\emergencystretch=2.0em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Theorem environments
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom mathematical notation
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Ack}{\operatorname{Ack}}
+\newcommand{\tower}{\operatorname{tower}}
+\newcommand{\towerStep}{\operatorname{towerStep}}
+\newcommand{\Lmin}{L_{\min}}
+\newcommand{\FFopen}{\mathrm{FF}^{\mathrm{1D,open}}}
+\newcommand{\FFper}{\mathrm{FF}^{\mathrm{1D,per}}}
+\newcommand{\FFtwoopen}{\mathrm{FF}^{\mathrm{2D,open}}}
+\newcommand{\FFtwoper}{\mathrm{FF}^{\mathrm{2D,per}}}
+
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+
+\title{\Large\bfseries Undecidability, Uncomputable Cutoffs, and Decidable Boundaries\\
+for Translation-Invariant Frustration-Freeness}
+
+% Author placeholder -- replace with individual author names as desired for submission
+\author{PU2 Formalization Project}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A translation-invariant nearest-neighbor quantum spin Hamiltonian $H_L$ with positive-semidefinite local interaction $h \succeq 0$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ is \emph{frustration-free} if its ground space is the simultaneous kernel of all local terms. Shiraishi (\texttt{arXiv:2611.07337}) recently proved nonconstructively that for every fixed local dimension $d$, there exists a Hamiltonian-independent finite-size cutoff $L_{\min}(d)$ beyond which frustration-freeness persists to all larger lattices, while showing that the two-dimensional cutoff is uncomputable via commuting Wang tiles. Open Quantum Problem \texttt{PU2} asks whether the analogous one-dimensional open and periodic cutoffs are computable in $d$, and whether uniform one-dimensional translation-invariant frustration-freeness is algorithmically decidable.
+
+We resolve \texttt{PU2} Target~2 in the negative and map the sharp boundary between undecidability and decidability across lattice geometry, symmetry, interaction rank, and classicality. All results are completely formalized and kernel-verified in Lean~4 (zero \texttt{sorry}, zero custom axioms):
+\begin{enumerate}[itemsep=1pt,topsep=3pt]
+  \item \textbf{Uncomputability, undecidability, and non-recognizability without boundary terms.} Compiling a universal register scanner into a self-simulating 64-site parameterized ROM encoded in dense integer PSD matrices of dimension $d(e)=448(\mathrm{reserve}+e)^4$, we prove that no total computable function $f:\mathbb{N}\to\mathbb{N}$ (no monotonicity assumed) bounds the frustration-freeness cutoff in any of the four geometries (1D/2D open and periodic) or the nilpotency index of graded quadratic algebras $T(\mathbb{C}^d)/\langle R\rangle$ over $\mathbb{C}$. Uniform all-length 1D open frustration-freeness on dense integer PSD inputs is undecidable (even for partial recursive Boolean deciders on the PSD promise) and not recursively enumerable.
+  \item \textbf{Zero forbidden bigrams.} An explicit signed-matching lift converts any signed presentation of dimension $d$ to a real half-rank orthogonal projector $H=\frac{1}{2}(I-U)$ ($\rank H = d'^2/2$, $d'=32d+16$) with \emph{no forbidden computational bigrams} and exact open cutoff $2m+2$, and (via our seam lift) any positive PSD presentation ($m\ge 2$) to a periodic half-rank projector ($d'=96d+80$) failing first at $2m+2$, proving 1D open and periodic cutoffs remain uncomputable without monomial constraints.
+  \item \textbf{Constructive fast-growing hierarchy and 1D no-go traps.} A higher-order wall-lift endomorphism gives explicit Péter--Ackermann and Wainer bounds across all four geometries and quadratic algebras, alongside genuinely two-dimensional ($h_V\ne 0$) tetration towers and two sharp 1D structural no-go theorems.
+  \item \textbf{Sharp decidable boundaries.} Undecidability collapses to explicit cutoffs under four independent mechanisms: (i)~\emph{involutive Yang--Baxter} interactions ($Y^2=I$, no unitarity needed) have exact 1D open cutoff $d+1$ via a non-unitary positive-definite metric and finite Hankel positivity (with a $d=3$ Newton counterexample); (ii)~\emph{bosonic}, \emph{fermionic}, and \emph{hardcore anyonic} interactions obey exact $d+1$ (1D) and $\lceil\sqrt{d+1}\rceil$ (2D), while $q$-bosonic interactions fail at $d=2$; (iii)~\emph{low-rank} ($r<d$), \emph{reflection-symmetric Segre} ($r\le 2d-2$), and \emph{Universal Quantum Shearer} ($4r\le d^2$ in 1D periodic; $12r\le d^2$ in 2D) guarantee global ground states; and (iv)~\emph{classical diagonal} 1D periodic interactions always fail first at a prime and obey a sub-quadratic upper bound $O(d^{3/2}\sqrt{\log d})$.
+\end{enumerate}
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ==============================================================================
+
+\subsection{Background: Frustration-Freeness Cutoffs and Open Problem \texttt{PU2}}
+
+A central question in quantum many-body physics and quantum complexity theory is how global properties of a translation-invariant local Hamiltonian in the thermodynamic limit relate to its behavior on finite volumes. Following the landmark proofs that the spectral gap problem is algorithmically undecidable in two dimensions~\cite{cubitt2015nature,cubitt2022fmpi} and even in one dimension~\cite{bausch2020prx}, and the QMA$_{\mathrm{EXP}}$-completeness of finite translation-invariant spin chains~\cite{gottesman2013toc,bausch2017ahp}, attention has turned to the most elementary zero-energy feasibility question: \emph{frustration-freeness}.
+
+Consider a translation-invariant nearest-neighbor Hamiltonian on a finite lattice $\Lambda_L$ of local Hilbert space dimension $d$, with local positive-semidefinite interaction $h \succeq 0$ acting on $\C^d \otimes \C^d$ (or a pair $(h_H,h_V)$ of horizontal and vertical interactions on a two-dimensional $L\times L$ lattice). The Hamiltonian $H_{\Lambda_L} = \sum_{e \in E(\Lambda_L)} h_e$ is \emph{frustration-free} if $\ker H_{\Lambda_L} \neq \{0\}$; by positive semidefiniteness, this holds if and only if there exists a nonzero state $\psi \in (\C^d)^{\otimes V(\Lambda_L)}$ annihilated simultaneously by every local bond term $h_e$. On open chains and open squares, frustration-freeness is downward monotone in $L$: if $H_{\Lambda_L}$ is frustration-free, then any sub-block of size $L' \le L$ is also frustration-free. On periodic rings and tori ($L \ge 2$), monotonicity can fail---an interaction may be frustrated at $L=5$ yet frustration-free at $L=6$---so thermodynamic frustration-freeness means survival at every $L \ge 2$.
+
+In November 2026, Shiraishi~\cite{shiraishi2026pu2} proved a remarkable nonconstructive finiteness phenomenon: for every fixed local dimension $d$, there exists a Hamiltonian-independent finite-size threshold $L_{\min}(d) < \infty$ such that any translation-invariant nearest-neighbor interaction on open $L \times L$ squares (or open 1D chains) that is frustration-free at size $L_{\min}(d)$ is necessarily frustration-free at \emph{every} size $L \ge 1$. For interactions with algebraic matrix entries, testing frustration-freeness at any fixed size $L$ is decidable, so at any \emph{fixed} dimension $d$, frustration-freeness is in principle decidable by a finite-volume test! Yet for two-dimensional open squares, classical Wang-tile undecidability~\cite{berger1966domino,robinson1971invent,jeandel2021aic} embedded into commuting diagonal projectors implies that $L_{\min}^{\mathrm{2D,open}}(d)$ grows faster than every computable function of $d$.
+
+This striking coexistence of fixed-$d$ decidability and two-dimensional uncomputability motivated Open Quantum Problem \texttt{PU2} (originally \texttt{P20}), which poses two sharp targets:
+\begin{itemize}
+  \item \textbf{Target 1 (Small local dimensions):} Determine explicit upper and lower bounds for $L_{\min}(d)$ at small dimensions $d=2,3,4,\dots$, keeping open and periodic boundaries separate.
+  \item \textbf{Target 2 (One-dimensional computability and uniform decidability):} Determine whether the one-dimensional open and periodic frustration-freeness cutoffs $L_{\min}^{\mathrm{1D,open}}(d)$ and $L_{\min}^{\mathrm{1D,per}}(d)$ are computable functions of $d$, and whether uniform one-dimensional translation-invariant frustration-freeness (with $d$ varying as part of the input, and with \emph{no boundary terms}) is algorithmically decidable.
+\end{itemize}
+As noted in the problem formulation, finite-system tractability at small dimension---such as Bravyi's polynomial-time algorithm for Quantum 2-SAT~\cite{bravyi2011q2sat}, its linear-time refinement~\cite{arad2018toc}, the one- and two-qubit product ground-state structure of Chen--Chen--Duan--Ji--Zeng~\cite{chen2011ccdjz}, and the spectral-gap characterization of frustration-free qubit chains~\cite{bravyi2015jmp}---does not by itself furnish a Hamiltonian-independent cutoff across all lattice sizes. Likewise, classical diagonal constraints in one dimension are completely elementary: an open classical spin chain of local dimension $d$ has exact cutoff $d+1$ (simply by pigeonhole on directed paths in a $d$-vertex graph), and periodic classical rings obey polynomial upper bounds. Thus, in stark contrast to two dimensions---where classical Wang tiles already suffice for uncomputability---any one-dimensional undecidability or superlinear cutoff growth must be a \emph{genuinely quantum (non-commuting)} phenomenon.
+
+This paper is the first in a two-paper series that completely resolves both targets of \texttt{PU2} with full machine-checked formalization in Lean~4~\cite{demoura2021lean4,mathlib2020cpp}. While our companion paper~\cite{pu2companion2026} solves Target~1---establishing all four exact qubit cutoffs ($L_{\min}^{\mathrm{1D,open}}(2)=L_{\min}^{\mathrm{2D,open}}(2)=4$, $L_{\min}^{\mathrm{1D,per}}(2)=L_{\min}^{\mathrm{2D,per}}(2)=3$), proving the unconditional all-10-ranks exact qutrit 1D open cutoff $L_{\min}^{\mathrm{1D,open}}(3)=14$ (equivalently, the exact degree-14 nilpotency cutoff for all 3-generator complex quadratic algebras), and exhibiting a genuinely two-dimensional anisotropic qutrit PSD pair reaching $18 \times 18 > 14$---the present paper solves \textbf{Target~2 in full} and maps the exact mathematical landscape separating undecidable quantum spin systems from sharp, decidable, polynomial-cutoff regimes.
+
+\subsection{Overview of Main Results}
+
+Our findings reveal a dramatic structural landscape summarized in \Cref{tab:master-overview} and visualized in the proof-architecture diagram of \Cref{fig:architecture}. Every theorem stated in this paper is backed by a verified Lean~4 theorem in the repository \texttt{PU2}; exact module and declaration links are provided throughout and collected in \Cref{sec:lean-audit}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of classical diagonal versus general quantum PSD frustration-freeness cutoffs across all four translation-invariant lattice geometries, quadratic algebras, zero-forbidden-bigram projectors, and decidable boundary classes. All bounds and separations below are formally proved in Lean~4.}
+\label{tab:master-overview}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}%
+  >{\raggedright\arraybackslash}p{2.9cm}%
+  >{\raggedright\arraybackslash}p{4.0cm}%
+  >{\raggedright\arraybackslash}p{4.9cm}%
+  >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+\textbf{Class / Geometry} & \textbf{Classical Diagonal Scaling} & \textbf{General Quantum PSD Scaling} & \textbf{Key Mechanism} \\
+\midrule
+\textbf{1D Open Chain} &
+Exact $= d+1$ ($\forall d \ge 1$) &
+\textbf{Uncomputable} (Busy Beaver), undecidable \& non-RE (integer PSD); explicit Ackermann \& tetration &
+64-site self-simulating ROM; \leandecl{Sim.reduction} \\
+\textbf{1D Periodic Ring} ($L \ge 2$) &
+Always prime; exact $d=2..12$; universal $\le O(d^{3/2}\sqrt{\log d}) \le \max(3,d^2-d-1)$ &
+\textbf{Uncomputable} (exact $m+1$ via \leandecl{seamLiftOp}); explicit Ackermann \& $\Omega(d^2\log d)$ with open sep. &
+Black-box $3d+2$ seam lift vs.\ prime-sum SCC bound \\
+\textbf{2D Open Square} &
+Linear Wang $=2d-3$ ($d\ge 4$); explicit $2^{\lfloor d/4\rfloor}+1$; tetration $>\tower(t+2)$ ($d\ge 8^{t+1}$) &
+\textbf{Uncomputable} (linked to 1D with $h_V=0$); genuinely-2D ($h_V\ne 0$) tetration \& $d=3$ record $\ge 18$~\cite{pu2companion2026} &
+2D zero-$h_V$ lift; \texttt{Ruler2D} binary counter \\
+\textbf{2D Periodic Torus} ($L \ge 2$) &
+Small-$d$ records ($3\to 5$, $4\to 7$, $5\to 7$, $6\to 11$); tetration ($d\ge 13\cdot 16^{t+1}$, $h_V\ne 0$) &
+\textbf{Uncomputable} (linked via \leandecl{seamLiftOp}); genuinely-2D ($h_V\ne 0$) tetration with $\forall L$ 2D open FF &
+Torus flexible ruler + seam/zero-$h_V$ lifts \\
+\midrule
+\textbf{Quadratic Algebras} $T(\C^d)/\langle R\rangle$ &
+Monomial ideals: exact nilpotency $\le d+1$ &
+\textbf{Uncomputable} nilpotency index over $\C$; explicit Ackermann \& tetration &
+Exact duality $\dim\calG_L^{\mathrm{open}}=\dim A_L$ \\
+\textbf{Zero-Forbidden-Bigram Projectors} &
+Trivial (no banned bigrams $\implies$ always FF) &
+\textbf{Uncomputable} 1D open ($32d+16$) \& periodic ($96d+80$) cutoffs, half-rank $h^2=h$ &
+2-site selector blocks + signed $W$-interference \\
+\midrule
+\textbf{Involutive Yang--Baxter} ($Y^2=I$) &
+Set-theoretic involutive solutions: $\le d+1$ &
+\textbf{Exact $= d+1$} (1D open, NO unitarity/Hermiticity needed); sharp via $-S$ &
+Non-unitary $H_k\succ 0$ + finite Hankel positivity \\
+\textbf{Symmetry Sectors} &
+Symmetric graphs: $\le d+1$ &
+Bosonic / Fermionic / Hardcore Anyonic: \textbf{exact $d+1$} (1D), $\lceil\sqrt{d+1}\rceil$ (2D); $q$-bosonic fails at $d=2$ &
+Regular sequences / swap bubbling / Slater det. \\
+\textbf{Low Rank \& Shearer} &
+Sparse forbidden pairs &
+$r<d$: global product state; ref.-sym.\ $r\le 2d-2$: checkerboard; $4r\le d^2$ (1D per.) \& $12r\le d^2$ (2D): always FF &
+Nullstellensatz, Segre counting, matching poly. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We highlight the four main pillars of the paper:
+
+\paragraph{Pillar I: Uncomputability, Undecidability, and Non-Recognizability in 1D (and 2D) Without Boundary Terms (\Cref{sec:undecidable}).}
+Answering \texttt{PU2} Target~2 completely in the negative, we construct a single fixed finite-control register scanner compiled from Mathlib's universal partial-recursive evaluator and embedded into a self-simulating 64-site nearest-neighbor local interaction family with \emph{no boundary terms}. On input $e \in \N$, the physical interaction $h_e$ is an explicit integer positive-semidefinite Gram matrix on local dimension $d(e) = 448(\mathrm{reserve}+e)^4$. If the scanner never halts on $e$, $h_e$ is frustration-free on every open chain of length $L \ge 1$; if it halts first at step $T$, then $h_e$ is frustration-free if and only if $L < m(T)$, where
+\begin{equation}\label{eq:intro-exact-cutoff}
+  m(T) \;=\; 1 + 64^T + 254\,\frac{64^T - 1}{63}.
+\end{equation}
+Composing with our black-box open-to-periodic seam lift (\leandecl{seamLiftOp}, dimension $3d+2$, exact periodic cutoff $m(T)+1$ for $L \ge 2$) and zero-vertical-interaction square lifts yields simultaneous domination of \emph{every} total computable function $f:\N\to\N$---with \emph{no monotonicity assumption on $f$}---across all four geometries and for graded quadratic algebra nilpotency over $\C$:
+\begin{itemize}
+  \item \textbf{1D Open \& Integer PSD} (\leanref{OneDUndecidableMain}{oneD\_open\_cutoff\_uncomputable\_integer}, \leandecl{oneD\_open\_cutoff\_uncomputable}): for every computable $f$, there exist $d>0$, an integer PSD interaction $h \in M_{d^2}(\Z)$, and $M \ge 2$ with $f(d) < M$ such that $\mathrm{IsFF1DOpenQ}(h,L) \iff L < M$.
+  \item \textbf{1D Periodic} (\leanref{OneDUndecidableMain}{oneD\_periodic\_cutoff\_uncomputable\_exact}): exact survival on $2 \le L < M$ and frustration for all $L \ge M$, with $f(d) < M$.
+  \item \textbf{2D Open \& Periodic} (\leanref{OneDUndecidableMain}{twoD\_linked\_cutoffs}, \leandecl{twoD\_open\_and\_periodic\_cutoff\_uncomputable}): linked uncomputable cutoffs $M$ (open) and $M+1$ (periodic) using $h_V=0$; genuinely-2D ($h_V\ne 0$) non-elementary towers are proved separately in \Cref{sec:hierarchy}.
+  \item \textbf{Quadratic Algebra Nilpotency} (\leanref{OneDUndecidableMain}{quadAlg\_nilpotency\_uncomputable\_exact}): for every computable $f$, there exist $d$, a quadratic relation subspace $R \le \C^d\otimes\C^d$, and $M \ge 2$ with $f(d) < M$ such that $(T(\C^d)/\langle R\rangle)_n = 0 \iff n \ge M$. This sharpens classic undecidability results on Hilbert series of graded algebras~\cite{anick1985annals} directly to finite-dimensionality / nilpotency of homogeneous \emph{quadratic} algebras over $\C$.
+  \item \textbf{Undecidability and Non-Recognizability on Promised PSD Inputs:} There is a primitive-recursive many-one reduction $F$ from the complement of the halting problem to dense integer PSD tables \leandecl{Sim\.Dense} (\leanref{OneDUndecidableDecision}{Sim\.reduction}). Consequently, uniform all-length 1D open frustration-freeness is neither computable nor recursively enumerable, and no partial recursive Boolean algorithm can decide it even when restricted strictly to valid PSD inputs (and allowed arbitrary divergence or arbitrary output off the promise; \leanref{OneDUndecidableMain}{oneD\_open\_ff\_undecidable}, \leandecl{oneD\_open\_ff\_undecidable\_on\_psd}, \leandecl{oneD\_open\_ff\_not\_recognizable}).
+\end{itemize}
+\begin{remark}[Contemporary work and independent formalization]
+The hierarchical block-ownership and normalization paradigm for positive one-dimensional spin-chain undecidability also appeared contemporaneously in an independent preprint by E.\ Ercan (December 2026). Our Lean~4 formalization in \leanmod{OneDUndecidableMain} (40 modules) develops a fully self-contained parameterized ROM compiler with strictly decreasing instruction addresses (eliminating any auxiliary fuel clock), proves the exact closed-form halting cutoff~\eqref{eq:intro-exact-cutoff} via matched 127-site rigid collars, establishes primitive-recursive dense integer PSD reductions on the exact promised domain, extends simultaneously to all four lattice geometries and quadratic algebras without monotonicity hypotheses, and achieves the strict zero-forbidden-bigram half-rank orthogonal projector strengthening below.
+\end{remark}
+
+\paragraph{Pillar II: Eliminating All Forbidden Bigrams via Half-Rank Orthogonal Projectors (\Cref{sec:signed-matching}).}
+Every classical tiling or positive rewriting construction relies heavily on \emph{forbidden bigrams}---monomial rows $|ab\rangle\langle ab|$ annihilating disallowed adjacent pairs. One might ask whether 1D undecidability collapses if every product-basis pair is locally permitted, i.e., if the interaction satisfies \leandecl{NoForbiddenBigram}: for every $(a,b) \in [d]^2$, there exists $v \in \ker h$ with $v_{a,b} = 1$ (equivalently, no computational basis vector lies in the row space of $h$).
+
+We prove that forbidding computational bigrams is \emph{not} essential. Our two-stage signed-matching functor (\leanmod{SignedMatchingLift}, 16 modules) transforms any signed presentation of dimension $d$ into an explicit real orthogonal projector $H = \frac{1}{2}(I - U)$ of exact half rank $\rank(H) = d'^2/2$ arising from a fixed-point-free signed involution $U$ on pairs, with $d' = 32d+16$ for open chains, and (when composed with \leandecl{seamLiftOp}) transforms any positive PSD presentation with finite open cutoff $m \ge 2$ into a periodic half-rank projector of dimension $d' = 96d+80$ surviving at $L=2,3$ and matching open length $\lfloor L/2\rfloor - 1$ for $L \ge 4$. Instead of banning illegal bigrams directly, illegal physical pairs convert into auxiliary pairs $W_0 W_0$ whose cyclic transport tags generate \emph{destructive interference} (negative closed walks) at all lengths $n \ge 4$. Both open and periodic cutoffs shift deterministically to $2m+2$, proving that 1D open and periodic frustration-freeness cutoffs remain \emph{uncomputable} even within the rigid class of half-rank orthogonal projectors having zero forbidden bigrams (\leanref{OneDUndecidableMain}{zero\_forbidden\_bigram\_1d\_cutoff\_uncomputable}).
+
+\paragraph{Pillar III: Constructive Ackermann / Wainer Hierarchy, Genuinely-2D Towers, and 1D No-Go Traps (\Cref{sec:hierarchy}).}
+Because diagonal uncomputability proofs are non-explicit about the smallest dimensions witnessing extreme growth, we also build an explicit constructive hierarchy of frustration-freeness lower bounds:
+\begin{itemize}
+  \item A higher-order endomorphism \leandecl{simLift} on wall-mask-preserving 2-local machines (\leanmod{AckermannCore}, \leanmod{OneDAckermann}, \leanmod{OneDAckermannPart2}) that promotes any monotone growth function $f(w) \ge 2$ to its iteration $w \mapsto f^{[w]}(1)$ at quadratic alphabet overhead ($|{\rm simLift}(M)| = 28|M|^2 + 57|M| + 23 \le 30|M|^2$ for $|M| \ge 30$). Self-iterating on our 306-state boustrophedon zipper (\leanmod{OneDTower}) yields explicit non-primitive-recursive Péter--Ackermann ($\Ack(k+3,n)+3$) and Wainer fast-growing bounds across all four geometries and quadratic algebras.
+  \item Genuinely two-dimensional ($h_V \neq 0$) non-elementary tetration towers in both 2D open squares ($d \ge 8^{t+1}$, \leanmod{SuperQuadraticAnd2D}) and 2D periodic tori ($d \ge 13 \cdot 16^{t+1}$ with simultaneous all-$L$ 2D open frustration-freeness, \leanmod{BonusScaling}), together with $\Omega(d^2\log d)$ cyclotomic 1D periodic lower bounds ($d=8 \ge 29$, $d=12 \ge 71$) and exact linear 2D open Wang families ($2d-3$).
+  \item Two sharp \emph{1D Frustration-Free No-Go Traps} (\leanref{AckermannCore}{static\_wall\_mask\_no\_long\_body\_run}, \leandecl{single\_head\_directional\_field\_cutoff\_bound}) explaining precisely why naive static wall-mask or single-head directional designs cannot grow beyond additive combinations of subsystem cutoffs.
+\end{itemize}
+
+\paragraph{Pillar IV: Sharp Decidable Boundaries (\Cref{sec:boundaries}).}
+Why does undecidability appear in unrestricted 1D spin chains yet vanish in familiar integrable, symmetric, low-rank, or classical models? We establish four sharp decidable boundaries:
+\begin{enumerate}
+  \item \textbf{Involutive Yang--Baxter interactions ($Y^2=I$, braid relation):} Without assuming unitarity or Hermiticity of $Y$, any interaction $h$ with $\ker h = \ker(Y-I)$ has exact 1D open cutoff $d+1$ (\leanref{InvolutiveYangBaxterCutoff}{involutive\_yang\_baxter\_cutoff\_upper}, \leanref{InvolutiveYangBaxter}{involutive\_yang\_baxter\_cutoff}, sharp via negative swap). The proof avoids representation-theoretic classification entirely by constructing an explicit positive-definite $S_n$-invariant metric $H_n \succ 0$, deducing finite Hankel positivity of cycle-trace moments via $b$ disjoint star-transposition copies, and isolating reciprocal roots of the Hilbert polynomial. An explicit $d=3$ Hermitian involution counterexample (\leanref{InvolutiveYangBaxter}{involutive\_newton\_counterexample}) with $G(t)=(1+t)^2(1+t+t^2)$ demonstrates that Newton's identities alone fail without Hankel positivity.
+  \item \textbf{Exchange symmetry sectors:} Bosonic ($\Sym^2$), fermionic ($\Lambda^2$), and hardcore anyonic ($v(b,a)=q_{ab}v(a,b)$ with $q_{ab}\ne 0, q_{aa}\ne 1$) interactions all obey the exact cutoff $d+1$ in 1D and $\lceil\sqrt{d+1}\rceil$ in 2D (\leanmod{BosonicUpper}, \leanmod{FermionicAllGeom}, \leanmod{UniversalDim3And2D}). Conversely, $q$-bosonic interactions ($q_{aa}=1, q_{ab}q_{ba}=1$) already break $d+1$ for qubits ($d=2$, frustrated at $L=4$; \leanref{UniversalDim3And2D}{qbosonic\_beats\_bosonic\_d2}).
+  \item \textbf{Rank thresholds, spatial reflection symmetry, and Quantum Shearer:} Every interaction with $\rank(h)<d$ (more generally $\dim V_2(h)<d$) admits a global product ground state across all four geometries (\leanmod{LowRankProduct}, sharp at $r=d$). By universal Segre rank-1 existence (\leanmod{ReflectionAndSegre}, doubling the threshold to $r \le 2d-2$, sharp at $2d-1$), every spatial-reflection-symmetric interaction ($ShS=h$) of rank $\le 2d-2$ admits checkerboard ground states across all open and even periodic 1D/2D lattices, and enjoys a 2D-to-1D snake-path lift ($L\times L \implies L^2$). At quadratic rank, our formalized \emph{Universal Quantum Shearer Theorem} (\leanref{ReflectionAndSegre}{quantum\_shearer\_graph}, building on~\cite{shearer1985combinatorica,ambainis2012jacm,sattath2016pnas}) proves 1D periodic Golod--Shafarevich ($4\rank(h)\le d^2$) and 2D open/periodic universality ($12\rank(h)\le d^2$, with anisotropic refinement $4(2r_H+r_V), 4(r_H+2r_V)\le d^2$).
+  \item \textbf{Classical diagonal 1D periodic contrast:} Whereas 1D open classical diagonal interactions have exact cutoff $d+1$, 1D periodic diagonal interactions always fail first at a \emph{prime} length (\leanmod{ClassicalPeriodic}), exhibit exact cutoffs for $d=2..12$ ($3,3,3,5,5,7,7,7,11,11,11$) and jump to $\ge 13$ at $d=13$, and obey a universal sub-quadratic upper bound $O(d^{3/2}\sqrt{\log d}) \le \max(3,d^2-d-1)$ (\leanmod{UniversalDim3And2D}). This yields a sharp quantum-versus-classical complexity chasm in 1D periodic rings: polynomial $O(d^{3/2}\sqrt{\log d})$ classically versus uncomputable quantumly.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=8mm and 13mm,
+  box/.style={rectangle, rounded corners=3pt, draw=#1!70!black, fill=#1!8, thick, align=center, inner sep=5pt, minimum height=9mm},
+  titlebox/.style={rectangle, rounded corners=2pt, draw=none, fill=#1!18, text=#1!70!black, font=\footnotesize\bfseries, inner sep=3pt},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!75},
+  darr/.style={-{Stealth[length=2.4mm]}, thick, dashed, draw=black!55}
+]
+
+% Top branch: Undecidability & Constructive Fast-Growing Pipeline
+\node[box=red] (reg) {\textbf{Universal Register Scanner}\\ \texttt{Nat.Partrec.Code.eval}\\ (\leanmod{OneDUndecidableRegisters}--\texttt{FiniteControl})};
+\node[box=red, right=of reg] (rom) {\textbf{64-Site Self-Simulating ROM}\\ $d(e)=448(\mathrm{reserve}+e)^4$, $m=1+64^T+254\frac{64^T-1}{63}$\\ (\leanmod{OneDUndecidableROM}--\texttt{Lower})};
+\node[box=red, right=of rom] (dense) {\textbf{Integer PSD Gram Table}\\ \leandecl{Sim.Dense}, \leandecl{Sim.reduction}\\ \textbf{1D Open \& \texttt{QuadAlg} Uncomputable}\\ \textbf{Undecidable \& $\neg$\texttt{REPred}}};
+
+\node[box=orange, below=9mm of rom] (seam) {\textbf{Black-Box Seam Lift}\\ \leandecl{seamLiftOp}: $3d+2$, cutoff $m+1$\\ \textbf{1D Periodic \& 2D Lifts Uncomputable}};
+\node[box=orange, right=of seam] (match) {\textbf{Signed Matching Lift}\\ $32d+16$ (open), $96d+80$ (per.), $2m+2$\\ \textbf{Half-Rank \leandecl{NoForbiddenBigram} Projectors}\\ \textbf{Uncomputable} (\leanmod{SignedMatchingLift})};
+\node[box=orange!75!brown, below=9mm of reg] (ack) {\textbf{Constructive Hierarchy}\\ \leandecl{simLift} on \leandecl{WallLift} $\to$ \textbf{Ackermann}\\ Genuinely-2D ($h_V\ne 0$) \textbf{Tetration}\\ vs.\ 2 Sharp \textbf{1D No-Go Traps}};
+
+\draw[arr] (reg) -- (rom);
+\draw[arr] (rom) -- (dense);
+\draw[arr] (dense.south west) -- ++(-0.35,-0.38) -| (seam.north);
+\draw[arr] (dense.south) -- (match.north);
+\draw[arr] (seam.east) -- node[above,font=\scriptsize]{$96d+80$} (match.west);
+\draw[darr] (ack.east) -- node[above,font=\scriptsize]{Ackermann} (seam.west);
+\draw[darr] (ack.south) -- ++(0,-0.45) -| node[above,pos=0.25,font=\scriptsize]{positive lift} (match.south);
+
+% Separator line
+\coordinate (sepL) at ($(ack.south west)+(-0.2,-1.15)$);
+\coordinate (sepR) at ($(match.south east)+(0.2,-1.15)$);
+\draw[thick, dotted, black!45] (sepL) -- (sepR);
+\node[fill=white, inner sep=3pt, font=\footnotesize\bfseries, text=black!70] at ($(sepL)!0.5!(sepR)$) {SHARP PHASE BOUNDARY: UNCOMPUTABLE QUANTUM REGIME \quad vs. \quad DECIDABLE POLYNOMIAL / LINEAR REGIMES};
+
+% Bottom branch: Decidable Boundaries
+\node[box=teal, below=18mm of ack, xshift=4mm] (iyb) {\textbf{Involutive Yang--Baxter}\\ $Y^2=I$, Braid (no unitarity)\\ Non-unitary $H_k\succ 0$ + Hankel\\ \textbf{Exact $d+1$} (1D open)};
+\node[box=teal, right=6mm of iyb] (sym) {\textbf{Exchange Symmetry}\\ Bosonic, Fermionic, Hardcore Anyonic\\ \textbf{Exact $d+1$} (1D), $\lceil\sqrt{d+1}\rceil$ (2D)\\ ($q$-bosonic breaks at $d=2$)};
+\node[box=blue, right=6mm of sym] (shearer) {\textbf{Rank \& Quantum Shearer}\\ $r<d$ prod.\ state; ref.-sym.\ $r\le 2d-2$\\ $4r\le d^2$ (1D per.), $12r\le d^2$ (2D)\\ \textbf{Always FF ($\forall L$)}};
+\node[box=violet, right=6mm of shearer] (class) {\textbf{Classical Diagonal 1D}\\ Open: \textbf{exact $d+1$}\\ Periodic: \textbf{always prime},\\ $\le O(d^{3/2}\sqrt{\log d})$};
+
+% Background frames
+\begin{scope}[on background layer]
+  \node[fit=(reg)(rom)(dense)(seam)(match)(ack), draw=red!40, fill=red!2, rounded corners=5pt, inner sep=10pt, yshift=-2pt] {};
+  \node[fit=(iyb)(sym)(shearer)(class), draw=teal!40, fill=teal!2, rounded corners=5pt, inner sep=8pt] {};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Proof architecture of Paper~1. \emph{Top:} The undecidability and fast-growing pipeline compiling universal register machines into 64-site self-simulating integer PSD interactions, lifting to periodic rings (\leandecl{seamLiftOp}), 2D lattices, and zero-forbidden-bigram half-rank orthogonal projectors (\leanmod{SignedMatchingLift}), alongside the constructive \leandecl{simLift} Ackermann hierarchy and genuinely-2D ($h_V\ne 0$) tetration towers. \emph{Bottom:} The four sharp decidable boundaries where undecidability collapses to explicit linear, polynomial, or universal-FF regimes.}
+\label{fig:architecture}
+\end{figure}
+
+% ==============================================================================
+\section{Preliminaries, Quadratic Algebra Duality, and Structural Foundations}
+\label{sec:prelim}
+% ==============================================================================
+
+We record the exact mathematical definitions matching the Lean~4 modules \leanmod{QuditBasic}, \leanmod{QuadAlg}, \leanmod{NoMPS}, and \leanmod{SymAntisymCutoffs}. Throughout, let $d \in \N$ denote the local Hilbert space dimension, with computational basis $\{|a\rangle : a \in [d]\}$ of $\C^d$, where $[d] := \{0,1,\dots,d-1\}$.
+
+\subsection{Translation-Invariant Local Hamiltonians and Frustration-Freeness}
+
+A \emph{two-qudit interaction} (\leandecl{TwoQuditOp}) is a linear operator $h \in M_{d^2}(\C)$, indexed by ordered pairs $(a,b) \in [d] \times [d]$. Note that many of our structural upper bounds hold for \emph{arbitrary} complex matrices $h \in M_{d^2}(\C)$ without requiring Hermiticity or positive semidefiniteness, whereas every lower-bound and undecidability witness is constructed to be explicitly positive semidefinite ($h \succeq 0$, i.e., $h^\dagger = h$ and $\langle v, h v \rangle \ge 0$ for all $v \in \C^{d^2}$).
+
+Let $\calK(h) := \ker(h) \le \C^d \otimes \C^d$ (\leandecl{opKerQ}) denote the two-site kernel, and let
+\[
+  R(h) := \operatorname{range}(h^\top) \le \C^d \otimes \C^d
+\]
+(\leandecl{rowSpaceQ}) denote the row space of $h$. Under the bilinear pairing $r \cdot v := \sum_{a,b} r_{a,b} v_{a,b}$, we have $v \in \calK(h) \iff \forall r \in R(h),\; r \cdot v = 0$, and $\dim_\C \calK(h) + \dim_\C R(h) = d^2$. In particular, for a sum of rank-one PSD terms $h = \sum_k |r_k\rangle\langle r_k| \succeq 0$, we have $v \in \calK(h) \iff \langle r_k, v\rangle = 0$ for every $k$.
+
+For a finite vertex set $V$, a many-body state is a function $\psi : V^{[d]} \to \C$ (identified with $\psi \in (\C^d)^{\otimes V}$). For distinct sites $u,w \in V$, let $h_{u,w}$ (\leandecl{applyTwoSiteQ}) act as $h$ on the ordered pair $(u,w)$ and as the identity on $V \setminus \{u,w\}$. Conditioning $\psi$ on any background configuration $t$ on $V \setminus \{u,w\}$ defines a two-qudit slice $\psi|_{u,w;t} \in \C^d \otimes \C^d$, and $h_{u,w}\psi = 0$ if and only if every slice lies in $\calK(h)$. When $h \succeq 0$ and $d > 0$, the edge energy expectation satisfies $\langle \psi, h_{u,w}\psi\rangle \in \R_{\ge 0}$ and vanishes if and only if $h_{u,w}\psi = 0$ (\leanref{QuditBasic}{edgeEnergyQ\_nonneg\_and\_eq\_zero\_iff}).
+
+\begin{definition}[Four translation-invariant frustration-freeness predicates]\label{def:ff-predicates}
+Let $h, h_H, h_V \in M_{d^2}(\C)$ and $L \in \N$.
+\begin{enumerate}
+  \item \textbf{1D Open Chain} (\leanref{QuditBasic}{IsFF1DOpenQ}): $h$ is frustration-free on the open chain of length $L$, written $\FFopen(h, L)$, if there exists $0 \neq \psi \in (\C^d)^{\otimes L}$ such that $h_{i, i+1}\psi = 0$ for all $0 \le i < L-1$. The space of all such states is the open ground space $\calG_L^{\mathrm{open}}(h)$ (\leanref{QuadAlg}{GroundSpace1DOpenQ}), with convention $\dim \calG_0^{\mathrm{open}}(h) = 1$ and $\dim \calG_1^{\mathrm{open}}(h) = d$.
+  \item \textbf{1D Periodic Ring} (\leanref{QuditBasic}{IsFF1DPeriodicQ}): for $L \ge 2$, $\FFper(h, L)$ holds if there exists $0 \neq \psi \in (\C^d)^{\otimes L}$ such that $h_{i, (i+1)\bmod L}\psi = 0$ for all $i \in \Z/L\Z$. (At $L=2$, both ordered bonds $(0,1)$ and $(1,0)$ are enforced.)
+  \item \textbf{2D Open Square} (\leanref{QuditBasic}{IsFF2DOpenQ}): $\FFtwoopen(h_H, h_V, L)$ holds if there exists $0 \neq \psi \in (\C^d)^{\otimes (L \times L)}$ annihilated by $(h_H)_{(r,c),(r,c+1)}$ for $c+1 < L$ and $(h_V)_{(r,c),(r+1,c)}$ for $r+1 < L$.
+  \item \textbf{2D Periodic Torus} (\leanref{QuditBasic}{IsFF2DPeriodicQ}): for $L \ge 2$, $\FFtwoper(h_H, h_V, L)$ holds if there exists $0 \neq \psi \in (\C^d)^{\otimes (L \times L)}$ annihilated by $(h_H)_{(r,c),(r,(c+1)\bmod L)}$ and $(h_V)_{(r,c),((r+1)\bmod L,c)}$ for all $(r,c) \in (\Z/L\Z)^2$.
+\end{enumerate}
+\end{definition}
+
+Three basic structural properties hold unconditionally (\leanmod{QuditBasic}, \leanmod{SuperQuadraticAnd2D}):
+\begin{itemize}
+  \item \textbf{Open monotonicity:} If $L' \le L$ and $\FFopen(h, L)$, then $\FFopen(h, L')$ (\leanref{QuditBasic}{isFF1DOpenQ\_mono}); likewise for 2D open squares (\leanref{SuperQuadraticAnd2D}{isFF2DOpenQ\_mono}). Hence any open frustration has a unique \emph{first failing length} $M \ge 2$ with $\FFopen(h, L) \iff L < M$.
+  \item \textbf{Zero-vertical lifting:} Setting $h_V = 0$ identifies 2D squares and tori with 1D chains and rings: for $L \ge 1$, $\FFtwoopen(h_H, 0, L) \iff \FFopen(h_H, L)$ (\leanref{QuditBasic}{isFF2DOpenQ\_zeroV\_iff}), and for $L \ge 2$, $\FFtwoper(h_H, 0, L) \iff \FFper(h_H, L)$ (\leanref{QuditBasic}{isFF2DPeriodicQ\_zeroV\_iff}). Throughout this paper, we carefully distinguish 2D results obtained via $h_V = 0$ from \emph{genuinely two-dimensional} constructions with $h_V \neq 0$.
+  \item \textbf{Classical diagonal interactions:} Given a directed adjacency relation $\mathrm{adj}:[d]\times [d] \to \{\mathrm{true},\mathrm{false}\}$, define the diagonal projector $\mathrm{diagOpQ}(\mathrm{adj}) := \sum_{\mathrm{adj}(a,b)=\mathrm{false}} |ab\rangle\langle ab| \succeq 0$. Then $\FFopen(\mathrm{diagOpQ}(\mathrm{adj}), L)$ holds iff there exists a valid directed walk of length $L$ in the digraph $([d], \mathrm{adj})$, and $\FFper(\mathrm{diagOpQ}(\mathrm{adj}), L)$ ($L \ge 2$) holds iff there exists a closed directed walk of length $L$ (\leanref{QuditBasic}{isFF1DOpenQ\_diag\_iff}, \leandecl{isFF1DPeriodicQ\_diag\_iff}).
+\end{itemize}
+
+\subsection{Exact Duality with Graded Quadratic Algebras and Blocking}
+
+One-dimensional open frustration-freeness admits an exact, parameter-free translation into noncommutative algebra~\cite{polishchuk2005quadratic}. Given a subspace of quadratic relations $R \le \C^d \otimes \C^d$, let $I_L(R) \le (\C^d)^{\otimes L}$ be the span of all tensors of the form $(\C^d)^{\otimes i} \otimes R \otimes (\C^d)^{\otimes (L-2-i)}$ ($0 \le i \le L-2$), and define the degree-$L$ graded component of the quadratic associative algebra $A(R) := T(\C^d)/\langle R\rangle$ by
+\[
+  A(R)_L := (\C^d)^{\otimes L} / I_L(R) \qquad (\text{\leanref{QuadAlg}{QuadAlg}}).
+\]
+
+\begin{theorem}[Exact Quadratic Algebra Duality, Golod--Shafarevich, Superadditivity, and Blocking]\label{thm:quadalg-foundations}
+Let $d \ge 1$ and $h \in M_{d^2}(\C)$.
+\begin{enumerate}
+  \item \textbf{Exact Duality} (\leanref{QuadAlg}{finrank\_groundSpace1DOpenQ\_eq\_finrank\_quadAlg}, \leandecl{isFF1DOpenQ\_iff\_finrank\_quadAlg\_pos}): For every $L \in \N$,
+  \[
+    \dim_\C \calG_L^{\mathrm{open}}(h) \;=\; \dim_\C A(R(h))_L.
+  \]
+  Consequently, $\FFopen(h, L)$ holds for all $L \in \N$ if and only if $A(R(h))$ is infinite-dimensional (equivalently, its augmentation ideal is not nilpotent), and the first frustrated length $M$ equals the exact nilpotency index of $A(R(h))$.
+  \item \textbf{Golod--Shafarevich Recurrence and 1D Open Bound} (cf.~\cite{golod1964izv,movassagh2010pra}; \leanref{QuadAlg}{golod\_shafarevich\_recurrence}, \leandecl{golod\_shafarevich\_1d\_open\_ff}): Setting $g_L := \dim_\C \calG_L^{\mathrm{open}}(h)$ and $r := \rank(h) = \dim_\C R(h)$, we have
+  \[
+    d\,g_{L+1} \;\le\; g_{L+2} + r\,g_L \qquad (\forall L \in \N).
+  \]
+  In particular, whenever $4r \le d^2$, $g_L > 0$ for all $L \in \N$ (so $h$ is unconditionally frustration-free on every open chain).
+  \item \textbf{Superadditivity} (\leanref{QuadAlg}{superadditivity\_1d\_open}): If $h_1 \succeq 0$ on $\C^{d_1}$ has cutoff $L_1+1$ and $h_2 \succeq 0$ on $\C^{d_2}$ has cutoff $L_2+1$, then the block-chained PSD interaction on $\C^{d_1+d_2}$ has exact cutoff $L_1 + L_2 + 1$.
+  \item \textbf{Exact $k$-local $\leftrightarrow$ $2$-local blocking} (\leanref{QuadAlg}{isFF1DOpenQ\_coarseBlockOp\_iff}, \leandecl{isFF1DPeriodicQ\_coarseBlockOp\_iff}): Every translation-invariant $(m+1)$-local PSD interaction $H$ on $\C^d$ ($m \ge 1$) reduces to a nearest-neighbor PSD interaction $\mathrm{coarseBlockOp}(H)$ on $\C^{d^m}$ such that for every $N \ge 1$ (open) and $N \ge 2$ (periodic),
+  \[
+    \FFopen(\mathrm{coarseBlockOp}(H), N) \iff \mathrm{FF}^{\mathrm{1D,open}}_{(m+1)\text{-loc}}(H, Nm),
+  \]
+  and analogously on periodic rings.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For~(1), the bilinear contraction $\Phi : (\C^d)^{\otimes L} \to I_L(R(h))^*$ has kernel precisely $\calG_L^{\mathrm{open}}(h)$ and is surjective since $I_L(R(h)) \le (\C^d)^{\otimes L}$ is finite-dimensional, so $\dim \calG_L^{\mathrm{open}}(h) = d^L - \dim I_L(R(h)) = \dim A(R(h))_L$. For~(2), $\calG_{L+2}^{\mathrm{open}} = (\calG_{L+1}^{\mathrm{open}} \otimes \C^d) \cap (\C^L \otimes \calK(h))$ inside $\calG_L^{\mathrm{open}} \otimes \C^d \otimes \C^d$, where the codimension of $\calG_L^{\mathrm{open}} \otimes \calK(h)$ is $r g_L$; when $4r \le d^2$, induction shows $g_{L+1} \ge \frac{d}{2} g_L > 0$.
+\end{proof}
+
+\subsection{Translation-Invariant MPS, Levitzki's Theorem, and Normal Elements}
+
+A natural ansatz for infinite-chain frustration-free ground states is a \emph{translation-invariant matrix product state} (TI-MPS) of finite bond dimension $D$: given matrices $A_0,\dots,A_{d-1} \in M_D(\C)$ and boundary vectors $\ell, r \in \C^D$, define
+\[
+  \psi_L(s_0,\dots,s_{L-1}) \;=\; \ell^\top A_{s_0} A_{s_1} \cdots A_{s_{L-1}} r.
+\]
+Using a self-contained proof of Levitzki's theorem over $\C$ (\leanref{NoMPS}{levitzki\_complex}, via the trace criterion for nilpotency~\cite{levitzki1946bams}), we obtain an exact algebraic characterization of when a 1D interaction supports a nonzero finite-bond-dimension TI-MPS ground state, together with a normal-element obstruction explaining why non-normal quadratic relations are required for cutoff amplification.
+
+\begin{theorem}[TI-MPS Characterization and Normal-Generator Bound]\label{thm:timps-normal}
+Let $d \ge 1$ and $h \in M_{d^2}(\C)$.
+\begin{enumerate}
+  \item \textbf{Nil Algebras Exclude TI-MPS} (\leanref{NoMPS}{no\_ti\_mps\_of\_nil\_algebra}): If $A(R(h))$ is a nil algebra (every homogeneous element of positive degree is nilpotent), then every bond-dimension-$D$ TI-MPS ground state of $h$ vanishes identically for all $L \ge D$.
+  \item \textbf{Exact Simple-Module Equivalence} (\leanref{SymAntisymCutoffs}{ti\_mps\_iff\_exists\_nontrivial\_simple\_rep}, \leandecl{no\_ti\_mps\_of\_no\_nontrivial\_simple\_rep}, \leandecl{exists\_ti\_mps\_of\_nontrivial\_simple\_rep}): There exists a finite bond dimension $D$ and a TI-MPS $(A,\ell,r)$ satisfying $\psi_L \in \calG_L^{\mathrm{open}}(h)$ and $\psi_L \neq 0$ for all $L \in \N$ \emph{if and only if} $A(R(h))$ admits a nontrivial finite-dimensional simple representation $\rho : [d] \to \mathrm{End}_\C(\C^D)$.
+  \item \textbf{Normal Square-Zero Step Bound} (\leanref{SymAntisymCutoffs}{normal\_nilpotent\_step\_bound}): Suppose $h \succeq 0$ and there is a basis state $z \in [d]$ such that every $v \in \calK(h)$ satisfies $v(z,z) = 0$ and $v(z,a) = \sum_b \varphi(a,b)\,v(b,z)$ for some fixed matrix $\varphi$. If the quotient interaction killing $z$ is frustrated at length $L \ge 1$, then $h$ is frustrated at length $L+1$.
+\end{enumerate}
+\end{theorem}
+
+Part~(2) generalizes the nil-algebra obstruction to infinite-dimensional algebras lacking nontrivial finite-dimensional simple modules (such as 3D Sklyanin algebras at generic elliptic parameter), while Part~(3) shows that adjoining a square-zero normal generator can increase a 1D cutoff by at most $+1$: superlinear and uncomputable cutoffs fundamentally require genuinely non-normal quadratic relations.
+
+% ==============================================================================
+\section{Crown Jewel I: Uncomputability, Undecidability, and Non-Recognizability Without Boundary Terms}
+\label{sec:undecidable}
+% ==============================================================================
+
+We now present our complete negative solution to \texttt{PU2} Target~2, formalized across 40 modular Lean~4 files rooted at \leanmod{OneDUndecidableMain}. The architecture compiles an arbitrary halting computation into a single finite nearest-neighbor interaction $h_e$ with \emph{no boundary conditions, no pinned starting state, and no energy-gap tuning}. The key conceptual hurdle in one dimension without boundary terms is \emph{enforcing computation from the bulk alone}: any surviving open chain of length $L$ may begin and end at arbitrary phases of an ongoing calculation, or even in corrupted uninitialized states. We overcome this via a four-layer pipeline:
+\begin{enumerate}
+  \item compiling Mathlib's universal partial-recursive evaluator into a fixed finite-control register scanner (\Cref{subsec:scanner});
+  \item constructing a self-simulating 64-site block architecture governed by a level-independent parameterized ROM with strictly decreasing program counters (\Cref{subsec:rom-arch});
+  \item establishing an exact two-sided parsing-and-collar recurrence yielding the closed-form halting cutoff $m(T) = 1 + 64^T + 254(64^T-1)/63$ (\Cref{subsec:exact-recurrence}); and
+  \item realizing the resulting positive pair system as a primitive-recursively computable dense integer PSD matrix \leandecl{Sim.Dense}, then lifting via \leandecl{seamLiftOp} and zero-vertical couplings to all four geometries and quadratic algebras (\Cref{subsec:main-undec-theorems}).
+\end{enumerate}
+
+\subsection{Universal Register Scanner and Non-Monotone Domination}
+\label{subsec:scanner}
+
+To keep the interface between computability theory and local spin interactions completely self-contained inside Lean~4 / Mathlib, we avoid external Turing-machine encodings and instead compile Mathlib's canonical \texttt{Nat.Partrec.Code.eval} directly into a structured while-loop register language (\leanmod{OneDUndecidableRegisters}, \leanmod{OneDUndecidableCore}, \leanmod{OneDUndecidableFiniteControl}).
+
+A register program is built from \texttt{skip}, register assignments \texttt{set i src} (where \texttt{src} is zero, copy, increment, or saturating decrement of a register), sequential composition, and zero-tested loops \texttt{loop i p}. Expanding the finite continuation graph of any fixed program $p$ yields a finite-control machine $M = \mathrm{cpu}(p)$ (\leanref{OneDUndecidableFiniteControl}{CPU}) over finite state set $Q$ and finite register bank $R$ with:
+\begin{itemize}
+  \item an entry state $q_0 \in Q$, input register $r_{\mathrm{in}} \in R$, and absorbing halt predicate $\mathrm{halt}: Q \to \{\mathrm{true},\mathrm{false}\}$;
+  \item at each tick, a single zero-test probe $\mathrm{probe}(q) \in R$ determining the next control state $\mathrm{jump}(q, \mathbf{1}_{v(\mathrm{probe}(q))=0})$, together with register updates $\mathrm{write}(q,r)$ that are \emph{independent} of the branch outcome.
+\end{itemize}
+Starting from input $e \in \N$ in $r_{\mathrm{in}}$ and $0$ in all other registers, every register value after $t$ ticks satisfies the linear growth bound
+\begin{equation}\label{eq:reg-bound}
+  \bigl(M.\mathrm{run}(e,t)\bigr).\mathrm{val}(r) \;\le\; e + t \qquad (\forall r \in R,\; t \in \N).
+\end{equation}
+Compiling Mathlib's primitive-recursive step evaluator yields a \emph{fixed} universal scanner program $p_*$ satisfying $\mathrm{Scans}(p_*)$:
+\begin{itemize}
+  \item \textbf{Halting equivalence} (\leanmod{OneDUndecidableCore}): $p_*$ halts on input $e = \mathrm{encode}(c)$ iff $(\mathrm{eval}\,c\,0).\mathrm{Dom}$;
+  \item \textbf{Late-halting domination:} for \emph{every} total computable function $g : \N \to \N$, there exist an input $e$ and a first halting time $T$ of $M = \mathrm{cpu}(p_*)$ on $e$ such that $g(e) < T$.
+\end{itemize}
+Crucially, because $d(e) = 448(\mathrm{reserve}+e)^4$ is primitive recursive in $e$, given \emph{any} total computable candidate cutoff function $f:\N\to\N$ (not assumed monotone!), the combined function
+\[
+  g(e) \;:=\; f(d(e)) + f(3d(e)+2) + f(32d(e)+16) + f(96d(e)+80)
+\]
+is still total computable! Applying late-halting domination to $g$ produces a \emph{single} input $e$ and first halting time $T$ simultaneously beating $f$ at all four lifted physical dimensions (\leanref{OneDUndecidableMain}{Sim.Late}, \leandecl{Sim.fixed\_family}), completely eliminating any monotonicity assumption on $f$.
+
+\subsection{The Parameterized 64-Site Self-Simulating ROM Architecture}
+\label{subsec:rom-arch}
+
+Fix a finite-control machine $M$ on $(Q,R)$ and an input $e \in \N$. Our spin-chain system is defined inductively over simulation levels $t = 0,1,2,\dots$ (only level $t=0$ is handed to the physical Hamiltonian!). Level $t$ carries an environment $E_t = (N_t, \mathrm{regs}_t)$ where the digit radix increments by one per level and the CPU advances by one tick:
+\[
+  N_t \;=\; \mathrm{reserve} + e + t, \qquad \mathrm{regs}_t \;=\; M.\mathrm{run}(e, t), \qquad E_{t+1} = E_t.\mathrm{up}(M).
+\]
+By~\eqref{eq:reg-bound}, choosing $\mathrm{reserve} = \mathrm{limit}(Q,R) + B.\mathrm{root} + 2$ guarantees that at every level $t$, every register value satisfies $\mathrm{regs}_t.\mathrm{val}(r) + 1 < N_t$, so every register value, instruction header code, and program counter fits strictly inside a single base-$N_t$ digit (\leanref{OneDUndecidableInstructions}{Sim.Valid}).
+
+\paragraph{Physical alphabet and dimension.}
+At level $t$ (radix $N = N_t$), each site carries a 4-field letter (\leanref{OneDUndecidableAlphabet}{Sim.Letter}):
+\[
+  x \;=\; \bigl(j,\; \mathrm{role},\; (d_{\mathrm{cell}}, p_{\mathrm{cell}}),\; (\mathrm{pc}, \mathrm{acc})\bigr) \;\in\; [64] \times \mathrm{Role} \times [N]^2 \times [N]^2,
+\]
+where:
+\begin{itemize}
+  \item $j \in [64]$ is an immutable block address;
+  \item $\mathrm{role} \in \{P, Q, H, A, D, E, R\}$ is one of 7 structural roles (with $H$ the idle/ready head, $A$ and $R$ the left and right active working heads, and $P,Q,D,E$ passive spacer roles);
+  \item $z = (d_{\mathrm{cell}}, p_{\mathrm{cell}}) \in [N]^2$ holds a \emph{data digit} and a \emph{proposal digit};
+  \item $c = (\mathrm{pc}, \mathrm{acc}) \in [N]^2$ holds a \emph{program counter} and an \emph{accumulator} (forced to $(0,0)$ on all non-active roles via bond bans).
+\end{itemize}
+Because we include all $64 \times 7 \times N^4$ raw tuples in the physical Hilbert space and ban malformed/non-canonical tuples on bonds (\leanref{OneDUndecidableEnumeration}{Sim.enum\_length}, \leandecl{Sim.Family.dimension\_eq}), the physical local dimension at level $0$ is the elementary quartic polynomial
+\begin{equation}\label{eq:phys-dim}
+  d(e) \;=\; 448\,(\mathrm{reserve} + e)^4.
+\end{equation}
+
+\paragraph{Port grammar and block ownership.}
+Each role carries a left and right port from $\{\mathrm{pre}, \mathrm{post}, \mathrm{east}, \mathrm{west}\}$ (\leanref{OneDUndecidableAlphabet}{Sim.Role}, \leandecl{Sim.Port}):
+\begin{center}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Role & $P$ & $Q$ & $H$ & $A$ & $D$ & $E$ & $R$ \\
+\midrule
+Left port  & $\mathrm{pre}$ & $\mathrm{post}$ & $\mathrm{pre}$ & $\mathrm{pre}$ & $\mathrm{east}$ & $\mathrm{west}$ & $\mathrm{west}$ \\
+Right port & $\mathrm{pre}$ & $\mathrm{post}$ & $\mathrm{post}$ & $\mathrm{east}$ & $\mathrm{east}$ & $\mathrm{west}$ & $\mathrm{post}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Additionally, $D$ is banned at $j=0$ and $E$ is banned at $j=63$. On a bond $(x,y)$:
+\begin{itemize}
+  \item \emph{Within a block} ($x.j + 1 = y.j$): touching ports must agree ($x.\mathrm{right} = y.\mathrm{left}$).
+  \item \emph{Across a block join} ($x.j = 63, y.j = 0$): the touching port pair must lie in $\{(\mathrm{post},\mathrm{pre}),\allowbreak\ (\mathrm{east},\mathrm{post}),\allowbreak\ (\mathrm{pre},\mathrm{west})\}$.
+\end{itemize}
+Reading ports left-to-right forces every complete 64-site block to take one of exactly five shapes:
+\[
+  P^* H Q^*, \qquad P^* A D^*, \qquad Q^{64}, \qquad P^{64}, \qquad E^* R Q^*.
+\]
+Across block joins, $(\mathrm{east},\mathrm{post})$ pairs $P^* A D^* \mid Q^{64}$, while $(\mathrm{pre},\mathrm{west})$ pairs $P^{64} \mid E^* R Q^*$, and $(\mathrm{post},\mathrm{pre})$ separates independent pieces. Consequently, any properly aligned interval decomposes uniquely into complete \emph{ready blocks} ($P^* H Q^*$, 64 sites, carrying one free head $H$) and complete \emph{active double blocks} ($P^* A D^* \mid Q^{64}$ or $P^{64} \mid E^* R Q^*$, 128 sites, carrying a single working head $A$ or $R$ with exclusive ownership of its two blocks).
+
+\paragraph{Strictly decreasing ROM without a fuel clock.}
+How does an active double block verify and execute one simulated level-$(t+1)$ pair rule without risking infinite loops from corrupted initial controls? In the Lean formalization (\leanmod{OneDUndecidableInstructions}), a ROM $B$ assigns to every address $\mathrm{pc} \in \N$ a line $\langle \mathrm{head}, \mathrm{key}, \mathrm{yes}, \mathrm{no}\rangle$ where $\mathrm{head} \in \mathrm{Meta}(Q,R)$ is one of five primitives:
+\begin{itemize}
+  \item \texttt{trap} (rejects; banned on all bonds incident to an active head with $\mathrm{pc}$ at a trap);
+  \item \texttt{finish} (splits $A \mid Q \leftrightarrow H \mid H$ at the center join $(j=63,0)$, releasing two ready blocks);
+  \item \texttt{read s} (loads data or proposal digit at fixed slot $s \in \{\mathrm{L},\mathrm{R}\}\times[64]\times\{d,p\}$ into $\mathrm{acc}$ and jumps to $\mathrm{no}$);
+  \item \texttt{ask s op} (evaluates a binary test \texttt{op} on $\mathrm{acc}$ and the digit at slot $s$---including equality, increment, radix top $x+1=N$, literal $\mathrm{key}$, ROM root, CPU control state $q$, CPU register value $v(r)$, and \emph{self-inspection} of the ROM's own scalar fields $\mathrm{field}(\mathrm{line}(x),f)=y$---resets $\mathrm{acc} := 0$, and jumps to $\mathrm{yes}$ or $\mathrm{no}$);
+  \item \texttt{save i} (commits the proposal digit $p$ to the data digit $d$ at position $i \in \{\mathrm{L},\mathrm{R}\}\times[64]$, resets $\mathrm{acc} := 0$, and jumps to $\mathrm{no}$).
+\end{itemize}
+Every ROM satisfies the \emph{strictly decreasing address invariant} \leanref{OneDUndecidableInstructions}{Sim.ROM.Safe}: for every $\mathrm{pc}$, either $B.\mathrm{line}(\mathrm{pc}) = \mathrm{dead}$ (i.e., $\mathrm{head}=\texttt{trap}$ with $\mathrm{key}=\mathrm{yes}=\mathrm{no}=0$) or else $\mathrm{yes} < \mathrm{pc}$ and $\mathrm{no} < \mathrm{pc}$. Therefore:
+\begin{enumerate}
+  \item \textbf{Free head motion and unique target firing:} A working head moves freely back and forth inside its owned 128-site pair via undirected transport rules (\texttt{Rule.move}, \texttt{Rule.cross}) with unchanged control $c=(\mathrm{pc},\mathrm{acc})$ and untouched cell data; firing (\texttt{Unary.tick}) is enabled \emph{only} at the unique target position $B.\mathrm{target}(c)$ dictated by $\mathrm{pc}$. Moving a head back and forth never alters stored data.
+  \item \textbf{Guaranteed termination from arbitrary states:} Because every firing strictly decreases $\mathrm{pc}$ (\leanref{OneDUndecidableInstructions}{Sim.ROM.decreases}), every active double block---even with arbitrary uninitialized or corrupted $(\mathrm{pc},\mathrm{acc})$ and tape data---reaches a unique deterministic terminal outcome (either \texttt{reject} or \texttt{split} with a unique output tape) in at most $\mathrm{pc}$ firings (\leanref{OneDUndecidableInstructions}{Sim.ROM.terminates}), completely eliminating the need for an auxiliary clock digit!
+\end{enumerate}
+
+\paragraph{Self-verifying ROM existence via finite Boolean profiles.}
+Each 64-site block encodes one level-$(t+1)$ letter (which has digits in $[N+1]$) in its data track using 10 base-$N$ digits (storing the address, role, and low/carry representations of the four base-$(N+1)$ digits), while 5 spare proposal digits supply candidate witness metadata (two instruction headers, the probed register, and two source register values) checked explicitly by the verifier (\leanmod{OneDUndecidableCodec}, \leanmod{OneDUndecidableProposals}). Crucially, the global halt switch bans \emph{all} pairs at level $t$ iff $M.\mathrm{halt}(\mathrm{regs}_t.q) = \mathrm{true}$ (\leanref{OneDUndecidableAlphabet}{Sim.Permit}).
+
+When a ready pair $H \mid H$ launches an active transaction ($H \mid H \leftrightarrow A_{\mathrm{start}} \mid Q$), the ROM checks that: (i) $M$ has not halted at level $t+1$; (ii) both encoded level-$(t+1)$ input letters are well-formed and unbanned under level-$(t+1)$'s \leandecl{Sim.Permit}; and (iii) if the proposed level-$(t+1)$ pair differs from the input pair, it constitutes a valid level-$(t+1)$ \leandecl{Sim.Rule} (checked in both orientations, including steps whose target is a level-$(t+1)$ trap!). If (i) or (ii) fails, the ROM jumps to \texttt{trap} (killing the connected component); if (iii) succeeds, it commits the proposals to data via \texttt{save} and splits; otherwise it leaves the data untouched and splits.
+
+To avoid any circularity in compiling a ROM that inspects its own fields via \texttt{Test.field}, the existence theorem \leandecl{Sim.fixed\_checker} (\leanmod{OneDUndecidableChecker}, \leanmod{OneDUndecidableAssembly}) proves first that the compiled checker's decision table depends only on a fixed finite Boolean profile of the candidate ROM, so assembly produces a single level-independent ROM $B$ that verifies its own level-$(t+1)$ transition table verbatim for every $t \ge 0$ (\leanref{OneDUndecidableROM}{Sim.Family}).
+
+\subsection{Exact Open-Boundary Recurrence, Rigid Collars, and Halting Formula}
+\label{subsec:exact-recurrence}
+
+For any positive pair presentation (forbidden pairs $F$ and undirected pair equalities $u \leftrightarrow v$), a length-$L$ open chain is frustration-free iff its word graph has at least one connected component completely disjoint from $F$ (\emph{live}, \leandecl{Sim.Live}). We write $\mathrm{Cut}(M, E, B, L+1)$ to mean that level $E$ is live at length $L$ and dead at length $L+1$.
+
+\begin{theorem}[Exact Level-to-Level Survival Equivalence and Cutoff Recurrence]\label{thm:exact-recurrence}
+Let $(M, B)$ be a verified CPU--ROM family (\leanref{OneDUndecidableROM}{Sim.Family}) and let $E$ be a valid non-halted level ($M.\mathrm{halt}(E.\mathrm{regs}.q) = \mathrm{false}$).
+\begin{enumerate}
+  \item \textbf{Descent (Upper Bound)} (\leanref{OneDUndecidableUpper}{Sim\.Live\.ascend}, \leandecl{Sim\.upper\_step}): If $\mathrm{Live}(M, E, B, n)$ holds with $64k + 254 < n$, then $\mathrm{Live}(M, E.\mathrm{up}(M), B, k+1)$.
+  \item \textbf{Lifting (Lower Bound)} (\leanref{OneDUndecidableLower}{Sim\.Live\.descend}): For every $k \in \N$, $\mathrm{Live}(M, E.\mathrm{up}(M), B, k)$ implies $\mathrm{Live}(M, E, B, 64k + 254)$.
+  \item \textbf{Exact Equivalence and Step Recurrence} (\leanref{OneDUndecidableLower}{Sim\.live\_iff}, \leandecl{Sim\.Cut\.step}): For every $k \in \N$,
+  \[
+    \mathrm{Live}(M, E, B, 64k + 254) \iff \mathrm{Live}(M, E.\mathrm{up}(M), B, k),
+  \]
+  and $\mathrm{Cut}(M, E.\mathrm{up}(M), B, k+1) \implies \mathrm{Cut}(M, E, B, 64k + 255)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+\emph{Descent (Upper Bound).} Given a live open word $w$ of length $n > 64k + 254$, align to the first complete block boundary on the left (discarding at most $63 + 64 = 127$ sites of a partial block plus at most one unmatched active half). Then greedily consume complete ready blocks (length $64$) and complete active double blocks (length $128$), normalizing every active double block internally to its unique terminal ready pair (if any active piece rejects, $w$ is dead!). Stopping when fewer than $128$ sites remain discards at most $127$ sites on the right. The remaining tiled middle has length at least $n - 254 > 64k$, hence at least $k+1$ complete blocks. Sliding free heads $H$ to every interior join, prescribing proposals via free edits, and launching transactions verifies that every adjacent parent pair is legal and that no sequence of parent rewrites can reach a level-$(t+1)$ ban---all strictly inside the tiled middle without ever touching the discarded ends. Hence the decoded level-$(t+1)$ word of length $\ge k+1$ is live.
+
+\emph{Lifting (Lower Bound) and Reverse-Step Safety.} Take a live level-$(t+1)$ word of length $k$ and tile each letter into a canonical 64-site ready block (length $64k$). Crucially, why do \emph{inverse} rewrites of many-to-one instructions (such as reversing a \texttt{save} that overwrote stale data, or undoing a \texttt{split} with corrupted control) never escape to a ban? Because every complete active piece has a unique forward terminal outcome $\mathrm{dest}(a)$: any directed step $a \to b$ satisfies $\mathrm{dest}(a) = \mathrm{dest}(b)$, so \emph{every} preimage $a$ of a good active state $b$ normalizes right back to the same live ready pair! For an inverse launch $A_{\mathrm{start}} \mid Q \to H \mid H$, running the transaction forward from the recovered ready pair reproduces the good active start, proving that the recovered ready pair passed all input checks and lies at most one level-$(t+1)$ edge away from the normalized live parent. Finally, we pad the $64k$-site lifted core on both ends with rigid, headless 127-site collars (\texttt{left\_collar}, \texttt{right\_collar}), modeled on $D^{63} \mid Q^{64}$ on the left and $P^{64} \mid E^{63}$ on the right: no head exists in either collar, and the contact ports $Q_{63} \mid \text{core}$ and $\text{core} \mid P_0$ are completely inert under every interior rewrite. This produces a live word of exact length $64k + 254$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={rectangle, draw=black!75, thick, minimum height=9mm, align=center, inner sep=3pt},
+  collar/.style={blk, fill=gray!16, draw=gray!65!black, dashed},
+  ready/.style={blk, fill=teal!12, draw=teal!65!black},
+  active/.style={blk, fill=orange!15, draw=orange!75!black},
+  port/.style={font=\scriptsize\ttfamily, text=black!70}
+]
+
+\node[collar, minimum width=24mm] (L1) {$D^{63}$\\ \scriptsize addr $1..63$};
+\node[collar, minimum width=22mm, right=0pt of L1] (L2) {$Q^{64}$\\ \scriptsize addr $0..63$};
+\node[ready, minimum width=26mm, right=2mm of L2] (B1) {$P^* H Q^*$\\ \scriptsize ready block ($64$)};
+\node[active, minimum width=25mm, right=2mm of B1] (A1) {$P^* A D^*$\\ \scriptsize active left ($64$)};
+\node[active, minimum width=20mm, right=0pt of A1] (A2) {$Q^{64}$\\ \scriptsize leased ($64$)};
+\node[ready, minimum width=24mm, right=2mm of A2] (B2) {$P^* H Q^*$\\ \scriptsize ready block ($64$)};
+\node[collar, minimum width=22mm, right=2mm of B2] (R1) {$P^{64}$\\ \scriptsize addr $0..63$};
+\node[collar, minimum width=24mm, right=0pt of R1] (R2) {$E^{63}$\\ \scriptsize addr $0..62$};
+
+% Joins
+\node[port, above=1.5pt of L1.north east] {\texttt{east|post}};
+\node[port, above=1.5pt of L2.north east] {\texttt{post|pre}};
+\node[port, above=1.5pt of B1.north east] {\texttt{post|pre}};
+\node[port, above=1.5pt of A1.north east] {\texttt{east|post}};
+\node[port, above=1.5pt of A2.north east] {\texttt{post|pre}};
+\node[port, above=1.5pt of B2.north east] {\texttt{post|pre}};
+\node[port, above=1.5pt of R1.north east] {\texttt{pre|west}};
+
+% Underbraces
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, draw=gray!65!black] ($(L1.south west)+(0,-2.5mm)$) -- ($(L2.south east)+(0,-2.5mm)$)
+  node[midway, below=5pt, font=\scriptsize, align=center] {\textbf{Left rigid collar}\\ $63+64 = 127$ sites (inert)};
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, draw=teal!65!black] ($(B1.south west)+(0,-2.5mm)$) -- ($(B2.south east)+(0,-2.5mm)$)
+  node[midway, below=5pt, font=\scriptsize, align=center] {\textbf{Tiled core:} $k$ blocks ($64k$ sites)\\ decodes to level-$(t+1)$ word of length $k$};
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, draw=gray!65!black] ($(R1.south west)+(0,-2.5mm)$) -- ($(R2.south east)+(0,-2.5mm)$)
+  node[midway, below=5pt, font=\scriptsize, align=center] {\textbf{Right rigid collar}\\ $64+63 = 127$ sites (inert)};
+
+% Recurrence callout
+\node[draw=blue!55!black, fill=blue!6, rounded corners=3pt, inner sep=5pt, below=16mm of A1.south, xshift=-5mm]
+  {\textbf{Exact Level-$t$ Survival Recurrence:} \quad $m_t \;=\; 64\,m_{t+1} + 254$, \quad $m_T = 1$ \quad $\Longrightarrow$ \quad $m_0 + 1 \;=\; 1 + 64^T + 254\,\dfrac{64^T - 1}{63}$};
+\end{tikzpicture}%
+}
+\caption{Block port grammar and matched 127-site end-collar geometry of the 64-site self-simulating ROM (\Cref{thm:exact-recurrence}). Any open word longer than $64k+254$ trims away at most $127$ sites on each end (a partial block plus at most one unmatched active half) to expose at least $k+1$ complete blocks; conversely, padding a lifted $64k$-site ready core with the headless rigid fragments $D^{63}Q^{64}$ and $P^{64}E^{63}$ attains length $64k+254$ exactly.}
+\label{fig:rom-collars}
+\end{figure}
+
+Defining $\mathrm{last}(0) := 1$ and $\mathrm{last}(t+1) := 64\,\mathrm{last}(t) + 254$ (\Cref{fig:rom-collars}), induction immediately yields the closed form (\leanref{OneDUndecidableROM}{Sim.last\_formula})
+\[
+  \mathrm{last}(T) \;=\; 64^T + 254\,\frac{64^T - 1}{63}.
+\]
+At a halted level $T$, every pair is banned while single-letter words survive, so $\mathrm{Cut}(M, E_T, B, 2)$ holds ($\mathrm{last}(0)+1 = 2$). Inducting backward via \Cref{thm:exact-recurrence} yields the exact halting-time characterization (\leanref{OneDUndecidableROM}{Sim.Family.exact\_iff}, \leandecl{Sim.Family.forever\_iff}, \leandecl{Sim.universal\_system}):
+\begin{itemize}
+  \item $e$ never halts $\iff$ level $0$ is live at \emph{every} length $L \in \N$;
+  \item $e$ first halts at step $T$ $\iff$ level $0$ has exact first failing length $m(T) = \mathrm{last}(T) + 1 = 1 + 64^T + 254(64^T - 1)/63$.
+\end{itemize}
+
+\subsection{Dense Integer PSD Realization, Seam Lift, and Flagship Undecidability Theorems}
+\label{subsec:main-undec-theorems}
+
+To convert the level-$0$ positive pair presentation into an explicit physical Hamiltonian with integer entries and primitive-recursive representation, we form the Gram sum of rank-one operators (\leanmod{OneDUndecidableGram}):
+\[
+  h_e \;:=\; \sum_{p \in F_e} |e_p\rangle\langle e_p| \;+\; \sum_{(p,q) \in E_e} |e_p - e_q\rangle\langle e_p - e_q| \;\in\; M_{d(e)^2}(\Z),
+\]
+where $e_p$ denotes the computational basis vector for pair $p \in [d(e)]^2$. By construction, $h_e$ is positive semidefinite (\leanref{OneDUndecidableGram}{Sim.gram\_psd}), has exclusively integer entries (\leanref{OneDUndecidableDense}{Sim.gram\_integer}), and satisfies $\FFopen(h_e, L) \iff \mathrm{Live}(M, E_0(e), B, L)$ for all $L \in \N$ (\leanref{OneDUndecidableGram}{Sim.Family.interaction\_iff}).
+
+For algorithmic decision problems, we represent finite integer interactions explicitly via the type
+\[
+  \mathrm{Dense} \;:=\; \N \times \mathrm{List}\,(\mathrm{List}\,(\N \times \N)) \qquad (\text{\leanref{OneDUndecidableDense}{Sim.Dense}}),
+\]
+where $(d, T) \in \mathrm{Dense}$ is \emph{valid} (\leandecl{Sim.Dense.Valid}) iff $T$ is a $d^2 \times d^2$ row-major table of reduced signed-integer pairs $(a,b) \in \N^2$ with $a=0 \lor b=0$, decoded as $a - b \in \Z$ via a total decoding map $\mathrm{read} : \mathrm{Dense} \to \mathrm{TwoQuditOp}(d)$. The \emph{PSD promise} is $\mathrm{Promise}(x) := x.\mathrm{Valid} \land (x.\mathrm{read}).\mathrm{PosSemidef}$ (\leanref{OneDUndecidableDecision}{Sim.Promise}), and $\mathrm{InfiniteFF}(x) := \forall L \in \N,\; \FFopen(x.\mathrm{read}, L)$.
+
+To transfer open-chain cutoffs faithfully onto periodic rings ($L \ge 2$), we invoke our universal black-box seam lift (\leanmod{Wave4Records}):
+
+\begin{theorem}[Universal Black-Box 1D Open-to-Periodic Seam Lift]\label{thm:seam-lift}
+For every $d_0 \ge 1$ and every PSD interaction $h \in M_{d_0^2}(\C)$, there is an explicit PSD interaction $\mathrm{seamLiftOp}(h) \in M_{(3d_0+2)^2}(\C)$ (\leanref{Wave4Records}{posSemidef\_seamLiftOp}) such that for every ring length $L \ge 2$,
+\begin{equation*}
+  \FFper(\mathrm{seamLiftOp}(h), L) \;\iff\; \FFopen(h, L-1)
+\end{equation*}
+(\leanref{Wave4Records}{isFF1DPeriodicQ\_seamLiftOp\_iff}).
+\end{theorem}
+
+\begin{proof}[Construction idea]
+The $(3d_0+2)$-dimensional local alphabet consists of three tagged copies $0_x, 1_x, 2_x$ ($x \in [d_0]$) plus two seam markers $s, s'$. Diagonal rules allow only the tag transitions $\{s0, s'1, s'2, 00, 0s, 0s', 11, 12, 20, 2s'\}$, which force any valid ring of length $L \ge 2$ to contain at least one seam marker, while the binomial swap constraints $s0_x = s'2_x$ and $2_x 0_y = 1_x 2_y$ propagate a mobile phase-2 marker across the open segment between consecutive seams. Imposing $h$ on the four blocks $(0,0),(1,1),(1,2),(2,0)$ enforces $h$ across the entire $(L-1)$-site open chain cut by the seam, and kills multi-seam rings unless the $(L-1)$-site open chain survives.
+\end{proof}
+
+Combining the universal scanner, the 64-site ROM family, \leandecl{Sim.Dense}, \leandecl{seamLiftOp}, zero-vertical 2D lifts, and quadratic algebra duality (\Cref{thm:quadalg-foundations}) yields our first flagship theorem suite.
+
+\begin{theorem}[Uncomputability of Cutoffs Across All Four Geometries and Quadratic Algebras]\label{thm:uncomputable-all}
+Let $f : \N \to \N$ be \emph{any} total computable function (no monotonicity assumption). Then:
+\begin{enumerate}
+  \item \textbf{1D Open Integer PSD} (\leanref{OneDUndecidableMain}{oneD\_open\_cutoff\_uncomputable\_integer}, \leandecl{oneD\_open\_cutoff\_uncomputable}): There exist $d > 0$, an integer PSD interaction $h \in M_{d^2}(\Z)$, and $M \ge 2$ such that $f(d) < M$ and $\forall L \in \N,\; \FFopen(h, L) \iff L < M$.
+  \item \textbf{1D Periodic} (\leanref{OneDUndecidableMain}{oneD\_periodic\_cutoff\_uncomputable\_exact}, \leandecl{oneD\_periodic\_cutoff\_uncomputable}): There exist $d$, a PSD interaction $h \in M_{d^2}(\C)$, and $M \ge 3$ such that $f(d) < M$ and $\forall L \ge 2,\; \FFper(h, L) \iff L < M$.
+  \item \textbf{2D Open and 2D Periodic} (\leanref{OneDUndecidableMain}{twoD\_linked\_cutoffs}, \leandecl{twoD\_open\_and\_periodic\_cutoff\_uncomputable}): There exist $d$, a PSD interaction $h \in M_{d^2}(\C)$ (with $h_{\mathrm{seam}} := \mathrm{seamLiftOp}(h)$ of dimension $3d+2$), and $M \ge 2$ such that $f(d) < M$, $f(3d+2) < M+1$, $\FFtwoopen(h,0,L) \iff L < M$ ($\forall L \ge 1$), and $\FFtwoper(h_{\mathrm{seam}}, 0, L) \iff L < M+1$ ($\forall L \ge 2$).
+  \item \textbf{Graded Quadratic Algebra Nilpotency} (\leanref{OneDUndecidableMain}{quadAlg\_nilpotency\_uncomputable\_exact}, \leandecl{quadAlg\_nilpotency\_uncomputable}): There exist $d$, a quadratic relation subspace $R \le \C^d \otimes \C^d$, and $M \ge 2$ such that $f(d) < M$ and $\forall n \in \N,\; \dim_\C A(R)_n = 0 \iff M \le n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Undecidability and Non-Recognizability of 1D Open Frustration-Freeness]\label{thm:undecidable-decision}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Primitive-Recursive Reduction} (\leanref{OneDUndecidableDecision}{Sim\.reduction}): There exists a primitive-recursive map $F : \mathrm{Nat.Partrec.Code} \to \mathrm{Sim.Dense}$ such that, for every program code $c$, $\mathrm{Promise}(F(c))$ holds and
+  \[
+    \mathrm{InfiniteFF}(F(c)) \;\iff\; \neg\,(\mathrm{eval}\,c\,0).\mathrm{Dom}.
+  \]
+  \item \textbf{Undecidability:} The predicate $\mathrm{Sim.AllOpen}(x) := \mathrm{Promise}(x) \land \mathrm{InfiniteFF}(x)$ is not computable ($\neg\,\mathrm{ComputablePred}\;\mathrm{Sim.AllOpen}$; \leanref{OneDUndecidableMain}{oneD\_open\_ff\_undecidable}).
+  \item \textbf{Promise Undecidability for Partial Deciders} (\leanref{OneDUndecidableMain}{oneD\_open\_ff\_undecidable\_on\_psd}): There is \emph{no} partial recursive Boolean algorithm $G : \mathrm{Sim.Dense} \rightharpoonup \{\mathrm{false},\mathrm{true}\}$ such that for every $x$ satisfying $\mathrm{Promise}(x)$, $G(x)$ halts and outputs $\mathrm{true}$ iff $\mathrm{InfiniteFF}(x)$. (In particular, allowing arbitrary divergence or arbitrary output on malformed or non-PSD tables does not make the problem decidable.)
+  \item \textbf{Non-Recognizability:} The set of valid integer PSD tables that are frustration-free at all open lengths is not recursively enumerable ($\neg\,\mathrm{REPred}$; \leanref{OneDUndecidableMain}{oneD\_open\_ff\_not\_recognizable}), and the same holds for any natural-number encoding agreeing with $\mathrm{InfiniteFF}$ on $\mathrm{Promise}$ (\leanref{OneDUndecidableDecision}{Sim\.no\_encoded\_recognizer}).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Arithmetical complexity and Shiraishi's fixed-$d$ finiteness]
+Because testing $\FFopen(h,L)$ at a fixed length $L$ reduces to finite-dimensional linear algebra over $\Q$ (for integer or rational matrices), the complement---existence of a frustrated length $L$---is recursively enumerable. Thus uniform all-length 1D open frustration-freeness is $\Pi^0_1$-complete (co-r.e.-complete). Combined with Shiraishi's nonconstructive existence theorem $L_{\min}(d) < \infty$~\cite{shiraishi2026pu2}, the optimal PSD cutoff function $d \mapsto L_{\min}^{\mathrm{1D,open}}(d)$ has exact Turing degree $\mathbf{0}'$: on the one hand, an oracle for $L_{\min}^{\mathrm{1D,open}}$ decides the halting problem for code $c$ on input $0$ by simulating the scanner for $L_{\min}^{\mathrm{1D,open}}(d(\mathrm{encode}(c)))$ ticks (since any finite halting time satisfies $T < m(T) \le L_{\min}^{\mathrm{1D,open}}(d(\mathrm{encode}(c)))$), giving $\mathbf{0}' \le_T L_{\min}^{\mathrm{1D,open}}$; on the other hand, testing $\exists h \succeq 0$ with $\FFopen(h,n) \land \neg\FFopen(h,m)$ at fixed $(d,n,m)$ is a decidable real semialgebraic sentence over $\R$ by the Tarski--Seidenberg theorem, making $L_{\min}^{\mathrm{1D,open}}(d) > n$ uniformly $\Sigma^0_1$ and hence $L_{\min}^{\mathrm{1D,open}} \le_T \mathbf{0}'$.
+\end{remark}
+
+\begin{remark}[Role of $h_V = 0$ versus genuinely two-dimensional constructions]
+In \Cref{thm:uncomputable-all}(3), the two-dimensional uncomputable witnesses use zero vertical coupling ($h_V = 0$). In \Cref{sec:hierarchy} we also exhibit \emph{genuinely two-dimensional} ($h_V \neq 0$) non-elementary tetration towers on both 2D open squares and 2D periodic tori, while our companion paper~\cite{pu2companion2026} establishes a genuinely two-dimensional ($h_H \neq 0, h_V \neq 0$) anisotropic qutrit separation at $d=3$ reaching $18 \times 18 > L_{\min}^{\mathrm{1D,open}}(3) = 14$.
+\end{remark}
+
+% ==============================================================================
+\section{Crown Jewel II: Zero-Forbidden-Bigram Half-Rank Orthogonal Projectors}
+\label{sec:signed-matching}
+% ==============================================================================
+
+A natural objection to positive rewriting constructions like \Cref{sec:undecidable} is that they rely heavily on \emph{forbidden bigrams}---computational-basis monomial constraints $v(a,b)=0$, i.e., $|ab\rangle\langle ab| \in R(h)$. In classical spin systems, forbidding zero bigrams renders every chain trivially frustration-free. Does one-dimensional quantum undecidability likewise disappear once every computational-basis pair is locally allowed?
+
+We prove the answer is \emph{no}: undecidability and uncomputable cutoffs persist even when \emph{every} computational pair occurs in the support of $\ker h$, no computational basis vector lies in $R(h)$, and $h$ is an explicit real half-rank orthogonal projector of the form $h = \frac{1}{2}(I - U)$ where $U$ is a fixed-point-free signed involution on $[d]^2$. This is formalized in the 16-module family rooted at \leanmod{SignedMatchingLift} and combined with \leanmod{OneDUndecidableMain}.
+
+\subsection{Complete Signed Matchings and the \texorpdfstring{\leandecl{NoForbiddenBigram}}{NoForbiddenBigram} Condition}
+
+\begin{definition}[No forbidden bigrams and complete signed matchings]\label{def:signed-matching}
+Let $d \ge 1$ and $h \in M_{d^2}(\C)$.
+\begin{enumerate}
+  \item $h$ has \emph{no forbidden bigrams} (\leanref{SignedMatchingLiftFunctors}{NoForbiddenBigram}) if for every ordered pair $p \in [d]^2$, there exists $v \in \calK(h)$ with $v(p) = 1$. Equivalently, no computational basis vector $e_p$ belongs to $R(h)$ (indeed, if $e_p \in R(h)$, then every $v \in \calK(h)$ has $v(p) = e_p \cdot v = 0$).
+  \item A \emph{signed matching} on a finite alphabet $X$ (\leanref{SignedMatchingLiftOperator}{MatchLift.Matching}) consists of a ban predicate $\mathrm{ban} : X^2 \to \mathrm{Prop}$, an involution $\mathrm{mate} : X^2 \to X^2$ preserving $\mathrm{ban}$, and a sign map $\mathrm{sign} : X^2 \to \{+1,-1\}$ constant on orbits of $\mathrm{mate}$ (and equal to $+1$ on fixed points). It is \emph{complete} (\leanref{SignedMatchingLiftOperator}{MatchLift.Matching.Complete}) if $\mathrm{ban}$ is everywhere false and $\mathrm{mate}$ has no fixed points ($\mathrm{mate}(p) \neq p$ for all $p$).
+  \item A two-qudit operator $H \in M_{d^2}(\C)$ is \emph{full} (\leanref{SignedMatchingLiftFunctors}{MatchLift.Full}) if there exist a finite alphabet $A$, a bijection $e : A \simeq [d]$, and a complete signed matching $M$ on $A$ such that $H = \frac{1}{2}(I - U_M)$, where
+  \[
+    (U_M v)(a,b) \;=\; \mathrm{sign}(a,b)\,v(\mathrm{mate}(a,b)).
+  \]
+\end{enumerate}
+\end{definition}
+
+Because $\mathrm{mate}$ is a fixed-point-free involution with symmetric signs, $U_M$ is a real symmetric involution ($U_M^\dagger = U_M$, $U_M^2 = I$) with zero diagonal, hence $\Tr(U_M) = 0$. Therefore every full operator $H = \frac{1}{2}(I - U_M)$ is automatically an explicit real orthogonal projector ($H^2 = H$, $H \succeq 0$) whose kernel consists of vectors satisfying $v(p) = \mathrm{sign}(p)\,v(\mathrm{mate}(p))$ for all $p$. For any pair $p$, the vector $e_p + U_M e_p \in \calK(H)$ has coordinate $1$ at $p$ since $\mathrm{mate}(p) \neq p$. Thus (\leanref{SignedMatchingLiftOperator}{MatchLift.Matching.Complete.overlap}, \leandecl{MatchLift.Matching.Complete.no\_row}, \leandecl{MatchLift.Matching.Complete.rank}):
+\[
+  H \succeq 0,\qquad H^2 = H,\qquad \mathrm{NoForbiddenBigram}(H),\qquad \forall p,\; e_p \notin R(H),\qquad 2\,\rank(H) = d^2.
+\]
+Note that $\rank(H) = d^2/2$ sits precisely at twice the 1D Golod--Shafarevich universal-FF threshold $d^2/4$ (\Cref{thm:quadalg-foundations}(2) and \Cref{subsec:shearer}).
+
+\subsection{Two-Stage Functor: Selector Blocks and Signed Auxiliary Interference}
+
+Let $h \in M_{d^2}(\C)$ be any \emph{signed} pair presentation (whose kernel is specified by pair bans $F \subseteq [d]^2$ and signed pair equalities $v(p) = \pm v(q)$). We lift $h$ to a complete signed matching in two explicit stages:
+
+\paragraph{Stage 1: Two-site selector blocks ($d \mapsto 4d + 2$, cutoff $m \mapsto 2m + 1$).}
+In an arbitrary signed presentation, a single pair $xy$ may participate in multiple pair equalities, so the local relation graph can have vertex degree $>1$. To reduce every pair to degree at most $1$ (a disjoint matching with bans), first normalize each connected component of unbanned pairs into a linear order and decompose its adjacent equalities into two involutions (edge colors $0$ and $1$, formalized via \texttt{reflIndex} in \leanmod{SignedMatchingLiftNormalize}); each color forms a disjoint matching (possibly with fixed points where $\mathrm{mate}(x,y)=(x,y)$ and $\mathrm{sign}=+1$, which are eliminated in Stage~2).
+
+Form the $(4d+2)$-letter block alphabet
+\[
+  \mathrm{Cell}(X) \;=\; \{P,\, Q\} \cup \{L_{x,a},\, R_{x,a} : x \in X,\; a \in \Z/2\},
+\]
+where each parent symbol $x \in X$ is encoded by a 2-site block $[L_{x,a}, Q]$ or $[P, R_{x,a}]$. Allowed pairs alternate left-type $\{P, L_{x,a}\}$ and right-type $\{Q, R_{x,a}\}$, with facing heads $(R_{x,a}, L_{y,b})$ allowed iff $(x,y) \notin F$. The disjoint local matching rules are:
+\begin{align*}
+  L_{x,a}\,Q &\;\leftrightarrow\; P\,R_{x,a} && \text{(internal head slide)},\\
+  R_{x,0}\,P &\;\leftrightarrow\; R_{x,1}\,P,\qquad Q\,L_{y,0} \;\leftrightarrow\; Q\,L_{y,1} && \text{(selector-bit toggle)},\\
+  R_{x,a}\,L_{y,b} &\;\leftrightarrow\; \mathrm{sign}_{a\oplus b}(x,y)\,R_{u,a}\,L_{v,b} && \text{if } xy \leftrightarrow uv \text{ has color } a \oplus b.
+\end{align*}
+No pair belongs to two rules! Why can a selector bit never freeze? On any string of at least two complete blocks, sliding a neighboring head away from a shared join exposes either $R_{x,a} P$ or $Q L_{y,b}$, flipping either bit $a$ or $b$ freely without changing any other symbol or bit (\leanref{SignedMatchingLiftBlocks}{MatchLift.Selectors.blocks}). Thus adjacent blocks can realize \emph{both} colors $a \oplus b \in \{0,1\}$, faithfully implementing all parent relations. On an open chain, padding by $Q$ on the left and $P$ on the right maps first open failure $m$ to $2m+1$.
+
+\paragraph{Stage 2: Signed auxiliary interference ($D \mapsto 8D$, total $d' = 32d + 16$, cutoff $2m + 2$).}
+Starting from any matching-with-bans $M$ on an alphabet $X$ of size $D = 4d+2$, we eliminate \emph{all} bans $F$ and all fixed points of $\mathrm{mate}$ by enlarging to the $8D$-letter alphabet (\leanmod{SignedMatchingLiftTable}):
+\[
+  \mathrm{Letter}(X) \;=\; \{V_{x,a} : x \in X,\; a \in \Z/2\} \;\cup\; \{W_{t,x,a} : t \in \Z/3,\; x \in X,\; a \in \Z/2\},
+\]
+calling $V_{x,a}$ \emph{physical} and $W_{t,x,a}$ \emph{auxiliary}. Fix a switch $c \in \{1,2\} \subset \Z/3$ and define the sign function $\mathrm{spin}(c,t,a) \in \{+1,-1\}$ by
+\[
+  \mathrm{spin}(c,t,a) \;=\; \begin{cases}
+    (-1)^{1+a} & \text{if } t = c,\\
+    (-1)^a & \text{if } t \neq c.
+  \end{cases}
+\]
+Note two crucial identities: flipping $a \mapsto \bar{a}$ negates $\mathrm{spin}(c,t,a)$, and since $c \in \{1,2\}$, $\mathrm{spin}(c,1,a) = -\mathrm{spin}(c,2,a)$ for every $a$. Call an auxiliary pair $(W_{t,x,a}, W_{s,y,b})$ \emph{reserved} if $t = s = 0$ and $(x,y) \in F$. The exhaustive fixed-point-free signed matching rules are:
+\begin{enumerate}
+  \item \textbf{Physical rule} ($(x,y) \notin F$, $\mathrm{mate}(x,y) = (u,v)$):
+  \[
+    V_{x,a}\,V_{y,b} \;=\; \mathrm{sign}(x,y)\,V_{u,a}\,V_{v,\tilde{b}},
+  \]
+  where $\tilde{b} = \bar{b}$ whenever $\mathrm{mate}(x,y)=(x,y)$ (or on all pairs in the positive-input variant), ensuring no fixed points.
+  \item \textbf{Creation rule} ($(x,y) \in F$):
+  \[
+    V_{x,a}\,V_{y,b} \;=\; W_{0,x,a}\,W_{0,y,b}.
+  \]
+  \item \textbf{Cyclic transport} (all mixed pairs):
+  \[
+    W_{t,x,a}\,V_{y,b} \;=\; V_{y,b}\,W_{t+1,x,a} \qquad (t \in \Z/3).
+  \]
+  \item \textbf{Signed auxiliary flip} (all non-reserved auxiliary pairs):
+  \[
+    W_{t,x,a}\,W_{s,y,b} \;=\; \mathrm{spin}(c,t,a)\,W_{t,x,a}\,W_{s,y,\bar{b}}.
+  \]
+\end{enumerate}
+
+Every pair has a unique distinct mate with matching sign, so the resulting matching is \emph{complete} (\leanref{SignedMatchingLiftTable}{MatchLift.Matching.child\_complete}). Why does replacing every literal ban $(x,y)\in F$ by a creation rule $V_{x,a}V_{y,b} = W_{0,x,a}W_{0,y,b}$ still kill banned words?
+
+\begin{lemma}[Destructive interference of two or more auxiliary letters]\label{lem:aux-interference}
+For every length $n \ge 4$ and every open-chain ground state $f$ of the child matching (\leanmod{SignedMatchingLiftInterference}), $f(w) = 0$ for every word $w$ of length $n$ containing at least two auxiliary letters $W$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+We check three exhaustive cases inside any length-$4$ factor containing at least two $W$'s:
+\begin{itemize}
+  \item \emph{Two physical and two auxiliary letters:} Using cyclic transport, collect the factor into $V V W_t W_s$. Sliding both $W$'s left across $k \in \{0,1,2\}$ physical letters shifts both tags simultaneously to $(t-k, s-k) \in (\Z/3)^2$. Choose the two shifts $k_1, k_2 \in \{0,1,2\}$ giving first tag $1$ and $2$ respectively. At both positions the first tag is nonzero, so the pair is non-reserved and Rule~4 applies; flipping the second auxiliary bit and transporting back returns to the \emph{exact} same configuration with opposite signs $\mathrm{spin}(c,1,a) = -\mathrm{spin}(c,2,a)$. Hence $f(w) = -f(w) \implies f(w) = 0$.
+  \item \emph{Three auxiliary letters and one physical letter (or three non-reserved auxiliaries):} On a triple $W_t W_s W_r$ with neither adjacent pair reserved, applying Rule~4 to the first pair and then the second pair flips the bit $b$ of the middle letter, which negates $\mathrm{spin}(c,s,b)$ in the second rule! Thus the two orders of applying Rule~4 anticommute, killing the triple. If a fourth physical letter $V$ is present, placing $V$ on either side of the triple shifts all three tags by $+1 \bmod 3$; since reservation requires the middle tag $s = 0$, at least one side makes $s \neq 0$, leaving no reserved adjacent pair.
+  \item \emph{Four auxiliary letters:} If no adjacent pair is reserved, the three-auxiliary anticommutation kills the word. If some adjacent pair is reserved ($W_0 W_0$), apply Creation (Rule~2) in reverse to convert it into $V V$, reducing to two physical and two auxiliary letters. \qedhere
+\end{itemize}
+\end{proof}
+
+By \Cref{lem:aux-interference}, at all lengths $n \ge 4$ every created pair $W_0 W_0$ vanishes, so Rule~2 acts as an exact ban on $F$. Let $\widehat{B}$ denote the physical bit-extended system (Rule~1 together with literal bans on all lifts of $F$), whose open and periodic survival sets coincide identically with those of $B$ (forgetting bits projects every move to $B$, while every $B$-edge executes from every bit assignment). Quotienting the child quadratic algebra by all $WW$ products leaves degrees $n \ge 4$ unchanged and yields the graded decomposition
+\[
+  C(B)_n \;\cong\; \widehat{B}_n \;\oplus\; \bigl(\widehat{B}_{n-1} \otimes \C^{6D}\bigr) \qquad (n \ge 4),
+\]
+where the one-auxiliary summand normalizes every word with a single $W$ uniquely to $u\,W_{t',x,a}$ via cyclic transport (adding the number of physical letters crossed to $t \bmod 3$). Consequently, if $B$ has finite first open failure $M(B) \ge 4$, then $C(B)$ has last live length $M(B)$ (via $\widehat{B}_{M(B)-1} \otimes \C^{6D}$) and first open failure $M(C(B)) = M(B) + 1$. Since Stage~1 maps $m \mapsto 2m+1 \ge 5$, composing Stage~1 and Stage~2 shifts any finite open cutoff $m$ deterministically to $2m + 2$.
+
+\paragraph{Periodic rings and the one-auxiliary sector.}
+On a periodic ring of length $n \ge 4$, \Cref{lem:aux-interference} kills every configuration with at least two auxiliary letters. The zero-auxiliary sector reduces directly to $\widehat{B}$ on the ring of length $n$. In the one-auxiliary sector, transporting the single $W$ around the entire ring exposes every ordered adjacency of the remaining $(n-1)$-site cyclic physical word, including the bond originally separated by $W$, with all transport signs $+1$. Thus, for all $n \ge 4$,
+\[
+  \FFper(C(B), n) \;\iff\; \FFper(B, n) \;\lor\; \FFper(B, n-1)
+  \qquad (\text{\leanmod{SignedMatchingLiftCyclic}}).
+\]
+For $B = B(S)$ from Stage~1, odd ring lengths cannot alternate left-type and right-type sites, so exactly the \emph{even} element of $\{n, n-1\}$ can survive, matching $\FFper(S, \lfloor n/2\rfloor)$! Meanwhile, the two short rings $n=2, 3$ always survive (a pure physical lift of a length-$2$ ring of $B(S)$ gives $n=2$, and inserting a single auxiliary $W$ yields $n=3$). Composing first with \leandecl{seamLiftOp} ($d \mapsto 3d+2$) and then with Stages~1 and~2 ($D \mapsto 32D+16$) gives local dimension $32(3d+2)+16 = 96d+80$ and exact periodic equivalence $\FFper(J, L) \iff \FFopen(h, \lfloor L/2\rfloor - 1)$ for all $L \ge 4$!
+
+\subsection{Main Zero-Forbidden-Bigram Theorems}
+
+\begin{theorem}[Zero-Forbidden-Bigram Half-Rank Projector Lift and Uncomputability]\label{thm:zero-forbidden-bigram}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Universal Open Lift} (\leanref{SignedMatchingLift}{zero\_forbidden\_bigram\_signed\_matching\_lift}; \leanref{SignedMatchingLiftFunctors}{signed\_matching\_lift\_open}): Given any $d > 0$ and any signed presentation $h \in M_{d^2}(\C)$, there exists a full half-rank orthogonal projector $H \in M_{(32d+16)^2}(\C)$ satisfying $H \succeq 0$, $\mathrm{NoForbiddenBigram}(H)$, $\forall p,\; e_p \notin R(H)$, and $2\,\rank(H) = (32d+16)^2$, such that
+  \[
+    \bigl(\forall n,\; \FFopen(H, n)\bigr) \iff \bigl(\forall n,\; \FFopen(h, n)\bigr),
+  \]
+  and whenever $h$ has first failing length $m$, $H$ is frustration-free at $2m+1$ and frustrated at $2m+2$.
+  \item \textbf{Universal Periodic Lift} (\leanref{SignedMatchingLiftFunctors}{signed\_matching\_lift\_periodic}, \leanref{SignedMatchingLift}{MatchLift.full\_periodic\_of\_cut}): For every $d > 0$ and every positive PSD $h \in M_{d^2}(\C)$, there exists a full half-rank orthogonal projector $J \in M_{(96d+80)^2}(\C)$ surviving on $L = 2, 3$ and satisfying $\FFper(J, L) \iff \FFopen(h, \lfloor L/2\rfloor - 1)$ for all $L \ge 4$. In particular, if $h$ has first open failure $m \ge 2$, then $J$ is periodic-FF for all $2 \le L < 2m+2$ and frustrated at $2m+2$.
+  \item \textbf{Uncomputability Without Forbidden Bigrams} (\leanref{OneDUndecidableMain}{zero\_forbidden\_bigram\_1d\_cutoff\_uncomputable}; cf.\ also \leanref{SignedMatchingLift}{zero\_forbidden\_bigram\_cutoff\_not\_primrec} and \leanref{OneDUndecidableLift}{Sim.Family.complete\_open}, \leandecl{Sim.Family.complete\_periodic}): For every total computable function $f : \N \to \N$ (not assumed monotone), there exist $d, e, m \in \N$ with $f(d) < m$ and $f(e) < m$, together with full half-rank orthogonal projectors $H \in M_{d^2}(\C)$ and $J \in M_{e^2}(\C)$ both satisfying $\mathrm{NoForbiddenBigram}$, such that:
+  \begin{multline*}
+    \FFopen(H, m-1) \land \neg\FFopen(H, m) \\
+    \text{and}\quad \bigl(\forall L,\; 2 \le L < m \implies \FFper(J, L)\bigr) \land \neg\FFper(J, m).
+  \end{multline*}
+\end{enumerate}
+\end{theorem}
+
+% ==============================================================================
+\section{Constructive Fast-Growing Hierarchy, Genuinely-2D Towers, and 1D No-Go Traps}
+\label{sec:hierarchy}
+% ==============================================================================
+
+While \Cref{thm:uncomputable-all,thm:zero-forbidden-bigram} establish absolute uncomputability via a universal register scanner, it is equally illuminating to understand \emph{how} extreme frustration-freeness cutoffs can be engineered constructively at explicit dimensions, and \emph{which} naive 1D designs provably fail. We present two sharp 1D no-go traps (\Cref{subsec:nogo-traps}), our higher-order wall-lift endomorphism producing explicit Péter--Ackermann and Wainer fast-growing bounds (\Cref{subsec:ackermann}), and genuinely two-dimensional ($h_V \neq 0$) non-elementary tetration towers (\Cref{subsec:genuinely-2d}).
+
+\subsection{Two Sharp 1D Frustration-Free No-Go Traps}
+\label{subsec:nogo-traps}
+
+Before constructing super-exponential 1D hierarchies, we identify two natural architectural traps that cause naive attempts at 1D cutoff amplification to collapse. Both theorems are proved in \leanmod{AckermannCore}.
+
+\begin{theorem}[Two Sharp 1D Frustration-Free No-Go Traps]\label{thm:nogo-traps}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Static Wall-Mask Trap} (\leanref{AckermannCore}{static\_wall\_mask\_no\_long\_body\_run}): Let a local alphabet be partitioned as $W \oplus B \simeq [d]$ (walls $W$ and body states $B \simeq [d_B]$), and let $h \in M_{d^2}(\C)$ be any interaction whose kernel restricts on $B \times B$ into $\calK(h_{\mathrm{body}})$, where $\neg\FFopen(h_{\mathrm{body}}, M_B)$. Then in \emph{every} length-$L$ open ground state $\psi \in \calG_L^{\mathrm{open}}(h)$ and every configuration $s_0$ in the support of $\psi$, every contiguous block of $M_B$ sites must contain at least one wall symbol from $W$.
+  \item \textbf{Single-Head Directional-Field Trap} (\leanref{AckermannCore}{single\_head\_directional\_field\_cutoff\_bound}): Let a local alphabet be partitioned as $(L_{\mathrm{ty}} \oplus H_{\mathrm{ty}}) \oplus R_{\mathrm{ty}} \simeq [d]$ (left field, head, right field), and let $h \in M_{d^2}(\C)$ be \emph{any} operator (no PSD or Hermiticity required!) whose kernel restricts on $L_{\mathrm{ty}}^2$ into $\calK(h_L)$ (frustrated at $M_L$), restricts on $R_{\mathrm{ty}}^2$ into $\calK(h_R)$ (frustrated at $M_R$), and vanishes on the four directional pairs $(R,L)$, $(R,H)$, $(H,L)$, and $(H,H)$. Then
+  \[
+    \neg\,\FFopen(h, M_L + M_R).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For~(1), if some support word $s_0$ had $M_B$ consecutive sites in $B$, conditioning $\psi$ on $s_0$ outside that interval would yield a nonzero length-$M_B$ ground state of $h_{\mathrm{body}}$, contradicting $\neg\FFopen(h_{\mathrm{body}}, M_B)$. For~(2), banning $(R,L),(R,H),(H,L),(H,H)$ forces the sector sequence of any support word $s_0$ of length $M_L + M_R$ to be monotone: once a site lies in $H_{\mathrm{ty}}$ or $R_{\mathrm{ty}}$, every strictly later site lies in $R_{\mathrm{ty}}$. Thus either the first $M_L$ sites all lie in $L_{\mathrm{ty}}$ or the last $M_R$ sites all lie in $R_{\mathrm{ty}}$; applying~(1) yields a contradiction in either case.
+\end{proof}
+
+These two traps explain the exact design geometry of all superlinear 1D constructions in this paper:
+\begin{itemize}
+  \item Trap~1 shows that static wall-mask machines cannot stretch body segments beyond $M_B - 1$ unless body sites carry an \emph{independent inner tensor track} (\leandecl{wallMaskLiftOp}), decoupling wall locations from body cutoffs.
+  \item Trap~2 shows that single-head architectures with a globally ordered $L \mid H \mid R$ background are additively capped at $M_L + M_R$. Both our \leandecl{simLift} stack (many interacting walls) and our 64-site ROM machine (many free heads $H$ with legal $H \mid H$ joins and periodic block resets) necessarily employ \emph{multi-head} dynamics.
+\end{itemize}
+
+\subsection{Higher-Order \texorpdfstring{\leandecl{simLift}}{simLift} Endomorphism and Explicit Ackermann / Wainer Bounds}
+\label{subsec:ackermann}
+
+To build explicit non-primitive-recursive cutoffs constructively, we formalize an abstract category of \emph{wall-mask-preserving 2-local rewrite machines} \leandecl{WallLift} (\leanmod{AckermannCore}). A machine $M \in \mathrm{WallLift}$ consists of finite wall and body alphabets $W_M \oplus B_M$ (of total size $|M|$), an allowed-bigram predicate, and a (possibly multi-valued) wall-mask-preserving rewrite relation. A machine $M$ satisfies:
+\begin{itemize}
+  \item $\mathrm{HasPeriodicGS}(M, f)$ if for every segment width $w \ge 1$, there is a valid periodic wall-mask ground state with $K \ge f(w)$ segments of width $w$;
+  \item $\mathrm{FrustOfBoundedRuns}(M, U)$ if for every $w_{\max} \ge 1$ and $L \ge U(w_{\max})$, no ground state exists on any wall mask whose maximal consecutive body run has length $\le w_{\max}$.
+\end{itemize}
+Given any $M \in \mathrm{WallLift}$ and any inner PSD interaction $h_{\mathrm{in}} \in M_{d^2}(\C)$ ($d \ge 1$), the \emph{mask-decoupling tensor lift} $\mathrm{wallMaskLiftOp}(M, h_{\mathrm{in}})$ (\leanref{AckermannCore}{posSemidef\_wallMaskLiftOp}) acts on $W_M \oplus (B_M \times [d])$ (dimension $|W_M| + |B_M|\,d \le |M|\,d$ since $d \ge 1$), enforcing $h_{\mathrm{in}}$ exclusively across consecutive body pairs so that inner frustration at width $w+1$ bounds all body runs to $\le w$ while periodic masks of width $w$ lift to length $\ge f(w)$ (\leanref{AckermannCore}{qudit\_1d\_open\_wallMaskLift\_single\_lower}, \leandecl{qudit\_1d\_open\_iterWallMaskLift\_lower}).
+
+At the base level, Wave~4's 306-state outer-flagged boustrophedon zipper (\leanmod{OneDTower}) packages into \texttt{zipWallLift} with $|{\rm zipWallLift}| = 306$, growth $f_0(w) = 2^w$, and bounded-run frustration $U_0(w) = (2\cdot 2^w + 5)(w+1)$ (\leanref{AckermannCore}{zipWallLift\_hasPeriodicGS}, \leandecl{zipWallLift\_frustOfBoundedRuns}). Conceptually, each wall between adjacent $w$-site segments runs a reversible boustrophedon zipper head that reads the $w$-bit binary register stored in its left segment and verifies that the right segment stores its binary successor (modulo $2^w$), while preventing wrap-around from $2^w-1$ back to $0$. Thus $2^w$ consecutive width-$w$ segments survive, whereas any chain long enough to force $> 2\cdot 2^w + 5$ segments of width $\le w_{\max}$ must repeat or overflow the binary counter and becomes frustrated. Iterating \leandecl{maskLiftOp} $t$ times already achieves non-elementary \emph{tetration} cutoffs $> \tower(t+1)$ at dimension $d \ge 306^t \cdot 2$ in 1D open chains, quadratic algebras, 1D periodic rings (via \leandecl{seamLiftOp}), and 2D lattices (\leanref{OneDTower}{qudit\_1d\_open\_tower\_lower}, \leandecl{quadAlg\_nilpotency\_tower\_lower}; \leanref{Wave4RecordsPart2}{qudit\_1d\_periodic\_tower\_lower}, \leandecl{qudit\_1d\_periodic\_tower\_with\_open\_sep}).
+
+To break past tetration into pentation and the entire non-primitive-recursive Péter--Ackermann hierarchy, \leanmod{OneDAckermann} and \leanmod{OneDAckermannPart2} construct a \emph{higher-order endomorphism}
+\[
+  \mathrm{simLift} : \mathrm{WallLift} \to \mathrm{WallLift}, \quad |\mathrm{simLift}(M)| = 28|M|^2 + 57|M| + 23 \le 30|M|^2 \quad (|M| \ge 30).
+\]
+Given a wall-mask machine $M$, how does $\mathrm{simLift}(M)$ boost $M$'s growth from $f(w)$ to the $w$-fold iterate $f^{[w]}(1)$? Between consecutive outer walls, each length-$w$ segment stores a $w$-slot vertical stack of $M$-symbols (slot $0$ outermost, slots $1,\dots,w-1$ nested inside). Across each interior outer wall, a framed two-phase clock verifies that the left and right $w$-slot columns satisfy the \emph{multi-slot stack oracle} \leanref{AckermannCore}{IsStackGroundState}: at the first slot $j \in [w]$ where a wall occurs, all strictly deeper slots $> j$ decouple, while consecutive all-body columns are killed (enforcing base cutoff $2$ at slot $w-1$). By induction over the $w$ slots (\leanref{AckermannCore}{exists\_stackGroundState\_of\_hasPeriodicGS}, \leandecl{not\_exists\_stackGroundState\_of\_frustOfBoundedRuns}), whenever $f$ and $U$ are monotone with $f(w) \ge 2$ and $U(w) \ge 2$ for all $w \ge 1$, the stack oracle survives up to $K \ge f^{[w]}(1)$ columns and dies once $K \ge U^{[w]}(2)$. Time-symmetric bridge covariance (\leanref{OneDAckermann}{extractMacro\_renderSimConfig}, \leandecl{exists\_simGroundState\_of\_stack}) transfers both bounds directly to $\mathrm{simLift}(M)$:
+\begin{itemize}
+  \item \textbf{Growth promotion} (\leanref{OneDAckermann}{simLift\_hasPeriodicGS}): For any monotone $f : \N \to \N$ with $\forall w \ge 1,\; f(w) \ge 2$,
+  \[
+    M.\mathrm{HasPeriodicGS}(f) \;\Longrightarrow\; (\mathrm{simLift}\,M).\mathrm{HasPeriodicGS}\bigl(w \mapsto f^{[w]}(1)\bigr).
+  \]
+  \item \textbf{Frustration promotion} (\leanref{OneDAckermannPart2}{simLift\_frustOfBoundedRuns}): For any monotone $U : \N \to \N$ with $\forall n \ge 1,\; U(n) \ge 2$,
+  \begin{multline*}
+    M.\mathrm{FrustOfBoundedRuns}(U) \\
+    \Longrightarrow\; (\mathrm{simLift}\,M).\mathrm{FrustOfBoundedRuns}\bigl(w \mapsto (U^{[w]}(2)+5)(w+1)\bigr).
+  \end{multline*}
+\end{itemize}
+Setting $\mathrm{ackLift}(k) := \mathrm{simLift}^{[k]}(\mathrm{zipWallLift})$ (where $|{\rm zipWallLift}| = 306 \ge 30$) maintains the stronger inductive invariant $30\,|\mathrm{ackLift}(k)| \le 9180^{2^k}$ (hence $|\mathrm{ackLift}(k)| \le 9180^{2^k}$) and realizes the exact Knuth hyperoperation hierarchy $\towerStep(0,w) = 2^w$, $\towerStep(k+1,w) = (\towerStep\,k)^{[w]}(1)$ (with $\towerStep(1,w) = \tower(w)$ and $\towerStep(2,w) = \mathrm{pentation}(w)$). In \leanmod{AckermannCore}, we prove exact alignments with the standard Péter--Ackermann function $\Ack(m,n)$ and Wainer's fast-growing hierarchy $F_k(n)$ ($F_0(n)=n+1$, $F_{k+1}(n)=F_k^{[n]}(n)$, diagonal $\mathrm{ackermannDiag}(k)=F_k(k)$):
+\begin{align*}
+  \Ack(k+3, n) + 3 &\;=\; \towerStep(k, n+3),\\
+  F_{k+2}(n) &\;\le\; \towerStep(k+1, n) \qquad (n \ge 4)
+\end{align*}
+(\leanref{AckermannCore}{ack\_add\_three\_eq\_towerStep}, \leandecl{fastGrowing\_add\_two\_le\_towerStep\_succ}).
+
+\begin{theorem}[Explicit Non-Primitive-Recursive Ackermann, Pentation, and Wainer Bounds]\label{thm:ackermann-explicit}
+Let $k, n, t, d \in \N$.
+\begin{enumerate}
+  \item \textbf{1D Open Ackermann \& Wainer Diagonal} (\leanref{OneDAckermannPart2}{qudit\_1d\_open\_ackermann\_lower}, \leandecl{qudit\_1d\_open\_ackermann\_diag\_lower}, \leandecl{qudit\_1d\_open\_fastGrowing\_diag\_lower}):
+  \begin{itemize}
+    \item Whenever $9180^{2^k}(n+3) \le d$, there exist PSD $h \in M_{d^2}(\C)$ and $M > \Ack(k+3, n) + 3$ with $\FFopen(h, M-1)$ and $\neg\FFopen(h, M)$.
+    \item Whenever $k \ge 2$ and $9180^{2^{k+1}}(k+2) \le d$, there exist PSD $h \in M_{d^2}(\C)$ and $M > F_{k+2}(k+2)$ with $\FFopen(h, M-1)$ and $\neg\FFopen(h, M)$.
+  \end{itemize}
+  \item \textbf{1D Open Pentation and Quadratic Algebra Nilpotency} (\leanref{OneDAckermannPart2}{qudit\_1d\_open\_pentation\_lower}, \leandecl{quadAlg\_nilpotency\_pentation\_lower}, \leandecl{quadAlg\_nilpotency\_ackermann\_lower}): For $2639273^t \cdot 2 \le d$, both 1D open cutoffs and complex quadratic algebra nilpotency indices exceed $\mathrm{pentation}(t+1)$; for $9180^{2^k}(n+3) \le d$, quadratic algebra nilpotency indices exceed $\Ack(k+3, n)+3$.
+  \item \textbf{1D Periodic Ackermann (With and Without Open Separation)} (\leanref{OneDAckermannPart2}{qudit\_1d\_periodic\_ackermann\_lower}, \leandecl{qudit\_1d\_periodic\_ackermann\_with\_open\_sep}): Whenever $3 \cdot 9180^{2^k}(n+3) + 2 \le d$, there exist PSD $h \in M_{d^2}(\C)$ and $M > \Ack(k+3, n)+4$ such that $\FFper(h, L)$ holds for all $2 \le L < M$ and fails for all $L \ge M$. Adding $3$ dimensions ($3 \cdot 9180^{2^k}(n+3) + 5 \le d$) yields a PSD $h$ that is frustration-free on \emph{all} 1D open chains ($\forall L, \FFopen(h, L)$) yet has first periodic frustration $M > \Ack(k+3, n)+3$.
+  \item \textbf{2D Open and 2D Periodic Ackermann} (\leanref{OneDAckermannPart2}{qudit\_2d\_open\_ackermann\_lower}, \leandecl{qudit\_2d\_periodic\_ackermann\_lower}): Matching Ackermann lower bounds hold for 2D open squares ($9180^{2^k}(n+3) \le d$) and 2D periodic tori ($3 \cdot 9180^{2^k}(n+3) + 2 \le d$), using zero vertical coupling ($h_V = 0$).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Genuinely Two-Dimensional (\texorpdfstring{$h_V \neq 0$}{h\_V != 0}) Non-Elementary Towers and 1D Periodic Separation}
+\label{subsec:genuinely-2d}
+
+To complement the zero-$h_V$ 2D lifts of \Cref{thm:uncomputable-all,thm:ackermann-explicit}, we also prove explicit \emph{genuinely two-dimensional} ($h_V \neq 0$) classical diagonal and quantum PSD scaling theorems, as well as smaller-$d$ exponential and superquadratic records (\leanmod{SuperQuadraticAnd2D}, \leanmod{BonusScaling}, \leanmod{Wave4Records}, \leanmod{Wave4RecordsPart2}):
+
+\begin{theorem}[Genuinely Two-Dimensional Towers, 1D Exponential, and Cyclotomic Periodic Bounds]\label{thm:genuinely-2d-towers}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Exact 2D Open Linear Wang Family} (\leanref{Wave4Records}{diag\_2d\_open\_exact\_linear\_wang}): For every $d \ge 4$, there exist diagonal PSD interactions $h_H, h_V \neq 0$ on $\C^d$ that satisfy $\FFtwoopen(h_H, h_V, 2d-4)$ and $\neg\FFtwoopen(h_H, h_V, 2d-3)$.
+  \item \textbf{2D Open Classical Exponential and Tetration Towers} (\leanref{SuperQuadraticAnd2D}{diag\_2d\_open\_exponential\_lower}, \leandecl{diag\_2d\_open\_tower\_lower}, \leandecl{qudit\_2d\_open\_tower\_lower}): For every $d \ge 4$, classical diagonal 2D open interactions attain exact cutoff $2^{\lfloor d/4\rfloor} + 1$. More generally, iterating an inductive binary-counter ruler (\texttt{Ruler2D}), for every $t \in \N$ and $d \ge 8^{t+1}$, there exist diagonal PSD $(h_H, h_V)$ and $M > \tower(t+2)$ with $\FFtwoopen(h_H, h_V, M-1)$ and $\neg\FFtwoopen(h_H, h_V, M)$.
+  \item \textbf{Genuinely-2D Periodic Torus Tetration With Infinite 2D Open Separation} (\leanref{BonusScaling}{diag\_2d\_periodic\_tower\_lower}, \leandecl{qudit\_2d\_periodic\_tower\_lower}): Using a flexible torus horizontal ruler (\texttt{TorusHRuler}) whose valid torus widths are precisely multiples of integers $m \in [2, 2^P]$, for every $t \in \N$ and $d \ge 13 \cdot 16^{t+1}$ there exist diagonal PSD interactions $(h_H, h_V)$ with $h_V \neq 0$ such that: (a) $\FFtwoopen(h_H, h_V, L)$ holds for \emph{all} $L \in \N$; and (b) there exists $M > \tower(t+2)$ with $\FFtwoper(h_H, h_V, L)$ for all $2 \le L < M$ and $\neg\FFtwoper(h_H, h_V, M)$. At small dimensions ($d=3,4,5,6$), genuinely-2D diagonal torus witnesses with all-$L$ 2D open FF attain first periodic frustration at $5, 7, 7, 11$ respectively (\leanref{Wave4RecordsPart2}{diag\_2d\_periodic\_small\_d\_records}).
+  \item \textbf{Low-Overhead 1D Exponential and Superquadratic Cyclotomic Bounds:} For every $d \ge 32$, 1D open PSD interactions exceed $(d/16)\cdot 2^{d/16}$ (\leanref{SuperQuadraticAnd2D}{qudit\_1d\_open\_exponential\_lower}). Indexing primes from zero ($p_0=2, p_1=3, p_2=5,\dots$, matching Mathlib's \texttt{Nat.nth Nat.Prime}), for every $d \ge 3$ a cyclotomic particle-background swap Hamiltonian (\texttt{perQuadOp}) on $\C^d$ is 1D open FF for \emph{all} $L$, yet in 1D periodic rings is FF for all $2 \le L < P$ and frustrated at $P := p_{\lfloor d^2/8\rfloor + 1} = \Omega(d^2\log d)$ (\leanref{BonusScaling}{qudit\_1d\_periodic\_superquadratic\_lower}, \leandecl{qudit\_1d\_periodic\_d8\_ge\_29}, \leandecl{qudit\_1d\_periodic\_d12\_ge\_71}), giving $d=6 \mapsto p_5=13$, $d=8 \mapsto p_9=29$, and $d=12 \mapsto p_{19}=71$ and already shattering the classical diagonal 1D periodic upper bound of \Cref{subsec:classical-periodic}.
+\end{enumerate}
+\end{theorem}
+
+% ==============================================================================
+\section{Sharp Decidable Boundaries: Integrability, Symmetry, Rank, and Classicality}
+\label{sec:boundaries}
+% ==============================================================================
+
+Having established that unrestricted one-dimensional translation-invariant frustration-freeness is undecidable---even without boundary terms and even without forbidden bigrams---we now ask the converse structural question: \emph{which physically natural restrictions restore decidability and force explicit, computable, linear or polynomial cutoffs?}
+
+We identify four independent mechanisms under which undecidability completely collapses: (i)~involutive Yang--Baxter integrability, (ii)~exchange symmetries (bosonic, fermionic, hardcore anyonic), (iii)~low-rank / reflection-symmetric Segre / Quantum Shearer universality, and (iv)~classical diagonal interactions in one dimension.
+
+\subsection{Involutive Yang--Baxter Operators: Exact Cutoff \texorpdfstring{$d+1$}{d+1} Without Unitarity}
+\label{subsec:iyb}
+
+Involutive solutions $Y \in M_{d^2}(\C)$ to the braid form of the quantum Yang--Baxter equation ($Y^2 = I$ and $Y_{12} Y_{23} Y_{12} = Y_{23} Y_{12} Y_{23}$) generalize both bosonic exchange ($Y = S$) and fermionic exchange ($Y = -S$), encompassing set-theoretic Yang--Baxter solutions~\cite{etingof1999duke,gateva1998ja} and non-unitary $GL_d(\C)$ twists. In the 14-module family rooted at \leanmod{InvolutiveYangBaxter}, we prove an elementary, Young-diagram-free exact cutoff theorem requiring \emph{neither unitarity nor Hermiticity of $Y$}.
+
+Let $S_i := Y_{i,i+1}$ on $(\C^d)^{\otimes n}$ for $0 \le i < n-1$ (\leanref{InvolutiveYangBaxterSites}{YB.Braid}, \leandecl{YB.slot\_relations}). Suppose $h \in M_{d^2}(\C)$ is any interaction with $\calK(h) = \calK(Y-I)$---for instance, the canonical projector $\mathrm{proj}(Y) := \frac{1}{2}(I - Y)$, which is positive semidefinite whenever $Y$ is a Hermitian involution (\leanref{InvolutiveYangBaxterCutoff}{involutive\_yang\_baxter\_projection}). Let $g_k := \dim_\C \calG_k^{\mathrm{open}}(h)$ ($g_0 = 1$, $g_1 = d$), and define the zero-based cycle-trace moments
+\[
+  p_r \;:=\; \Tr_{(\C^d)^{\otimes (r+1)}}(S_0 S_1 \cdots S_{r-1}) \qquad (r \ge 0,\; p_0 = d).
+\]
+
+\begin{theorem}[Exact Involutive Yang--Baxter 1D Open Cutoff]\label{thm:iyb-cutoff}
+Let $d \ge 1$, let $Y \in M_{d^2}(\C)$ satisfy $Y^2 = I$ and the braid relation $Y_{12} Y_{23} Y_{12} = Y_{23} Y_{12} Y_{23}$ (with no unitarity or Hermiticity assumption), and let $h \in M_{d^2}(\C)$ satisfy $\calK(h) = \calK(Y-I)$.
+\begin{enumerate}
+  \item \textbf{Sharp Upper Bound and Degree-2 Inequality} (\leanref{InvolutiveYangBaxterCutoff}{YB.Model.last\_live}, \leandecl{involutive\_yang\_baxter\_cutoff\_upper}, \leanref{InvolutiveYangBaxter}{involutive\_yang\_baxter\_cutoff}): If $h$ is frustrated at some finite length, let $m$ be the last frustration-free length ($\FFopen(h,m) \land \neg\FFopen(h,m+1)$). Then
+  \[
+    m \;\le\; d \qquad\text{and}\qquad 2\,g_2 + d \;\le\; d^2 \quad\Bigl(\text{equivalently, } g_2 \le \binom{d}{2}\Bigr).
+  \]
+  In particular, $\FFopen(h, d+1) \implies \forall L \in \N,\; \FFopen(h, L)$.
+  \item \textbf{Exact Sharpness} (\leanref{InvolutiveYangBaxterCutoff}{involutive\_yang\_baxter\_cutoff\_sharp}): For every $d \ge 0$, the negative swap $Y = -S$ satisfies $Y^2 = I$, $Y^\dagger = Y$, the braid relation, and $\mathrm{proj}(-S) \succeq 0$ has $\FFopen(\mathrm{proj}(-S), L)$ for all $L \le d$ and $\neg\FFopen(\mathrm{proj}(-S), d+1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We summarize the four elementary proof steps formalized across \leanmod{InvolutiveYangBaxterNewton} through \leanmod{InvolutiveYangBaxterRoots}, which never invoke symmetric-group representation theory, Young diagrams, or hook lengths:
+
+\medskip\noindent\textbf{Step 1: Inductive symmetrizer and Newton's recurrence (\leanmod{InvolutiveYangBaxterNewton}).}
+For $0 \le j \le k$, set $D_{k,j} := S_{k-1} S_{k-2} \cdots S_j$ (empty product $D_{k,k} = I$) and define inductively $A_0 := I$, $A_{k+1} := \frac{1}{k+1}\sum_{j=0}^k A_k D_{k,j}$ (so $A_1 = I$, $A_2 = \frac{1}{2}(S_0 + I)$, etc.). The braid relation and $S_i^2 = I$ yield a 4-case coset multiplication rule for $D_{k,j} S_i$, implying $A_k S_i = A_k$ and (comparing with the reverse average) $S_i A_k = A_k$ for all $0 \le i < k-1$. Thus $A_k$ is an idempotent projector onto the common $+1$-eigenspace $\calG_k^{\mathrm{open}}(h)$, so $\Tr(A_k) = g_k$. At ambient length $n = k + r + 1$, define $F(k,r) := \Tr_{(\C^d)^{\otimes(k+r+1)}}(A_{k+1} S_k S_{k+1}\cdots S_{k+r-1})$ (empty product for $r = 0$, so $F(0,r) = p_r$ and $F(k,0) = \Tr(A_{k+1}) = g_{k+1}$). Expanding $A_{k+2} = \frac{1}{k+2}\sum_{j=0}^{k+1} A_{k+1} D_{k+1,j}$ inside $F(k+1, r)$ separates the disjoint-interval $j=k+1$ term $g_{k+1} p_r$ from the $k+1$ cyclic terms equal to $F(k, r+1)$, giving
+\[
+  (k+2)\,F(k+1,r) \;=\; g_{k+1}\,p_r + (k+1)\,F(k, r+1).
+\]
+Unrolling from $r=0$ proves Newton's identities (\leanref{InvolutiveYangBaxterNewton}{YB.Model.newton}):
+\begin{equation}\label{eq:iyb-newton}
+  (k+1)\,g_{k+1} \;=\; \sum_{i=0}^k g_i\,p_{k-i} \qquad (\forall k \in \N).
+\end{equation}
+
+\medskip\noindent\textbf{Step 2: Non-unitary positive-definite metric (\leanmod{InvolutiveYangBaxterMetric}).}
+Even though $Y$ need not be unitary, define recursively the unnormalized congruence average (\leanref{InvolutiveYangBaxterMetric}{YB.metric}):
+\[
+  H_0 := I, \qquad H_{k+1} \;:=\; \sum_{j=0}^{k} D_{k,j}^\dagger\,H_k\,D_{k,j}.
+\]
+The $j=k$ identity term guarantees inductively that $H_n \succ 0$ is strictly positive definite, while the same 4-case coset swap implies $S_i^\dagger H_n S_i = H_n$ for all $0 \le i < n-1$. Since $S_i^2 = I$, multiplying on the right by $S_i$ gives $S_i^\dagger H_n = H_n S_i$. Call two matrices $(A,B)$ \emph{paired} (\leanref{InvolutiveYangBaxterMetric}{YB.Paired}) if $A^\dagger H_n = H_n B$. Pairing reverses products of generators and conjugates scalars; for any paired $(A,B)$, writing $B A = H_n^{-1} A^\dagger H_n A$ and cycling the trace yields
+\[
+  \Tr(B A) \;=\; \Tr\bigl((A H_n^{-1} A^\dagger)\,H_n\bigr) \;\ge\; 0
+\]
+by recursive expansion of $H_n$ without even needing matrix square roots!
+
+\medskip\noindent\textbf{Step 3: Star transpositions and finite Hankel positivity (\leanmod{InvolutiveYangBaxterHankel}).}
+Define star transpositions inductively by $t_0 := S_0$ and $t_{a+1} := S_{a+1} t_a S_{a+1}$. Using only $S_i^2 = I$, distant commutation, and the braid relation, conjugating by $S_{j+1}$ swaps $t_j \leftrightarrow t_{j+1}$ and fixes all other $t_a$, while $t_a \cdots t_0 = S_0 \cdots S_a$. Hence for any list of $a$ distinct leaf indices $u_1,\dots,u_a$, conjugating them into $a-1,\dots,0$ gives $\Tr(t_{u_1}\cdots t_{u_a}) = p_a\,d^{n-(a+1)}$.
+
+Now fix $r \in \N$ and an arbitrary complex test vector $z \in \C^r$. For any integer $b \ge 1$, place $b$ pairwise disjoint blocks of $r$ star-leaf indices inside a chain of length $N = b r^2 + 2r + 1$. On each block $\ell \in [b]$ and index $i \in [r]$, let $W_{\ell, i}$ be the product of the first $i$ star generators in block $\ell$, weighted by $v_{\ell,i} := z_i d^i$. Applying Step~2 (\leanref{InvolutiveYangBaxterMetric}{YB.Relations.star\_gram}) to $A = \sum_{\ell,i} v_{\ell,i} W_{\ell,i}$ and its reverse $B = \sum_{\ell,i} \overline{v_{\ell,i}} W_{\ell,i}^{\mathrm{rev}}$, every off-diagonal pair $(\ell,i) \neq (\ell',j)$ uses disjoint leaves and contributes $d^{N-1}\,\overline{z_i} z_j p_{i+j}$, while identical pairs $(\ell,i)=(\ell,i)$ cancel $W_{\ell,i}^{\mathrm{rev}} W_{\ell,i} = I$ and contribute an $O(1)$ correction $E_i$ independent of $b$. Summing over $\ell,\ell' \in [b]$ yields
+\[
+  0 \;\le\; \operatorname{Re}\Bigl[ b \Bigl( b \sum_{i,j=0}^{r-1} \overline{z_i} z_j p_{i+j} \;+\; \sum_{i=0}^{r-1} E_i \Bigr) \Bigr] \qquad (\forall b \in \N).
+\]
+Choosing $b$ arbitrarily large forces the leading quadratic coefficient to be nonnegative, proving finite Hankel positivity (\leanref{InvolutiveYangBaxterHankel}{YB.hankel}):
+\begin{equation}\label{eq:iyb-hankel}
+  \operatorname{Re}\sum_{i,j=0}^{r-1} \overline{z_i} z_j\,p_{i+j} \;\ge\; 0 \qquad (\forall r \in \N,\; \forall z \in \C^r).
+\end{equation}
+
+\medskip\noindent\textbf{Step 4: Lagrange root isolation and AM--GM (\leanmod{InvolutiveYangBaxterRoots}).}
+Suppose $g_m \neq 0$ and $g_k = 0$ for all $k > m$. Factor the terminating Hilbert polynomial over $\C$ as $G(t) = \sum_{k=0}^m g_k t^k = \prod_{\nu=1}^m (1 - b_\nu t)$ with $b_\nu \neq 0$. By Newton's identities~\eqref{eq:iyb-newton}, $p_k = -\sum_{\nu=1}^m b_\nu^{k+1}$ for all $k \ge 0$. Substituting $z_i = \mathrm{coeff}_i(P)$ for any polynomial $P \in \C[X]$ into~\eqref{eq:iyb-hankel} gives
+\begin{equation}\label{eq:poly-hankel}
+  \sum_{\nu=1}^m \operatorname{Re}\!\bigl(b_\nu\,\overline{P(\overline{b_\nu})}\,P(b_\nu)\bigr) \;\le\; 0.
+\end{equation}
+Let $S := \{b_\nu\} \cup \{\overline{b_\nu}\}$, and let $L_x \in \C[X]$ be the Lagrange basis polynomial vanishing on $S \setminus \{x\}$ with $L_x(x) = 1$.
+\begin{itemize}
+  \item If some $b_i \notin \R$ ($\overline{b_i} \neq b_i$), setting $P := \overline{b_i} L_{b_i} + L_{\overline{b_i}}$ makes every term at $b_\nu \in \{b_i, \overline{b_i}\}$ equal to $|b_i|^2 > 0$ and all other terms $0$, contradicting~\eqref{eq:poly-hankel}. Thus every $b_i \in \R$.
+  \item If some $b_i > 0$, setting $P := L_{b_i}$ gives a strictly positive sum in~\eqref{eq:poly-hankel}, again a contradiction.
+\end{itemize}
+Hence $a_\nu := -b_\nu \in \R_{\ge 0}$ for all $\nu \in [m]$! Comparing coefficients of $G(t) = \prod_{\nu=1}^m (1 + a_\nu t)$ gives $\prod_{\nu=1}^m a_\nu = g_m \ge 1$, $\sum_{\nu=1}^m a_\nu = g_1 = d$, and $2g_2 + \sum_{\nu=1}^m a_\nu^2 = d^2$. Using $a_\nu \le e^{a_\nu - 1}$ yields
+\[
+  1 \;\le\; g_m \;=\; \prod_{\nu=1}^m a_\nu \;\le\; \prod_{\nu=1}^m e^{a_\nu - 1} \;=\; e^{d - m} \;\implies\; m \;\le\; d,
+\]
+and applying $2a_\nu \le a_\nu^2 + 1$ across $\nu \in [m]$ gives $2d \le (d^2 - 2g_2) + m \le d^2 - 2g_2 + d$, whence $2g_2 + d \le d^2$ (\leanref{InvolutiveYangBaxterRoots}{YB.last\_live\_bound}).
+\end{proof}
+
+\paragraph{Necessity of Hankel positivity: an explicit $d=3$ Newton counterexample.}
+Could one deduce $m \le d$ from $Y^2 = I$, $Y^\dagger = Y$, and Newton's identities~\eqref{eq:iyb-newton} alone, dropping the braid relation and Hankel positivity~\eqref{eq:iyb-hankel}? Remarkably, the answer is \emph{no}!
+
+\begin{proposition}[Newton Counterexample Without Hankel Positivity, \leanref{InvolutiveYangBaxter}{involutive\_newton\_counterexample}]\label{prop:newton-counterexample}
+Define the signed pair involution $Y \in M_9(\C)$ on $\C^3 \otimes \C^3$ by:
+\begin{itemize}
+  \item fixed pairs with sign $-1$: $(0,0), (0,1), (2,2)$;
+  \item fixed pairs with sign $+1$: $(1,0), (2,1)$;
+  \item swapped pairs with sign $-1$: $(0,2) \leftrightarrow (2,0)$ and $(1,1) \leftrightarrow (1,2)$.
+\end{itemize}
+Then $Y^\dagger = Y$, $Y^2 = I$, $\neg\mathrm{Braid}(Y)$, and the orthogonal projector $h = \frac{1}{2}(I-Y) \succeq 0$ of rank $5$ satisfies:
+\begin{enumerate}
+  \item Exact open ground-space dimensions $g_0=1, g_1=3, g_2=4, g_3=3, g_4=1$, and $g_n=0$ for all $n \ge 5$, so $G(t) = (1+t)^2(1+t+t^2)$ has last live degree $m = 4 > d = 3$ and $g_2 = 4 > \binom{3}{2}$.
+  \item The cycle-trace moments $p_r$ obey Newton's identities $(k+1)g_{k+1} = \sum_{i=0}^k g_i p_{k-i}$ at \emph{every} degree $k \in \N$ (with $(p_0, p_1, p_2) = (3, -1, 0)$).
+  \item Yet the leading $2 \times 2$ Hankel determinant is strictly negative: $p_0 p_2 - p_1^2 = 3\cdot 0 - (-1)^2 = -1 < 0$, violating~\eqref{eq:iyb-hankel}.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Transfer matrix of the $d=3$ Newton counterexample]
+For the involution $Y$ of \Cref{prop:newton-counterexample}, the diagonal of the transfer operator $\Phi(Z) := \Tr_1((Z \otimes I)Y)$ depends solely on the diagonal of $Z$, obeying $\diag(\Phi(Z)) = T\,\diag(Z)$ with the $3\times 3$ matrix
+\[
+  T \;=\; \begin{pmatrix} -1 & 1 & 0 \\ -1 & 0 & 1 \\ 0 & 0 & -1 \end{pmatrix},
+\]
+and hence $p_r = \Tr(\Phi^r(I)) = \mathbf{1}^\top T^r \mathbf{1}$. Since $(T+I)(T^2+T+I)=0$, one computes directly $(p_0,p_1,p_2) = (3,-1,0)$ and the exact generating-function identity
+\[
+  \sum_{r=0}^{\infty} p_r\,t^r \;=\; \frac{2}{1+t} + \frac{1+2t}{1+t+t^2} \;=\; \frac{G'(t)}{G(t)},
+\]
+showing transparently why Newton's identities hold at \emph{every} degree even though $G(t)=(1+t)^2(1+t+t^2)$ has non-real roots $e^{\pm 2\pi i/3}$ forbidden by Hankel positivity.
+\end{remark}
+
+Thus \Cref{prop:newton-counterexample} isolates finite Hankel positivity~\eqref{eq:iyb-hankel} as the exact algebraic obstruction separating integrable involutive Yang--Baxter chains (cutoff $d+1$) from general involutive projectors (which already exceed $d+1$ at $d=3$ and become uncomputable at large $d$ by \Cref{thm:zero-forbidden-bigram}!).
+
+\subsection{Exchange Symmetry: Bosonic, Fermionic, Hardcore Anyonic, and \texorpdfstring{$q$}{q}-Bosonic Breakdown}
+\label{subsec:exchange-sym}
+
+We call $h \in M_{d^2}(\C)$ \emph{bosonic} (\leanref{SymAntisymCutoffs}{IsSymOpQ}) if every $v \in \calK(h)$ is symmetric ($v(a,b) = v(b,a)$), \emph{fermionic} (\leanref{SymAntisymCutoffs}{IsAntisymOpQ}) if every $v \in \calK(h)$ is antisymmetric ($v(a,b) = -v(b,a)$), and \emph{$q$-symmetric} (\leanref{UniversalDim3And2D}{IsQSymOpQ}) for a matrix $q : [d]^2 \to \C$ if every $v \in \calK(h)$ satisfies the braided exchange law $v(b,a) = q_{ab}\,v(a,b)$.
+
+\begin{theorem}[Exact Cutoffs Across All Four Geometries for Exchange Symmetries]\label{thm:exchange-sectors}
+Let $d \ge 1$.
+\begin{enumerate}
+  \item \textbf{Bosonic ($\Sym^2$)} (\leanref{BosonicUpper}{sym\_1d\_open\_cutoff\_exact}, \leandecl{sym\_1d\_periodic\_cutoff\_exact}, \leandecl{sym\_2d\_open\_cutoff\_exact}, \leandecl{sym\_2d\_periodic\_cutoff\_exact}): Every bosonic $h \in M_{d^2}(\C)$ that is frustration-free at $L = d+1$ on 1D open chains (or 1D periodic rings when $d \ge 2$), or at any $L$ with $L^2 \ge d+1$ on 2D open squares or 2D periodic tori ($L \ge 2$), admits a nonzero product vector $u \otimes u \in \calK(h)$ (\leanref{BosonicUpper}{sym\_1d\_open\_cutoff\_upper}) and is therefore frustration-free at \emph{every} size across all four geometries (\leanref{SymAntisymCutoffs}{prodStateQ\_ff\_all\_geometries}). All four cutoffs---$d+1$ in 1D and $\lceil\sqrt{d+1}\rceil$ in 2D---are simultaneously sharp via the nilpotent bosonic PSD operator \texttt{bosonNilOp d} enforcing $x_i x_j = x_j x_i$ and $x_i^2 = 0$ (\leanref{SymAntisymCutoffs}{bosonNilOp\_exact\_cutoffs}).
+  \item \textbf{Fermionic ($\Lambda^2$)} (\leanref{FermionicAllGeom}{antisym\_1d\_open\_cutoff\_exact}, \leandecl{antisym\_1d\_periodic\_cutoff\_exact}, \leandecl{antisym\_2d\_open\_cutoff\_exact}, \leandecl{antisym\_2d\_periodic\_cutoff\_exact}): Every fermionic $h$ is unconditionally frustrated at all $L \ge d+1$ in 1D (open and periodic) and all $L$ with $L^2 \ge d+1$ in 2D (open and periodic). All four cutoffs are simultaneously sharp via the antisymmetric projector \texttt{fermionOp d} $\succeq 0$ witnessed by Slater determinants.
+  \item \textbf{Hardcore Anyonic ($q$-Fermionic)} (\leanref{UniversalDim3And2D}{anyonic\_1d\_open\_cutoff\_upper}, \leandecl{anyonic\_1d\_periodic\_cutoff\_upper}, \leandecl{anyonic\_2d\_open\_cutoff\_upper}, \leandecl{anyonic\_2d\_periodic\_cutoff\_upper}, \leandecl{anyonic\_1d\_open\_cutoff\_exact}): Whenever $q_{ab} \neq 0$ for all $a,b$ and $q_{aa} \neq 1$ for all $a$, every $q$-symmetric $h$ is frustrated at all $L \ge d+1$ in 1D and all $L$ with $L^2 \ge d+1$ in 2D; when $q_{ab} q_{ba} = 1$, the 1D open bound $d+1$ is sharp.
+  \item \textbf{Sharp $q$-Bosonic Breakdown at $d = 2$} (\leanref{UniversalDim3And2D}{qbosonic\_beats\_bosonic\_d2}): Relaxing $q_{aa} \neq 1$ to $q_{aa} = 1$ ($q$-bosonic, with $q_{ab}q_{ba} = 1$) strictly breaks the bosonic $d+1$ law already for qubits: there exist $q : [2]^2 \to \C$ ($q_{00}=q_{11}=1$, $q_{01}q_{10}=1$) and a $q$-symmetric PSD $h \in M_4(\C)$ with $\FFopen(h, 3)$ and $\neg\FFopen(h, 4)$ ($4 > d+1 = 3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+In the bosonic case, $\calK(h) \subseteq \Sym^2(\C^d)$ identifies $R(h)$ with a space $V_2 \le \C[X_0,\dots,X_{d-1}]_2$ of homogeneous quadratic polynomials. If $V_2$ has no nontrivial common zero $u \in \C^d \setminus \{0\}$, then by Hilbert's Nullstellensatz over $\C$ the ideal $\langle V_2\rangle$ has Krull codimension $d$, and prime-avoidance extracts a homogeneous degree-$2$ regular sequence $q_1,\dots,q_d \in V_2$ (\leanref{BosonicUpper}{exists\_homogeneous\_deg2\_isRegular}). By the Koszul Hilbert-series formula $(1-t^2)^d/(1-t)^d = (1+t)^d$, the quotient $\C[X]/\langle q_1,\dots,q_d\rangle$ vanishes identically in degree $d+1$ (\leanref{BosonicUpper}{homogeneousSubmodule\_le\_ideal\_of\_deg2\_isRegular}), forcing $\neg\FFopen(h, d+1)$! On 2D squares, a snake path embeds $L^2$ sites into a 1D chain of length $L^2$. In the fermionic and hardcore anyonic cases, $q_{aa} \neq 1$ forces $v(a,a)=0$ while $q_{ab} \neq 0$ ensures adjacent swaps preserve vanishing; any configuration on $N > d$ sites has a repeated symbol by pigeonhole, which bubbles via adjacent swaps to an adjacent duplicate and vanishes.
+\end{proof}
+
+\subsection{Low Rank, Segre Reflection Checkerboards, and Universal Quantum Shearer}
+\label{subsec:shearer}
+
+Undecidability also disappears whenever the interaction rank $r = \rank(h) = \dim_\C R(h)$ lies below sharp linear or quadratic thresholds in $d$.
+
+\begin{theorem}[Universal Low-Rank Product-State and Segre Rank-1 Thresholds]\label{thm:lowrank-segre}
+Let $d \ge 1$ and $h, h_H, h_V \in M_{d^2}(\C)$ (no PSD or Hermiticity required on upper bounds).
+\begin{enumerate}
+  \item \textbf{Low-Rank Product States ($r < d$)} (\leanref{LowRankProduct}{exists\_prodState\_of\_symRank\_lt}, \leandecl{low\_rank\_ff\_all\_geometries}, \leandecl{low\_rowRank\_ff\_all\_geometries}, \leandecl{low\_rank\_2d\_anisotropic\_ff}, \leandecl{low\_rank\_product\_sharp}): Let $V_2(h) \le \C[X_0,\dots,X_{d-1}]_2$ (\leanref{LowRankProduct}{symQuadSpace}) be the symmetrized quadratic-form space of $h$ ($\dim V_2(h) \le \rank(h)$). Whenever $\dim_\C V_2(h) < d$ (in particular, $\rank(h) < d$), there exists $0 \neq u \in \C^d$ with $u \otimes u \in \calK(h)$, yielding global translation-invariant product ground states across all four geometries. Likewise, if $\rank(h_H) + \rank(h_V) < d$, then $(h_H, h_V)$ share a common $u \otimes u \in \calK(h_H) \cap \calK(h_V)$. The threshold is sharp at $\rank(h) = d$ via the diagonal projector $\sum_a |aa\rangle\langle aa|$.
+  \item \textbf{Universal Segre Rank-1 Existence ($r \le 2d-2$)} (\leanref{ReflectionAndSegre}{exists\_rankOne\_of\_finrank\_le}, \leandecl{exists\_rankOne\_of\_rowRank\_le}, \leandecl{exists\_rankOne\_of\_dimKer\_gt}, \leandecl{segre\_rankOne\_sharp}; cf.~\cite{parthasarathy2004pias,cubitt2008jmp}): For any $m,n \ge 1$ and subspace $R \le \C^m \otimes \C^n$ with $\dim_\C R \le m + n - 2$, there exist nonzero $u \in \C^m, v \in \C^n$ annihilated by $R$. In particular, for $h \in M_{d^2}(\C)$, $\rank(h) \le 2d-2$ (equivalently $\dim_\C \calK(h) > (d-1)^2$, double the threshold of~(1)) guarantees a nonzero rank-1 vector $u \otimes v \in \calK(h)$. This is sharp via an explicit PSD reflection-symmetric operator \texttt{antiDiagOp d} of rank $2d-1$.
+  \item \textbf{Spatial-Reflection-Symmetric Checkerboards and Snake-Path Lift:} Call $h$ \emph{spatial-reflection symmetric} (\leanref{ReflectionAndSegre}{IsRefSymOpQ}) if $v \in \calK(h) \implies S v \in \calK(h)$ (for instance, $S h S = h$). Whenever $h$ is reflection symmetric and $\rank(h) \le 2d-2$ (or reflection-symmetric $(h_H, h_V)$ satisfy $\rank(h_H) + \rank(h_V) \le 2d-2$), Part~(2) yields both $u \otimes v$ and $v \otimes u$ in $\calK(h)$, giving exact checkerboard product states $\cdots \otimes u \otimes v \otimes \cdots$ on all 1D/2D open lattices and all \emph{even} 1D/2D periodic lattices (\leandecl{refSym\_low\_rank\_ff}, \leandecl{refSym\_2d\_anisotropic\_ff}). Moreover, reflection symmetry admits a universal snake-path lift: $\FFtwoopen(h, h, L) \implies \FFopen(h, L^2)$ for every $L \ge 1$ (\leandecl{isFF1DOpenQ\_mul\_of\_isFF2DOpenQ\_refSym}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea for \Cref{thm:lowrank-segre}(2)--(3)]
+For Segre rank-1 existence, identify a basis $r_1,\dots,r_s$ of $R \le \C^m \otimes \C^n$ ($s \le m+n-2$) with bihomogeneous polynomials $B_k(X,Y) = \sum_{i,j} (r_k)_{i,j} X_i Y_j$ of bidegree $(1,1)$ in $\C[X_0,\dots,X_{m-1},Y_0,\dots,Y_{n-1}]$, and let $T_k$ denote the subspace of all polynomials of bidegree $(k,k)$. If $R$ annihilated no nonzero rank-1 tensor $u \otimes v$, then every product $X_i Y_j$ would vanish on the zero locus of $I = \langle B_1,\dots,B_s\rangle$. By Hilbert's Nullstellensatz, there exists $M \ge 1$ such that $(X_i Y_j)^M \in I$ for all $(i,j)$; by pigeonhole, setting $N := mnM + 1$ places all of $T_N$ inside $I$. The case $s = 0$ is immediately impossible since $(X_0 Y_0)^N \neq 0$ cannot lie in $I = (0)$, so $s \ge 1$ and every $p \in T_N$ expands as $p = \sum_{k=1}^s q_k B_k$ with $q_k \in T_{N-1}$. Inducting on $t \ge 0$, every element of $T_{N-1+t}$ lies in the linear span of $\bigl\{\bigl(\prod_{k=1}^s B_k^{\gamma_k}\bigr) v : \sum_k \gamma_k = t,\; v \in \mathrm{basis}(T_{N-1})\bigr\}$, giving the upper bound
+\[
+  \dim_\C T_{N-1+t} \;\le\; \binom{t+s-1}{s-1}\dim_\C T_{N-1} \;=\; O\bigl(t^{s-1}\bigr) \;\le\; O\bigl(t^{m+n-3}\bigr).
+\]
+On the other hand, $\dim_\C T_k = \binom{k+m-1}{m-1}\binom{k+n-1}{n-1} = \Omega\bigl(k^{m+n-2}\bigr)$, a strict polynomial-degree contradiction as $t \to \infty$. Under spatial reflection symmetry, $u \otimes v \in \calK(h)$ immediately gives $v \otimes u \in \calK(h)$, so alternating $u$ and $v$ across the two bipartition classes of any bipartite lattice (1D/2D open or even periodic) annihilates every bond. Finally, the snake-path bijection $e : [L^2] \simeq [L]\times [L]$ traverses rows alternately left-to-right and right-to-left; reflection symmetry guarantees that reversed horizontal bonds still lie in $\calK(h)$, lifting any $L \times L$ 2D open ground state to a length-$L^2$ 1D open ground state.
+\end{proof}
+
+Passing from linear rank $O(d)$ to \emph{quadratic rank} $\Theta(d^2)$, we formalize a general graph-theoretic \emph{Universal Quantum Shearer Theorem} (\leanmod{ReflectionAndSegre}), lifting Shearer's lemma~\cite{shearer1985combinatorica} and the Quantum Lovász Local Lemma / quantum Shearer criterion~\cite{ambainis2012jacm,sattath2016pnas} directly to arbitrary (not necessarily PSD) operators on any finite graph.
+
+Given an edge-labeled interaction graph $G = (V, E, \{h_e\})$ on local dimension $d$, assign each edge weight $w_e := \rank(h_e)/d^2$, and for rational weights $p : E \to \Q$ define the alternating \emph{line-graph matching polynomial} (\leanref{ReflectionAndSegre}{matchPoly})
+\[
+  \Xi_G(p; S) \;:=\; \sum_{\substack{M \subseteq S \\ M \text{ matching}}} (-1)^{|M|} \prod_{e \in M} p_e.
+\]
+
+\begin{theorem}[Universal Quantum Shearer Theorem and Quadratic-Rank Universality]\label{thm:quantum-shearer}
+Let $d \ge 1$.
+\begin{enumerate}
+  \item \textbf{Graph Matching Theorem} (\leanref{ReflectionAndSegre}{quantum\_shearer\_graph}, \leandecl{matchPoly\_pos\_of\_star\_bound}): Let $G = (V, E, \{h_e\})$ be any finite edge-labeled interaction graph with $p_e \ge \rank(h_e)/d^2$ for all $e \in E$. If $\Xi_G(p; T) > 0$ for every $T \subseteq S$, then the joint ground space $\calG_G(S)$ satisfies
+  \[
+    \dim_\C \calG_G(S) \;\ge\; \Xi_G(p; S)\,d^{|V|} \;>\; 0,
+  \]
+  and $\dim_\C \calG_G(S)\,\Xi_G(p; B) \ge \dim_\C \calG_G(B)\,\Xi_G(p; S)$ for every $B \subseteq S$. In particular, if $p_e \ge 0$, every vertex star has $\sum_{f \ni v} p_f < 1/2$, and every punctured star has $\sum_{f \ni v,\, f \neq e} p_f \le 1/4$, then $\Xi_G(p; T) > 0$ for all $T \subseteq E$.
+  \item \textbf{1D Periodic Golod--Shafarevich} (\leanref{ReflectionAndSegre}{golod\_shafarevich\_1d\_periodic\_ff}): For every $h \in M_{d^2}(\C)$ with $4\,\rank(h) \le d^2$, $\FFper(h, L)$ holds for \emph{every} $L \ge 2$.
+  \item \textbf{2D Open and Periodic Quadratic-Rank Universality} (\leanref{ReflectionAndSegre}{quantum\_shearer\_2d\_isotropic\_ff}, \leandecl{quantum\_shearer\_2d\_anisotropic\_ff}): For every pair $h_H, h_V \in M_{d^2}(\C)$ with ranks $r_H, r_V$ satisfying
+  \[
+    4(2r_H + r_V) \;\le\; d^2 \qquad\text{and}\qquad 4(r_H + 2r_V) \;\le\; d^2
+  \]
+  (in particular, $12\,\rank(h) \le d^2$ when $h_H = h_V = h$), then $\FFtwoopen(h_H, h_V, L)$ holds for every $L \in \N$ and $\FFtwoper(h_H, h_V, L)$ holds for every $L \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For~(1), we induct strongly on $|S|$. Fix $e \in S$, set $S' := S \setminus \{e\}$, and let $A := S \setminus N[e]$ be the edges vertex-disjoint from $e$. Because $\calG_G(S') \le \calG_G(A)$, restricting the bond operator $T_e = (h_e)$ yields $\rank(T_e|_{\calG_G(S')}) \le \rank(T_e|_{\calG_G(A)})$, which by rank--nullity becomes the submodular inequality
+\[
+  \dim\calG_G(S') - \dim\calG_G(S) \;\le\; \dim\calG_G(A) - \dim\calG_G(A \cup \{e\}).
+\]
+Since $e$ shares no vertices with $A$, tensor factorization gives $\dim\calG_G(A \cup \{e\}) = (1 - w_e)\,\dim\calG_G(A)$, so $\dim\calG_G(S) \ge \dim\calG_G(S') - p_e\,\dim\calG_G(A)$. Dividing by the induction hypothesis $\dim\calG_G(A)/\dim\calG_G(S') \le \Xi_G(p;A)/\Xi_G(p;S')$ and invoking the exact deletion identity $\Xi_G(p;S) = \Xi_G(p;S') - p_e\,\Xi_G(p;A)$ yields $\dim\calG_G(S)/\dim\calG_G(S') \ge \Xi_G(p;S)/\Xi_G(p;S') > 0$! For the star criterion, expanding $\Xi_G(p;S)$ around any vertex $v$ via \leanref{ReflectionAndSegre}{matchPoly\_star\_expand} inductively maintains $\Xi_G(p; S \setminus \mathrm{star}(v)) \le 2\,\Xi_G(p;S)$ whenever the star sum is $\le 1/4$ and $\Xi_G(p;S) > 0$ whenever the full star sum is $< 1/2$. On 2D open squares and periodic tori ($L \ge 2$), each vertex has at most two horizontal and two vertical incident edges; the hypotheses $2p_H + p_V \le 1/4$ and $p_H + 2p_V \le 1/4$ directly bound every punctured star by $\le 1/4$ and, summing both inequalities, bound every full star by $2p_H + 2p_V \le 1/3 < 1/2$ with no perturbation needed, proving~(3). For 1D periodic rings in~(2) at the exact boundary $4r = d^2$ (where $2p = 1/2$), the case $L=2$ follows directly from $\dim(\calK(h) \cap \calK(\mathrm{revOp}\,h)) \ge d^2 - 2r \ge d^2/2 > 0$, while for $L \ge 3$ a direct leaf-ratio induction on proper subsets $T \subsetneq C_L$ of the $L$-cycle shows $\Xi(C_L) \ge (2/L)\,\Xi(C_L \setminus \{e\}) > 0$ (\leanref{ReflectionAndSegre}{golod\_shafarevich\_1d\_periodic\_ff}).
+\end{proof}
+
+\begin{remark}[The rank gap between $d^2/4$ and $d^2/2$, and high-rank collapse]
+Comparing \Cref{thm:quantum-shearer}(2) with \Cref{thm:zero-forbidden-bigram}(3) reveals a remarkably sharp transition in 1D: at rank $\le d^2/4$, \emph{every} 1D open chain and periodic ring is unconditionally frustration-free; yet already at half rank $r = d^2/2$ (even with \leandecl{NoForbiddenBigram}!), both 1D open and 1D periodic cutoffs are \emph{uncomputable}. At the opposite extreme of very high rank (small kernel dimension $\dim\calK(h) \le 3$), cutoffs also collapse to small $d$-independent constants: for all $d \ge 3$, $\dim\calK(h) \le 3$ has exact 1D open cutoff $5$ (\leanref{UniversalDim3And2D}{cutoff\_1d\_open\_dimK\_three\_exact}), while on periodic rings survival at $L=4$ implies frustration-freeness on all 1D open chains ($\FFper(h,4) \implies \forall L \in \N,\; \FFopen(h,L)$, with sharp PSD witness surviving at $L=2,3$ and frustrated at $L=4$; \leanref{UniversalDim3And2D}{cutoff\_1d\_periodic\_dimK\_three\_exact}). Meanwhile, in 2D, $\dim\calK(h_H),\dim\calK(h_V)\le 2$ collapses to exact cutoff $3 < 4$ on both open squares and periodic tori (\leanref{UniversalDim3And2D}{cutoff\_2d\_open\_dimK\_two\_exact}, \leandecl{cutoff\_2d\_periodic\_dimK\_two\_exact}); see Companion Paper~2~\cite{pu2companion2026} for the complete small-dimension and low-kernel theory.
+\end{remark}
+
+\subsection{Classical Diagonal 1D Interactions: Primality, Exact Small-\texorpdfstring{$d$}{d} Table, and \texorpdfstring{$O(d^{3/2}\sqrt{\log d})$}{O(d\^{}\{3/2\} sqrt(log d))} Bound}
+\label{subsec:classical-periodic}
+
+Finally, we quantify the exact chasm between classical diagonal spin chains and general quantum spin chains. For a directed graph $D = ([d], \mathrm{adj})$ and $h = \mathrm{diagOpQ}(\mathrm{adj})$:
+\begin{itemize}
+  \item \textbf{1D Open Classical Cutoff} (\leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper}, \leandecl{diag\_1d\_open\_cutoff\_sharp}): Exact cutoff is $d+1$ for every $d \ge 1$ (a walk of length $d+1$ repeats a vertex, creating a directed cycle extensible to all $L$; sharp via a directed path of $d$ vertices).
+  \item \textbf{1D Periodic Classical Cutoff} (\leanmod{ClassicalPeriodic}, \leanmod{UniversalDim3And2D}): Unlike open chains, periodic frustration-freeness is \emph{non-monotone}---already at $d=5$, the disjoint union $C_2 \sqcup C_3$ of a $2$-cycle and a $3$-cycle is periodic-FF at $L = 2,3,4,6$ yet frustrated at $L=5$ (\leanref{SymAntisymCutoffs}{diag\_1d\_periodic\_d5\_jump}). However, repeating a closed walk of length $a$ gives divisibility monotonicity: $a \mid b$ and $\FFper(h,a) \implies \FFper(h,b)$ (\leanref{ClassicalPeriodic}{diag\_1d\_periodic\_dvd\_mono}).
+\end{itemize}
+
+\begin{theorem}[Classical Diagonal 1D Periodic Primality, Exact Values, and Sub-Quadratic Upper Bound]\label{thm:classical-periodic}
+Let $d \ge 1$ and $h = \mathrm{diagOpQ}(\mathrm{adj})$ for a digraph on $[d]$.
+\begin{enumerate}
+  \item \textbf{First Frustrated Length Is Always Prime} (\leanref{ClassicalPeriodic}{diag\_1d\_periodic\_first\_frustrated\_prime}): If $M \ge 2$ is the smallest ring length at which $\neg\FFper(h, M)$, then $M$ is necessarily a prime number.
+  \item \textbf{Exact Cutoffs for $d = 2,\dots,12$ and $d=13$ Jump} (\leanmod{ClassicalPeriodic}, \Cref{tab:classical-periodic}): The exact classical diagonal 1D periodic cutoff $L_{\min}^{\mathrm{diag,1D,per}}(d)$ (smallest $B$ such that $\FFper(h, p)$ for all primes $p \le B$ implies $\forall L \ge 2,\; \FFper(h,L)$) equals:
+  \[
+    3 \;(d \in \{2,3,4\}), \quad 5 \;(d \in \{5,6\}), \quad 7 \;(d \in \{7,8,9\}), \quad 11 \;(d \in \{10,11,12\}),
+  \]
+  and jumps to $\ge 13$ at $d = 13$ (\leanref{ClassicalPeriodic}{diag\_1d\_periodic\_cutoff\_d13\_lower\_13}).
+  \item \textbf{Universal Sub-Quadratic Upper Bound} (\leanref{UniversalDim3And2D}{diag\_1d\_periodic\_cutoff\_subquad\_upper}, \leandecl{diag\_1d\_periodic\_cutoff\_quad\_upper}): Let $\mathrm{primeSumLt}(s) := \sum_{p < s,\, p\text{ prime}} p$. For every $d \ge 3$ and every threshold $B \ge d$ such that
+  \[
+    \forall s \ge 2,\quad \mathrm{primeSumLt}(s) + s + 1 \le d \implies s\bigl(d - \mathrm{primeSumLt}(s)\bigr) - 1 \le B,
+  \]
+  if $\FFper(h, p)$ holds for every prime $p \le B$, then $\FFper(h, L)$ holds for \emph{every} $L \ge 2$. Since $\mathrm{primeSumLt}(s) \sim \frac{s^2}{2\log s}$, maximizing $s(d - \mathrm{primeSumLt}(s))$ gives $B(d) = O(d^{3/2}\sqrt{\log d})$, and in closed form $B = \max(3, d^2 - d - 1)$ suffices for all $d \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea for~(3)]
+Suppose $h = \mathrm{diagOpQ}(\mathrm{adj})$ survives at all primes $p \le B$, and consider the strongly connected components (SCCs) of the digraph $([d], \mathrm{adj})$.
+\begin{itemize}
+  \item \emph{Case A (no period-$1$ SCC exists):} Every prime $q \le d$ (note $d \le B$) must be realized by a closed walk inside some SCC whose period $g_C > 1$ divides $q$, hence $g_C = q$, so that SCC has at least $q$ vertices. Since SCCs with distinct periods are pairwise disjoint, summing over all primes $q \le d$ gives $\mathrm{primeSumLt}(d+1) = \sum_{p \le d} p \le d$, contradicting $\sum_{p \le d} p > d$ for every $d \ge 3$ (\leanref{UniversalDim3And2D}{sum\_primes\_le\_gt}, proved via Bertrand's postulate).
+  \item \emph{Case B (some period-$1$ SCC exists):} Let $s \ge 1$ be the \emph{minimum positive length of a closed walk} at any vertex $u_0$ belonging to any period-$1$ SCC (note $s$ is an arbitrary positive integer, not necessarily prime). If $s = 1$, then $u_0$ has a self-loop and every $L \ge 2$ survives trivially. If $s \ge 2$, let $C$ be $u_0$'s SCC of size $n = |C|$. By minimality of $s$: (i)~no prime $q < s$ can be realized inside any period-$1$ SCC, so every prime $q < s$ occupies a disjoint SCC of period $q$ and size $\ge q$, yielding $n + \mathrm{primeSumLt}(s) \le d$; and (ii)~since $C$ has period $1$, it cannot be a pure $s$-cycle, so $s < n$ and therefore $\mathrm{primeSumLt}(s) + s + 1 \le d$. By pigeonhole on $C \times (\Z/s\Z)$, every residue class $r \bmod s$ is attained by a closed walk at $u_0$ of length at most $ns - 1$; concatenating copies of the length-$s$ walk at $u_0$ realizes every length $L \ge ns - 1$. Consequently, any frustrated $L \ge 2$ has least prime factor $p \le L < ns - 1 \le s(d - \mathrm{primeSumLt}(s)) - 1 \le B$, contradicting survival at $p$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact classical diagonal 1D periodic cutoffs for $d = 2,\dots,13$ versus quantum PSD 1D periodic lower bounds, illustrating the stark separation between polynomial classical scaling $O(d^{3/2}\sqrt{\log d})$ and uncomputable quantum scaling.}
+\label{tab:classical-periodic}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}c%
+  >{\raggedright\arraybackslash}p{2.7cm}%
+  >{\raggedright\arraybackslash}p{4.6cm}%
+  >{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+$d$ & $L_{\min}^{\mathrm{diag,1D,per}}(d)$ & Extremal Classical Digraph Structure & Quantum PSD 1D Periodic Contrast \\
+\midrule
+$2,3,4$ & $3$ (exact) & $C_2$ & $d=2$: $3$ (exact), $d=3$: $\ge 11$~\cite{pu2companion2026} \\
+$5,6$ & $5$ (exact) & $C_2 \sqcup C_3$ & $d=6$: $\ge 13$ (\leandecl{qudit\_1d\_periodic\_superquadratic\_lower}) \\
+$7,8,9$ & $7$ (exact) & $C_2 \sqcup (C_3 \cup C_5)$ & $d=8$: $\ge 29$ (\leandecl{qudit\_1d\_periodic\_d8\_ge\_29}) \\
+$10,11,12$ & $11$ (exact) & $C_2 \sqcup (C_3 \leftrightarrow C_5 \text{ via } C_7)$ & $d=12$: $\ge 71$ (\leandecl{qudit\_1d\_periodic\_d12\_ge\_71}) \\
+$13$ & $\ge 13$ & $C_2 \sqcup (C_3 \leftrightarrow (C_5 \cup C_7) \text{ via } C_{11})$ & $\Omega(d^2\log d)$ cyclotomic (\Cref{thm:genuinely-2d-towers}(4)) \\
+All $d \ge 2$ & $\le O(d^{3/2}\sqrt{\log d})$ & Always prime; $\le \max(3, d^2-d-1)$ & Ackermann \& \textbf{UNCOMPUTABLE} (\Cref{thm:uncomputable-all,thm:zero-forbidden-bigram}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Lean 4 Formalization, Verification Audit, and Complete Theorem Mapping}
+\label{sec:lean-audit}
+% ==============================================================================
+
+\subsection{Formalization Architecture and Audited Repository Metrics}
+
+All theorems in this paper and its companion paper~\cite{pu2companion2026} are formalized in a single unified, self-contained Lean~4 project (\texttt{PU2}) built on Lean~\texttt{v4.37.0} and Mathlib~\texttt{v4.37.0}~\cite{demoura2021lean4,mathlib2020cpp}. The complete repository passed the following end-to-end verification checks:
+\begin{itemize}
+  \item \textbf{Scale and zero orphans:} \textbf{440} \texttt{.lean} files (root \leanmod{PU2} importing \textbf{439} submodules), totaling \textbf{206,766} lines of Lean~4 code, with $439/439$ modules transitively reachable from \leanmod{PU2}.
+  \item \textbf{Clean unified build:} \texttt{lake build --log-level=error PU2} succeeds with \textbf{8,295} Lake build jobs (\texttt{rc = 0}) and zero errors.
+  \item \textbf{Zero escapes and strict standard axioms:} Source scanning verifies \textbf{0} non-comment occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{sorryAx}. A unified \texttt{import PU2} audit invoking \texttt{Lean.collectAxioms} across all \textbf{20,232} non-internal declarations (including \textbf{9,503} \texttt{theorem}/\texttt{lemma} declarations) reported \textbf{\texttt{bad = 0}}, confirming that every result depends strictly on Lean's three standard logical foundations \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\Cref{tab:p1-modules} summarizes the module families corresponding specifically to Paper~1, and \Cref{tab:lean-mapping} provides a complete 1-to-1 index mapping every flagship mathematical result in Paper~1 to its verified Lean~4 declaration.
+
+\begin{table}[!htbp]
+\centering
+\caption{Paper~1 Lean~4 module families inside the unified 440-file \texttt{PU2} repository.}
+\label{tab:p1-modules}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}%
+  >{\raggedright\arraybackslash}p{4.4cm}rr%
+  >{\raggedright\arraybackslash}p{6.8cm}@{}}
+\toprule
+\textbf{Module / Family} & \textbf{Files} & \textbf{Lines} & \textbf{Primary Mathematical Content} \\
+\midrule
+\leanmod{QuditBasic}, \leanmod{QuadAlg}, \leanmod{NoMPS}, \leanmod{SymAntisymCutoffs} & 4 & 4,934 & Core FF predicates, exact \texttt{QuadAlg} duality, Golod--Shafarevich, blocking, Levitzki \& TI-MPS \\
+\leanmod{OneDUndecidableMain} family & 40 & 6,767 & Register scanner, 64-site ROM, \leandecl{Sim.Dense}, all 4 geometries + \texttt{QuadAlg} uncomputability \& undecidability \\
+\leanmod{SignedMatchingLift} family & 16 & 2,918 & Selector blocks, signed interference, half-rank \leandecl{NoForbiddenBigram} projectors ($32d+16$, $96d+80$) \\
+\leanmod{OneDTower}, \leanmod{AckermannCore}, \leanmod{OneDAckermann}* & 6 & 23,095 & 306-state zipper, \leandecl{WallLift}, \leandecl{simLift} Ackermann/Wainer bounds, 2 sharp 1D No-Go traps \\
+\leanmod{SuperQuadraticAnd2D}, \leanmod{BonusScaling}, \leanmod{Wave4Records}* & 4 & 11,920 & \leandecl{seamLiftOp}, genuinely-2D ($h_V\ne 0$) open \& periodic tetration towers, cyclotomic $\Omega(d^2\log d)$ \\
+\leanmod{InvolutiveYangBaxter} family & 14 & 2,368 & Non-unitary metric $H_k\succ 0$, finite Hankel positivity, exact $d+1$ cutoff, $d=3$ Newton counterexample \\
+\leanmod{BosonicUpper}, \leanmod{FermionicAllGeom}, \leanmod{LowRankProduct}, \leanmod{ReflectionAndSegre}, \leanmod{ClassicalPeriodic}, \leanmod{UniversalDim3And2D} & 6 & 13,857 & Bosonic/fermionic/anyonic vs.\ $q$-bosonic, low-rank, Segre, Quantum Shearer, classical 1D periodic $O(d^{3/2}\sqrt{\log d})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Complete Theorem \texorpdfstring{$\leftrightarrow$}{<->} Lean 4 Declaration Mapping}
+
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{2.7cm}%
+  >{\raggedright\arraybackslash}p{5.1cm}%
+  >{\raggedright\arraybackslash}p{7.0cm}@{}}
+\caption{Complete 1-to-1 mapping between Paper~1 results and verified Lean~4 declarations (100\% audited via \texttt{verify\_paper\_lean\_refs.py}).}\label{tab:lean-mapping}\\
+\toprule
+\textbf{Paper Ref.} & \textbf{Mathematical Result} & \textbf{Lean 4 Module \& Declaration} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper Ref.} & \textbf{Mathematical Result} & \textbf{Lean 4 Module \& Declaration} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\Cref{sec:prelim} & PSD edge energy equivalence & \leanref{QuditBasic}{edgeEnergyQ\_nonneg\_and\_eq\_zero\_iff} \\
+\Cref{sec:prelim} & 1D / 2D open monotonicity & \leanref{QuditBasic}{isFF1DOpenQ\_mono}, \leanref{SuperQuadraticAnd2D}{isFF2DOpenQ\_mono} \\
+\Cref{sec:prelim} & Zero-$h_V$ 2D open \& periodic lifts & \leanref{QuditBasic}{isFF2DOpenQ\_zeroV\_iff}, \leanref{QuditBasic}{isFF2DPeriodicQ\_zeroV\_iff} \\
+\Cref{thm:quadalg-foundations}(1) & Exact $\dim\calG_L^{\mathrm{open}} = \dim A(R)_L$ duality & \leanref{QuadAlg}{finrank\_groundSpace1DOpenQ\_eq\_finrank\_quadAlg} \\
+\Cref{thm:quadalg-foundations}(2) & Golod--Shafarevich recurrence \& $4r \le d^2$ & \leanref{QuadAlg}{golod\_shafarevich\_recurrence}, \leanref{QuadAlg}{golod\_shafarevich\_1d\_open\_ff} \\
+\Cref{thm:quadalg-foundations}(3) & 1D open cutoff superadditivity & \leanref{QuadAlg}{superadditivity\_1d\_open} \\
+\Cref{thm:quadalg-foundations}(4) & Exact $(m+1)$-local $\leftrightarrow$ $2$-local blocking & \leanref{QuadAlg}{isFF1DOpenQ\_coarseBlockOp\_iff}, \leanref{QuadAlg}{isFF1DPeriodicQ\_coarseBlockOp\_iff} \\
+\Cref{thm:timps-normal}(1) & Levitzki's theorem \& no TI-MPS for nil alg. & \leanref{NoMPS}{levitzki\_complex}, \leanref{NoMPS}{no\_ti\_mps\_of\_nil\_algebra} \\
+\Cref{thm:timps-normal}(2) & TI-MPS $\iff$ nontrivial simple module & \leanref{SymAntisymCutoffs}{ti\_mps\_iff\_exists\_nontrivial\_simple\_rep} \\
+\Cref{thm:timps-normal}(3) & Normal square-zero generator step bound & \leanref{SymAntisymCutoffs}{normal\_nilpotent\_step\_bound} \\
+\midrule
+\Cref{subsec:scanner} & Universal scanner \& simultaneous domination & \leanref{OneDUndecidableMain}{Sim.fixed\_family}, \leanref{OneDUndecidableMain}{Sim.witness} \\
+\Cref{subsec:rom-arch} & Quartic dimension $d(e)=448(\mathrm{reserve}+e)^4$ & \leanref{OneDUndecidableEnumeration}{Sim.enum\_length}, \leanref{OneDUndecidableEnumeration}{Sim.Family.dimension\_eq} \\
+\Cref{subsec:rom-arch} & Strict PC descent \& ROM termination & \leanref{OneDUndecidableInstructions}{Sim.ROM.decreases}, \leanref{OneDUndecidableInstructions}{Sim.ROM.terminates} \\
+\Cref{thm:exact-recurrence} & 64-site descent, rigid collars \& exact cut & \leanref{OneDUndecidableUpper}{Sim.Live.ascend}, \leanref{OneDUndecidableLower}{Sim.Live.descend}, \leanref{OneDUndecidableLower}{Sim.Cut.step} \\
+\Cref{subsec:exact-recurrence} & Closed-form cutoff $1+64^T+254\frac{64^T-1}{63}$ & \leanref{OneDUndecidableROM}{Sim.last\_formula}, \leanref{OneDUndecidableROM}{Sim.Family.exact\_iff}, \leanref{OneDUndecidableROM}{Sim.Family.forever\_iff} \\
+\Cref{subsec:main-undec-theorems} & Integer Gram realization \& \leandecl{Sim.Dense} & \leanref{OneDUndecidableGram}{Sim.Family.interaction\_iff}, \leanref{OneDUndecidableDense}{Sim.Dense.read\_build} \\
+\Cref{thm:seam-lift} & Black-box $3d_0+2$ open-to-periodic lift & \leanref{Wave4Records}{posSemidef\_seamLiftOp}, \leanref{Wave4Records}{isFF1DPeriodicQ\_seamLiftOp\_iff} \\
+\Cref{thm:uncomputable-all}(1) & Uncomputable 1D open integer PSD cutoff & \leanref{OneDUndecidableMain}{oneD\_open\_cutoff\_uncomputable\_integer}, \leanref{OneDUndecidableMain}{oneD\_open\_cutoff\_uncomputable} \\
+\Cref{thm:uncomputable-all}(2) & Uncomputable 1D periodic cutoff & \leanref{OneDUndecidableMain}{oneD\_periodic\_cutoff\_uncomputable\_exact}, \leanref{OneDUndecidableMain}{oneD\_periodic\_cutoff\_uncomputable} \\
+\Cref{thm:uncomputable-all}(3) & Uncomputable 2D open \& periodic cutoffs & \leanref{OneDUndecidableMain}{twoD\_linked\_cutoffs}, \leanref{OneDUndecidableMain}{twoD\_open\_and\_periodic\_cutoff\_uncomputable} \\
+\Cref{thm:uncomputable-all}(4) & Uncomputable \texttt{QuadAlg} nilpotency over $\C$ & \leanref{OneDUndecidableMain}{quadAlg\_nilpotency\_uncomputable\_exact}, \leanref{OneDUndecidableMain}{quadAlg\_nilpotency\_uncomputable} \\
+\Cref{thm:undecidable-decision}(1) & Primrec many-one reduction to PSD tables & \leanref{OneDUndecidableDecision}{Sim.reduction} \\
+\Cref{thm:undecidable-decision}(2--4) & Undecidability, promise-partial, non-RE & \leanref{OneDUndecidableMain}{oneD\_open\_ff\_undecidable}, \leanref{OneDUndecidableMain}{oneD\_open\_ff\_undecidable\_on\_psd}, \leanref{OneDUndecidableMain}{oneD\_open\_ff\_not\_recognizable} \\
+\midrule
+\Cref{thm:zero-forbidden-bigram}(1) & Half-rank \leandecl{NoForbiddenBigram} open lift & \leanref{SignedMatchingLift}{zero\_forbidden\_bigram\_signed\_matching\_lift} \\
+\Cref{thm:zero-forbidden-bigram}(2) & Half-rank \leandecl{NoForbiddenBigram} periodic lift & \leanref{SignedMatchingLiftFunctors}{signed\_matching\_lift\_periodic}, \leanref{SignedMatchingLift}{MatchLift.full\_periodic\_of\_cut} \\
+\Cref{thm:zero-forbidden-bigram}(3) & Uncomputable zero-forbidden-bigram cutoffs & \leanref{OneDUndecidableMain}{zero\_forbidden\_bigram\_1d\_cutoff\_uncomputable}, \leanref{SignedMatchingLift}{zero\_forbidden\_bigram\_cutoff\_not\_primrec} \\
+\midrule
+\Cref{thm:nogo-traps}(1) & 1D No-Go Trap 1 (static wall mask) & \leanref{AckermannCore}{static\_wall\_mask\_no\_long\_body\_run} \\
+\Cref{thm:nogo-traps}(2) & 1D No-Go Trap 2 (single-head directional) & \leanref{AckermannCore}{single\_head\_directional\_field\_cutoff\_bound} \\
+\Cref{subsec:ackermann} & 1D tetration tower (open, per., \texttt{QuadAlg}) & \leanref{OneDTower}{qudit\_1d\_open\_tower\_lower}, \leanref{Wave4RecordsPart2}{qudit\_1d\_periodic\_tower\_lower}, \leanref{OneDTower}{quadAlg\_nilpotency\_tower\_lower} \\
+\Cref{subsec:ackermann} & \leandecl{simLift} growth \& frustration promotion & \leanref{OneDAckermann}{simLift\_hasPeriodicGS}, \leanref{OneDAckermannPart2}{simLift\_frustOfBoundedRuns} \\
+\Cref{subsec:ackermann} & Ackermann / Wainer exact alignments & \leanref{AckermannCore}{ack\_add\_three\_eq\_towerStep}, \leanref{AckermannCore}{fastGrowing\_add\_two\_le\_towerStep\_succ} \\
+\Cref{thm:ackermann-explicit}(1--2) & Explicit 1D open Ackermann / Wainer / Pent. & \leanref{OneDAckermannPart2}{qudit\_1d\_open\_ackermann\_lower}, \leanref{OneDAckermannPart2}{qudit\_1d\_open\_fastGrowing\_diag\_lower}, \leanref{OneDAckermannPart2}{qudit\_1d\_open\_pentation\_lower} \\
+\Cref{thm:ackermann-explicit}(3--4) & Explicit 1D per., 2D, \& \texttt{QuadAlg} Ackermann & \leanref{OneDAckermannPart2}{qudit\_1d\_periodic\_ackermann\_with\_open\_sep}, \leanref{OneDAckermannPart2}{qudit\_2d\_open\_ackermann\_lower}, \leanref{OneDAckermannPart2}{quadAlg\_nilpotency\_ackermann\_lower} \\
+\Cref{thm:genuinely-2d-towers}(1--2) & 2D open Wang $2d-3$, $2^{\lfloor d/4\rfloor}+1$, tetration & \leanref{Wave4Records}{diag\_2d\_open\_exact\_linear\_wang}, \leanref{SuperQuadraticAnd2D}{diag\_2d\_open\_exponential\_lower}, \leanref{SuperQuadraticAnd2D}{qudit\_2d\_open\_tower\_lower} \\
+\Cref{thm:genuinely-2d-towers}(3) & Genuinely-2D ($h_V\ne 0$) torus tetration & \leanref{BonusScaling}{qudit\_2d\_periodic\_tower\_lower}, \leanref{Wave4RecordsPart2}{diag\_2d\_periodic\_small\_d\_records} \\
+\Cref{thm:genuinely-2d-towers}(4) & 1D exp.\ \& $\Omega(d^2\log d)$ cyclotomic per. & \leanref{SuperQuadraticAnd2D}{qudit\_1d\_open\_exponential\_lower}, \leanref{BonusScaling}{qudit\_1d\_periodic\_superquadratic\_lower} \\
+\midrule
+\Cref{thm:iyb-cutoff} & Involutive Yang--Baxter exact $d+1$ cutoff & \leanref{InvolutiveYangBaxterCutoff}{involutive\_yang\_baxter\_cutoff\_upper}, \leanref{InvolutiveYangBaxter}{involutive\_yang\_baxter\_cutoff}, \leanref{InvolutiveYangBaxterCutoff}{involutive\_yang\_baxter\_cutoff\_sharp} \\
+\Cref{thm:iyb-cutoff} & Non-unitary metric, Hankel, root isolation & \leanref{InvolutiveYangBaxterMetric}{YB.Relations.star\_gram}, \leanref{InvolutiveYangBaxterHankel}{YB.hankel}, \leanref{InvolutiveYangBaxterRoots}{YB.last\_live\_bound} \\
+\Cref{prop:newton-counterexample} & $d=3$ Newton counterexample ($\det_2=-1$) & \leanref{InvolutiveYangBaxter}{involutive\_newton\_counterexample} \\
+\Cref{thm:exchange-sectors}(1) & Bosonic exact cutoffs (all 4 geometries) & \leanref{BosonicUpper}{sym\_1d\_open\_cutoff\_exact}, \leanref{BosonicUpper}{sym\_1d\_periodic\_cutoff\_exact}, \leanref{BosonicUpper}{sym\_2d\_open\_cutoff\_exact}, \leanref{BosonicUpper}{sym\_2d\_periodic\_cutoff\_exact} \\
+\Cref{thm:exchange-sectors}(2) & Fermionic exact cutoffs (all 4 geometries) & \leanref{FermionicAllGeom}{antisym\_1d\_open\_cutoff\_exact}, \leanref{FermionicAllGeom}{antisym\_1d\_periodic\_cutoff\_exact}, \leanref{FermionicAllGeom}{antisym\_2d\_open\_cutoff\_exact}, \leanref{FermionicAllGeom}{antisym\_2d\_periodic\_cutoff\_exact} \\
+\Cref{thm:exchange-sectors}(3--4) & Hardcore anyonic vs.\ $q$-bosonic breakdown & \leanref{UniversalDim3And2D}{anyonic\_1d\_open\_cutoff\_exact}, \leanref{UniversalDim3And2D}{anyonic\_2d\_open\_cutoff\_upper}, \leanref{UniversalDim3And2D}{qbosonic\_beats\_bosonic\_d2} \\
+\Cref{thm:lowrank-segre}(1) & Universal low-rank ($r<d$) product states & \leanref{LowRankProduct}{low\_rank\_ff\_all\_geometries}, \leanref{LowRankProduct}{low\_rank\_2d\_anisotropic\_ff}, \leanref{LowRankProduct}{low\_rank\_product\_sharp} \\
+\Cref{thm:lowrank-segre}(2--3) & Segre rank-1 ($r\le 2d-2$), ref.-sym.\ & \leanref{ReflectionAndSegre}{exists\_rankOne\_of\_rowRank\_le}, \leanref{ReflectionAndSegre}{refSym\_low\_rank\_ff}, \leanref{ReflectionAndSegre}{isFF1DOpenQ\_mul\_of\_isFF2DOpenQ\_refSym} \\
+\Cref{thm:quantum-shearer} & Universal Quantum Shearer ($4r, 12r \le d^2$) & \leanref{ReflectionAndSegre}{quantum\_shearer\_graph}, \leanref{ReflectionAndSegre}{golod\_shafarevich\_1d\_periodic\_ff}, \leanref{ReflectionAndSegre}{quantum\_shearer\_2d\_anisotropic\_ff} \\
+\Cref{thm:classical-periodic}(1--2) & Classical 1D open, periodic prime \& $d\le 13$ & \leanref{QuditBasic}{diag\_1d\_open\_cutoff\_upper}, \leanref{ClassicalPeriodic}{diag\_1d\_periodic\_first\_frustrated\_prime}, \leanref{ClassicalPeriodic}{diag\_1d\_periodic\_cutoff\_d10\_11\_12\_exact} \\
+\Cref{thm:classical-periodic}(3) & Classical 1D per.\ $O(d^{3/2}\sqrt{\log d})$ upper & \leanref{UniversalDim3And2D}{diag\_1d\_periodic\_cutoff\_subquad\_upper}, \leanref{UniversalDim3And2D}{diag\_1d\_periodic\_cutoff\_quad\_upper} \\
+\end{longtable}
+\endgroup
+
+\subsection{Concluding Remarks and Open Problems}
+
+Together with our companion paper~\cite{pu2companion2026}, this work completes the resolution of both targets of Open Quantum Problem~\texttt{PU2}: frustration-freeness cutoffs are unconditionally computable and explicitly pinned down at the smallest local dimensions ($L_{\min}^{\mathrm{1D,open}}(2)=4$, $L_{\min}^{\mathrm{1D,open}}(3)=14$), yet grow faster than every computable function already in one-dimensional open chains and periodic rings without boundary terms---and even among half-rank orthogonal projectors without forbidden bigrams. Our sharp decidable boundaries pinpoint precisely where this wildness disappears. Several compelling questions remain open beyond \texttt{PU2}:
+\begin{enumerate}
+  \item \textbf{Spatial-reflection symmetry ($S h S = h$) at large $d$:} Does one-dimensional frustration-freeness remain undecidable when restricted to spatial-reflection-symmetric interactions? Notice that both our 64-site ROM machine (directed address order $j \to j+1$) and \leandecl{seamLiftOp} break left--right reflection symmetry, while reflection-symmetric qutrits collapse dramatically ($r \le 4$ always FF, $r \ge 6$ exact cutoff $4$; see~\cite{pu2companion2026}).
+  \item \textbf{The critical rank window $d^2/4 < \rank(h) < d^2/2$:} By \Cref{thm:quantum-shearer}(2), $r \le d^2/4$ is unconditionally frustration-free on all 1D open chains and periodic rings, whereas \Cref{thm:zero-forbidden-bigram}(3) achieves uncomputability at $r = d^2/2$. What is the infimum of $\alpha \in [1/4, 1/2]$ such that rank-$\lfloor \alpha d^2\rfloor$ interactions exhibit undecidable 1D frustration-freeness?
+  \item \textbf{Genuinely two-dimensional uncomputability at optimal rank/symmetry, and exact small-$d$ cutoffs for $d \ge 4$:} In 2D, our companion paper~\cite{pu2companion2026} raises the genuinely-2D anisotropic qutrit open lower bound to $18 \times 18 > 14$, while explicit upper bounds for 2D $d=3$ and exact 1D cutoffs for $d \ge 4$ (currently $\ge 17$ formally in Lean~4 and $\ge 20$ over exact $\Q$) remain enticing open targets.
+\end{enumerate}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}
