@@ -1,12 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this Lean 4 formalization or companion papers, please cite them as below."
-title: "Frustration-Freeness Cutoffs for Translation-Invariant 1D/2D Hamiltonians (PU2): Lean 4 Formalization"
+type: software
+title: "Frustration-Freeness Cutoffs for Translation-Invariant 1D/2D Hamiltonians (PU2): Lean 4 Formalization and Companion Manuscripts"
 authors:
   - family-names: "Ye"
     given-names: "Zhaoting"
     orcid: "https://orcid.org/0009-0006-8457-0482"
     email: "lingyenbird@qq.com"
     affiliation: "Independent Researcher"
+version: "1.0.0"
+doi: "10.5281/zenodo.25793984"
 license: "MIT"
 repository-code: "https://github.com/LingyeNBird/PU2-frustration-free-cutoff"
 date-released: "2026-12-30"

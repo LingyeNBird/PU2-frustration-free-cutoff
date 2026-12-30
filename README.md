@@ -1,6 +1,7 @@
 # PU2: Explicit Frustration-Freeness Cutoffs for Small Local Dimension ($d = 2, 3, 4, \dots$) & General Qudit Lattices
 
 - **Author**: Zhaoting Ye (Independent Researcher; ORCID [`0009-0006-8457-0482`](https://orcid.org/0009-0006-8457-0482); Email `lingyenbird@qq.com`; GitHub [`LingyeNBird`](https://github.com/LingyeNBird))
+- **Archive (Zenodo DOI)**: Concept DOI [`10.5281/zenodo.25793984`](https://doi.org/10.5281/zenodo.25793984) · `v1.0.0` [`10.5281/zenodo.25793985`](https://doi.org/10.5281/zenodo.25793985)
 - **License**: MIT ([`LICENSE`](LICENSE)) · **Citation**: [`CITATION.cff`](CITATION.cff) · **Metadata**: [`formalization.yaml`](formalization.yaml) (schema `v0.4`)
 - **Lean / Mathlib**: `leanprover/lean4:v4.37.0` native `module` layout (root-level `PU2.lean`, `PU2/*.lean`, `Challenge.lean`, `Solution.lean`, `Audit.lean`, `comparator.json`; pinned [`lake-manifest.json`](lake-manifest.json), mathlib `v4.37.0` rev `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`; no `allowNonModules = true`)
 - **Companion Manuscripts**:

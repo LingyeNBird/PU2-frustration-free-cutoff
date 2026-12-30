@@ -229,9 +229,9 @@ sources:
     author_endorsement: not-contacted
   - title: "Undecidability, Uncomputable Cutoffs, and Decidable Boundaries for Translation-Invariant Frustration-Freeness"
     authors: ["Zhaoting Ye"]
-    id: "papers/paper1_undecidability/paper1.pdf"
+    id: "https://doi.org/10.5281/zenodo.25793984"
     type: other
-    location: "Companion manuscript (Paper 1 of the PU2 series, December 2026)"
+    location: "Companion manuscript (Paper 1 of the PU2 series, December 2026; papers/paper1_undecidability/paper1.pdf, Zenodo Concept DOI 10.5281/zenodo.25793984, v1.0.0 archive 10.5281/zenodo.25793985)"
     relationship: other
     note: >-
       Drafted jointly with and after the Lean 4 development as a human-readable exposition of
@@ -241,9 +241,9 @@ sources:
     author_endorsement: participated
   - title: "Exact Frustration-Freeness Cutoffs for Qubits and Qutrits: Unconditional L_min^{1D,open}(3) = 14, Quadratic Algebra Nilpotency, and a Genuinely Two-Dimensional 18×18 Qutrit Separation"
     authors: ["Zhaoting Ye"]
-    id: "papers/paper2_small_d_cutoffs/paper2.pdf"
+    id: "https://doi.org/10.5281/zenodo.25793984"
     type: other
-    location: "Companion manuscript (Paper 2 of the PU2 series, December 2026)"
+    location: "Companion manuscript (Paper 2 of the PU2 series, December 2026; papers/paper2_small_d_cutoffs/paper2.pdf, Zenodo Concept DOI 10.5281/zenodo.25793984, v1.0.0 archive 10.5281/zenodo.25793985)"
     relationship: other
     note: >-
       Drafted jointly with and after the Lean 4 development as a human-readable exposition of
