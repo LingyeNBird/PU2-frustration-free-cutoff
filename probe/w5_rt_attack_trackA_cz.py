@@ -18,7 +18,8 @@ import sys, time
 from collections import deque, defaultdict
 
 sys.path.insert(0, '/tmp/tm-1d-architect')
-sys.path.insert(0, '/home/admin/project/study/PU2-frustration-free-cutoff/probe')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import w5_tm_commuting_zipper as cz
 
 

@@ -17,7 +17,8 @@ PU2 Wave 5 — Ruthless Red-Team Attack on `SimLift(L)` v5 (`probe/w5_syn_simlif
 
 import sys, time
 from collections import deque
-sys.path.insert(0, '/home/admin/project/study/PU2-frustration-free-cutoff/probe')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import w5_syn_simlift_toy as SL
 
 

@@ -19,7 +19,8 @@ import sys, time, random, math
 import numpy as np
 
 sys.path.insert(0, '/tmp/redteam_falsifier')
-sys.path.insert(0, '/home/admin/project/study/PU2-frustration-free-cutoff/probe')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import w5_rt_r4_hunter as H
 
 

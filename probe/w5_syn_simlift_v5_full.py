@@ -11,7 +11,8 @@ all illegal active-body adjacencies, all unequal widths, and all inner-L forbidd
 from collections import deque
 import random
 import sys
-sys.path.insert(0, '/home/admin/project/study/PU2-frustration-free-cutoff/probe')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w5_syn_simlift_toy import build_simlift, L_SYMS, is_wall_L, allowed_L, RULES_L, encode_chain, decode_resting
 
 syms, adj, is_forb_err = build_simlift(L_SYMS, is_wall_L, allowed_L, RULES_L)
