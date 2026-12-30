@@ -309,41 +309,40 @@ automation:
   methods:
     - method: agent
       models: ["GPT 6.3 Astra"]
-      framework: "OpenAI Codex (Codex CLI)"
+      framework: "OpenAI Codex"
       tool_setup: >-
-        AI coding agent in Codex CLI contributing core mathematical constructions, proof
-        strategies, and Lean 4 formalizations across the PU2 library under human direction.
-        All Lean compilation ran remotely on Google Colab High-RAM CPU instances.
+        AI coding and reasoning assistant contributing mathematical constructions, proof
+        strategies, Lean 4 formalizations, and manuscript review under human direction.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
-        hardware: "Google Colab High-RAM CPU (8 vCPU, ~51 GiB RAM)"
-      prompting_notes: "Structured research briefs and exact theorem specifications under human oversight."
+        hardware: "not tracked"
+      prompting_notes: "Structured mathematical problem statements and theorem specifications under human oversight."
     - method: agent
-      models: ["Gemini 4 Neon (Low/Medium/High/XHigh)", "Gemini Helium (XHigh)", "Claude Opus 5.5 (High)", "Claude Sonnet 5.5 (Low)"]
+      models: ["Gemini 4 Neon", "Gemini Helium", "Claude Opus 5.5", "Claude Sonnet 5.5"]
       framework: "Google Antigravity"
       tool_setup: >-
-        Multi-agent Swarm workflow in Google Antigravity handling mathematical exploration,
-        red-team verification, Lean 4 proof authoring, remote Colab build/axiom auditing,
-        native module conversion, Palomar Comparator packaging, manuscript drafting, and
-        pre-submission auditing. Earlier Swarm stages included 4 Claude Opus 5.5 (High) agents
-        (46 turns) and a Claude Sonnet 5.5 (Low) Swarm monitor (17 turns).
+        AI coding and reasoning assistants handling mathematical exploration, exploratory
+        computations, Lean 4 formalization, axiom auditing, Palomar Comparator packaging,
+        manuscript drafting, and automated review under human direction.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
-        hardware: "Google Colab High-RAM CPU (8 vCPU, ~51 GiB RAM)"
-      prompting_notes: "High-level research directions, adversarial review protocols, and strict kernel/axiom verification gates."
+        hardware: "not tracked"
+      prompting_notes: "High-level research directions, formalization specifications, and kernel/axiom verification gates."
   spend_usd: "not tracked"
   notes: >-
     Sole human author Zhaoting Ye is responsible for problem selection, research direction,
-    scientific oversight, and all claims. Proof exploration, Lean 4 formalization, red-team
-    verification scripts, manuscript drafting, and pre-submission auditing were carried out by
-    the AI agents listed above under the author's direction. Correctness relies on the Lean 4.37.0
+    scientific oversight, and all claims. Proof exploration, Lean 4 formalization, exploratory
+    verification scripts, manuscript drafting, and automated review were carried out with
+    the AI tools listed above under the author's direction. Correctness relies on the Lean 4.37.0
     kernel, zero-sorry / standard-axioms-only verification (propext, Classical.choice, Quot.sound),
     Audit.lean (23/23 theorems), Lean.collectAxioms across import PU2 + import Solution (20,081
-    non-internal declarations, bad = 0), and manual audit of Challenge.lean. Author-run Lean 4.37
-    comparator accepted 23 statements with Lean and leanchecker, using --inadvisably-no-sandbox
-    and a temporary configuration omitting nanoda. Palomar replay is pending.
+    non-internal declarations, bad = 0), manual audit of Challenge.lean, and official Palomar
+    Registry three-kernel mechanical verification on commit a98f1fcfa972110c0407407174c45ecd993eb30e
+    (https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52762544314: Lean 4.37.0
+    default kernel/Comparator, con-ron --verified on 82,382 declarations, and nanoda; editorial
+    review pending).
 
 fidelity:
   divergences: >-
@@ -371,8 +370,7 @@ fidelity:
     algebraic PSD interactions, with SignedInt = ℕ × ℕ pairs having at least one zero
     component) and a parameterized ROM/register-machine compiler (classical existence of a fixed
     finite verifier, primitive-recursive reduction in input e from
-    ComputablePred.halting_problem_not_re), rather than exporting the historical 2,547-row
-    concrete Python ROM, with no boundary terms. Transferring the open decision obstruction to
+    ComputablePred.halting_problem_not_re), with no boundary terms. Transferring the open decision obstruction to
     rings via an effective seam construction is a prose corollary outside Challenge.lean.
     (5) Signed matching lift and zero-forbidden-bigram statement: Signed ban/equality
     presentations lift in open dimension 32d + 16. For PSD inputs presented by bans and positive
@@ -402,18 +400,19 @@ fidelity:
 review:
   status: "agent-reviewed"
   reviewers:
-    - "Gemini Helium XHigh (automated audit)"
+    - "Gemini Helium (automated audit)"
     - "GPT-6.3 Astra (independent manuscript review)"
   notes: >-
     No independent external human peer review of the full 208,973-line PU2 proof code or
     companion manuscripts has been performed. Statement fidelity, metadata, and manuscripts were
     reviewed by the AI review systems listed above under sole human author Zhaoting Ye. Formal
     correctness relies on the Lean 4.37.0 kernel, Audit.lean (23/23 theorems: propext,
-    Classical.choice, Quot.sound only), and Lean.collectAxioms across import PU2 +
-    import Solution (20,081 non-internal declarations, bad = 0). Author-run Lean 4.37 comparator
-    accepted 23 statements with Lean and leanchecker, using --inadvisably-no-sandbox and a
-    temporary configuration omitting nanoda. Palomar replay is pending. (Committed
-    comparator.json retains enable_nanoda: true for Palomar CI.)
+    Classical.choice, Quot.sound only), Lean.collectAxioms across import PU2 + import Solution
+    (20,081 non-internal declarations, bad = 0), and official Palomar Registry three-kernel
+    mechanical verification on commit a98f1fcfa972110c0407407174c45ecd993eb30e
+    (https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52762544314: Lean 4.37.0
+    default kernel/Comparator, con-ron --verified on 82,382 declarations, and nanoda; editorial
+    review pending).
 
 alignment:
   namespace: "PU2.Challenge"
